@@ -21,6 +21,7 @@ namespace miCompressor.core
         /// <summary>
         /// If the input image has unsupported output format, this format will be used when user wants to keep the original format.
         /// </summary>
-        [AutoNotify] public OutputFormat defaultImageExtension = OutputFormat.Jpg;
+        private OutputFormat defaultImageExtension = OutputFormat.Jpg;
+        [AutoNotify] public partial OutputFormat DefaultImageExtension { get; set; }
     }
 }

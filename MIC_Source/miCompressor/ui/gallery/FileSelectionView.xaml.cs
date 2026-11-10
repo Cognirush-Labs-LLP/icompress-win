@@ -29,9 +29,11 @@ namespace miCompressor.ui
         public string ThumbSettingOptionIcon_OnHover => "\uf27a";
         public string ThumbSettingOptionIcon_NoThumb => "\uf0c9";
 
-        [AutoNotify] public string thumbSettingOptionIcon_Selected = "\uf03a";
+        private string thumbSettingOptionIcon_Selected = "\uf03a";
+        [AutoNotify] public partial string ThumbSettingOptionIcon_Selected { get; set; }
 
-        [AutoNotify] private bool isEmptyViewVisible = true;
+        private bool isEmptyViewVisible = true;
+        [AutoNotify] public partial bool IsEmptyViewVisible { get; set; }
 
         /// <summary>
         /// Global State.

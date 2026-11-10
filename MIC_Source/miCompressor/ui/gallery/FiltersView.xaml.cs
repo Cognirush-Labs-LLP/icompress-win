@@ -36,7 +36,8 @@ namespace miCompressor.ui
             set => SetValue(IsOpenProperty, value);
         }
 
-        [AutoNotify] private bool isEmptyViewVisible = true;
+        private bool isEmptyViewVisible = true;
+        [AutoNotify] public partial bool IsEmptyViewVisible { get; set; }
 
 
         /// <summary>
@@ -211,12 +212,12 @@ namespace miCompressor.ui
                 FileNameFilterModeDropdown.Content = EndsWith;
                 FileNameFilterTextBox.Text = SelectionFilter.NameEndsWith;
             }
-            else if (SelectionFilter.applyNameGlobFilter)
+            else if (SelectionFilter.ApplyNameGlobFilter)
             {
                 FileNameFilterModeDropdown.Content = NameGlob;
                 FileNameFilterTextBox.Text = SelectionFilter.NameGlob;
             }
-            else if (SelectionFilter.applyNameRegexFilter)
+            else if (SelectionFilter.ApplyNameRegexFilter)
             {
                 FileNameFilterModeDropdown.Content = NameRegex;
                 FileNameFilterTextBox.Text = SelectionFilter.NameRegex;

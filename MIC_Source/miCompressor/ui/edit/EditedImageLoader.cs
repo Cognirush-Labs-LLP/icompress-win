@@ -45,7 +45,7 @@ public static class EditedImageLoader
             ImageOrientationHelper.CorrectOrientation(image);
             (uint uprightWidth, uint uprightHeight) = (image.Width, image.Height);
 
-            ImageEditor.Apply(image, edit, App.OutputSettingsInstance.format.GetOutputExtension(media.FilePath));
+            ImageEditor.Apply(image, edit, App.OutputSettingsInstance.Format.GetOutputExtension(media.FilePath));
 
             if (maxLongEdge is uint limit && Math.Max(image.Width, image.Height) > limit)
                 image.Thumbnail(new MagickGeometry(limit, limit));

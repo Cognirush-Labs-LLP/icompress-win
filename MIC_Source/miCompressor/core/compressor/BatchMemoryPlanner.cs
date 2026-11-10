@@ -52,7 +52,7 @@ public static class BatchMemoryPlanner
         try
         {
             // Only the output extension is needed, not the full output path: that touches the disk and creates temp files for previews.
-            OutputFormat outputFormat = OutputFormatHelper.GetOutputFormatFor(settings.format.GetOutputExtension(file.FilePath));
+            OutputFormat outputFormat = OutputFormatHelper.GetOutputFormatFor(settings.Format.GetOutputExtension(file.FilePath));
             // An edit can enlarge the image past its decoded size. An unknown size stays unknown, for which the estimate falls back on the file's size.
             (uint editedWidth, uint editedHeight) = ImageEditor.ResolveOutputSize(file.Width, file.Height, file.Edit);
             ulong pixels = (ulong)file.Width * file.Height;

@@ -16,20 +16,31 @@ namespace miCompressor.ui.viewmodel
         private readonly Stopwatch _stopwatch;
         private readonly Timer _timer;
 
-        [AutoNotify] private string timeToShow = "";
+        private string timeToShow = "";
+        [AutoNotify] public partial string TimeToShow { get; set; }
 
-        [AutoNotify] private int totalFilesToCompress = 0;
-        [AutoNotify] private int totalFilesCompressed = 0;
-        [AutoNotify] private int totalFilesSkipped = 0;
-        [AutoNotify] private int totalFilesFailedToCompress = 0;
-        [AutoNotify] private int totalFilesCancelled = 0;
-        [AutoNotify] private bool compressionInProgress = false;
-        [AutoNotify] private bool creatingPreCompressionWarnings = false;
-        [AutoNotify] private bool overridePreCompressionWarnings = false;
+        private int totalFilesToCompress = 0;
+        [AutoNotify] public partial int TotalFilesToCompress { get; set; }
+        private int totalFilesCompressed = 0;
+        [AutoNotify] public partial int TotalFilesCompressed { get; set; }
+        private int totalFilesSkipped = 0;
+        [AutoNotify] public partial int TotalFilesSkipped { get; set; }
+        private int totalFilesFailedToCompress = 0;
+        [AutoNotify] public partial int TotalFilesFailedToCompress { get; set; }
+        private int totalFilesCancelled = 0;
+        [AutoNotify] public partial int TotalFilesCancelled { get; set; }
+        private bool compressionInProgress = false;
+        [AutoNotify] public partial bool CompressionInProgress { get; set; }
+        private bool creatingPreCompressionWarnings = false;
+        [AutoNotify] public partial bool CreatingPreCompressionWarnings { get; set; }
+        private bool overridePreCompressionWarnings = false;
+        [AutoNotify] public partial bool OverridePreCompressionWarnings { get; set; }
 
 
-        [AutoNotify] private ulong totalOriginalSize = 0;
-        [AutoNotify] private ulong totalCompressedSize = 0;
+        private ulong totalOriginalSize = 0;
+        [AutoNotify] public partial ulong TotalOriginalSize { get; set; }
+        private ulong totalCompressedSize = 0;
+        [AutoNotify] public partial ulong TotalCompressedSize { get; set; }
 
         public string OriginalSize => HumanReadable.FileSize(totalOriginalSize);
         public string CompressedSize => HumanReadable.FileSize(totalCompressedSize);
@@ -91,7 +102,7 @@ namespace miCompressor.ui.viewmodel
             if (settings.OutputLocationSettings == OutputLocationSetting.UserSpecificFolder && string.IsNullOrWhiteSpace(settings.OutputFolder))
                 return (false, "Output Folder Not Specified.");
 
-            if (settings.OutputLocationSettings == OutputLocationSetting.SameFolderWithFileNameSuffix && string.IsNullOrWhiteSpace(settings.prefix) && string.IsNullOrWhiteSpace(settings.suffix))
+            if (settings.OutputLocationSettings == OutputLocationSetting.SameFolderWithFileNameSuffix && string.IsNullOrWhiteSpace(settings.Prefix) && string.IsNullOrWhiteSpace(settings.Suffix))
                 return (false, "You must provide Prefix or Suffix for current output folder setting: " + OutputLocationSetting.SameFolderWithFileNameSuffix.GetDescription());
 
             return (true, "");

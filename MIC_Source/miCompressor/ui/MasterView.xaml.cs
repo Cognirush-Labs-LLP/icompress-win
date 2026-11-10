@@ -27,8 +27,8 @@ namespace miCompressor.ui
 
         public MasterState CurrentState => App.CurrentState;
 
-        [AutoNotify]
         private bool isEmptyViewVisible = true;
+        [AutoNotify] public partial bool IsEmptyViewVisible { get; set; }
 
         public bool IsFileSelectionViewVisible => !IsEmptyViewVisible;
 

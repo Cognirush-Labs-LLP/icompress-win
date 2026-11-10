@@ -180,7 +180,7 @@ public sealed partial class EditView : UserControl
         _quarterTurns = edit?.QuarterTurns ?? 0;
 
         // Blank space starts transparent where the output can have it. JPEG can't, whatever the edit stored.
-        string outputExtension = _state.OutputSettings.format.GetOutputExtension(media.FilePath);
+        string outputExtension = _state.OutputSettings.Format.GetOutputExtension(media.FilePath);
         FillTransparent.Visibility = ImageEditor.KeepsTransparency(outputExtension) ? Visibility.Visible : Visibility.Collapsed;
         ShowFill(ImageEditor.UsableFill(edit?.Fill ?? CropFill.Transparent, outputExtension));
 

@@ -28,9 +28,9 @@ namespace miCompressor.core
         public int Optimize(string imagePath, OutputSettings settings)
         {
             string quality = "90-100";
-            if (settings.quality > 90)
+            if (settings.Quality > 90)
             {
-                quality = $"{settings.quality}-100";
+                quality = $"{settings.Quality}-100";
             }
             if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath))
                 throw new FileNotFoundException("Image file not found", imagePath);

@@ -120,8 +120,8 @@ namespace miCompressor.Tests.MediaFileInfoTests
         {
             // Arrange
             var outputSettings = CreateOutputSettings(OutputLocationSetting.SameFolderWithFileNameSuffix);
-            outputSettings.replaceFrom = "IMG_";
-            outputSettings.replaceTo = "PHOTO_";
+            outputSettings.ReplaceFrom = "IMG_";
+            outputSettings.ReplaceTo = "PHOTO_";
             var mediaFile1 = CreateMediaFileInfo("ReplaceFromAndReplaceToTransformation_AppliedCorrectlyIMG_OK/IMG_sample.jpg");
 
             // Act
@@ -131,8 +131,8 @@ namespace miCompressor.Tests.MediaFileInfoTests
             Assert.Equal(Path.Combine(_tempDirectory, "ReplaceFromAndReplaceToTransformation_AppliedCorrectlyIMG_OK\\PHOTO_sample.jpg"), result1);
 
             // Arange
-            outputSettings.replaceFrom = "@3x";
-            outputSettings.replaceTo = "@2x";
+            outputSettings.ReplaceFrom = "@3x";
+            outputSettings.ReplaceTo = "@2x";
             var mediaFile2 = CreateMediaFileInfo("ReplaceFromAndReplaceToTransformation_AppliedCorrectly/IMG_sample@3x.jpg");
 
             // Act
@@ -147,8 +147,8 @@ namespace miCompressor.Tests.MediaFileInfoTests
         {
             // Arrange
             var outputSettings = CreateOutputSettings(OutputLocationSetting.SameFolderWithFileNameSuffix);
-            outputSettings.prefix = "PRE_";
-            outputSettings.suffix = "_SUF";
+            outputSettings.Prefix = "PRE_";
+            outputSettings.Suffix = "_SUF";
             var mediaFile = CreateMediaFileInfo("test123.jpg");
 
             // Act
@@ -186,13 +186,13 @@ namespace miCompressor.Tests.MediaFileInfoTests
         {
             return new OutputSettings
             {
-                format = OutputFormat.KeepSame,
+                Format = OutputFormat.KeepSame,
                 OutputLocationSettings = locationSettings,
                 OutputFolder = _tempDirectory,
-                prefix = string.Empty,
-                suffix = string.Empty,
-                replaceFrom = string.Empty,
-                replaceTo = string.Empty
+                Prefix = string.Empty,
+                Suffix = string.Empty,
+                ReplaceFrom = string.Empty,
+                ReplaceTo = string.Empty
             };
         }
 

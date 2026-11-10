@@ -161,11 +161,11 @@ public class RealMemoryPressureTests : IDisposable
 
     private OutputSettings CreateSettings() => new()
     {
-        format = OutputFormat.Jpg,
-        quality = 80,
-        copyMetadata = false,
-        retainDateTime = false,
-        dimensionStrategy = DimensionReductionStrategy.KeepSame,
+        Format = OutputFormat.Jpg,
+        Quality = 80,
+        CopyMetadata = false,
+        RetainDateTime = false,
+        DimensionStrategy = DimensionReductionStrategy.KeepSame,
         OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
         OutputFolder = Path.Combine(_testRoot, "out")
     };

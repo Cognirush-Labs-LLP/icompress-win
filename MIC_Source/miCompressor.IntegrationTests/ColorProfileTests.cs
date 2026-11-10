@@ -134,12 +134,12 @@ public class ColorProfileTests : IDisposable
     {
         var settings = new OutputSettings
         {
-            format = format,
-            quality = quality,
-            allowLossyPNG = allowLossyPNG,
-            copyMetadata = copyMetadata,
-            retainDateTime = false,
-            dimensionStrategy = DimensionReductionStrategy.KeepSame,
+            Format = format,
+            Quality = quality,
+            AllowLossyPNG = allowLossyPNG,
+            CopyMetadata = copyMetadata,
+            RetainDateTime = false,
+            DimensionStrategy = DimensionReductionStrategy.KeepSame,
             OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
             OutputFolder = Path.Combine(_testRoot, "output-" + Guid.NewGuid().ToString("N")),
         };

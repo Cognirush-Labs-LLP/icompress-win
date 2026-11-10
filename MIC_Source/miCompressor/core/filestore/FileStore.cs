@@ -49,8 +49,8 @@ namespace miCompressor.core
         /// Indicates whether the directory is currently being scanned.
         /// Automatically notifies UI when changed.
         /// </summary>
-        [AutoNotify]
         private bool scanningForFiles = false;
+        [AutoNotify] public partial bool ScanningForFiles { get; set; }
 
         /// <summary>
         /// Determines whether subdirectories should be included in the scan.

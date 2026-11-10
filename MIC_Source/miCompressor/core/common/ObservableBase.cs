@@ -11,13 +11,15 @@ using System.Threading.Tasks;
 namespace miCompressor.core
 {
     /// <summary>
-    /// This attribute helps generate a public property that auto implements getter and setters for ObservableBase to trigger a change event.
+    /// Generates the body of a partial property over the field of the same name in camelCase, raising PropertyChanged on the UI thread when the value changes.
     /// </summary>
     /// <remarks>
-    /// Do Not Create variable name with first letter capital or something that cannot be capitalized such as underscore. A good variable name 'width'. Bad variable names '_width', 'Width'.
-    /// Additionally, class using `AutoNotifyAttribute` must not be an inner class of any other class.
+    /// Declare a private field, then the property: <c>private uint width = 80;</c> and <c>[AutoNotify] public partial uint Width { get; set; }</c>.
+    /// Code outside the class uses the property. Writing the field directly, inside the class, skips the notification.
+    /// The property is declared in user code so that other source generators (JSON, WinRT binding) can see it.
+    /// The class must be partial and must not be an inner class of any other class.
     /// </remarks>
-    [AttributeUsage(AttributeTargets.Field, Inherited = false, AllowMultiple = false)]
+    [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
     public class AutoNotifyAttribute : Attribute { }
 
     /// <summary>

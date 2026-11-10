@@ -17,32 +17,43 @@ public partial class Filter
     /// We detect 'regular user' mode and convert it to regular expression while comparing.
     /// Ignored if left empty or <![CDATA[applyNameContainsFilter]]> is false.
     /// </summary>
-    [AutoNotify] public string nameContains = "";
+    private string nameContains = "";
+    [AutoNotify] public partial string NameContains { get; set; }
 
     /// <summary>
     /// Similar to <![CDATA[nameContains]]> for advanced user but regular user may be able to utilize this in simplistic manner. 
     /// Ignored if left empty or <![CDATA[applyNameStartsWithFilter]]> is false.
     /// </summary>
-    [AutoNotify] public string nameStartsWith = "";
+    private string nameStartsWith = "";
+    [AutoNotify] public partial string NameStartsWith { get; set; }
     /// <summary>
     /// Similar to <![CDATA[nameStartsWith]]> but checks for file name ends with for regular user.. 
     /// Ignored if left empty or <![CDATA[applyNameEndsWithFilter]]> is false.
     /// </summary>
-    [AutoNotify] public string nameEndsWith = "";
+    private string nameEndsWith = "";
+    [AutoNotify] public partial string NameEndsWith { get; set; }
 
-    [AutoNotify] public string nameGlob = "";
-    [AutoNotify] public string nameRegex = "";
-
-
-    [AutoNotify] public bool applyNameContainsFilter = false;
-    [AutoNotify] public bool applyNameStartsWithFilter = false;
-    [AutoNotify] public bool applyNameEndsWithFilter = false;
-    [AutoNotify] public bool applyNameGlobFilter = false;
-    [AutoNotify] public bool applyNameRegexFilter = false;
+    private string nameGlob = "";
+    [AutoNotify] public partial string NameGlob { get; set; }
+    private string nameRegex = "";
+    [AutoNotify] public partial string NameRegex { get; set; }
 
 
+    private bool applyNameContainsFilter = false;
+    [AutoNotify] public partial bool ApplyNameContainsFilter { get; set; }
+    private bool applyNameStartsWithFilter = false;
+    [AutoNotify] public partial bool ApplyNameStartsWithFilter { get; set; }
+    private bool applyNameEndsWithFilter = false;
+    [AutoNotify] public partial bool ApplyNameEndsWithFilter { get; set; }
+    private bool applyNameGlobFilter = false;
+    [AutoNotify] public partial bool ApplyNameGlobFilter { get; set; }
+    private bool applyNameRegexFilter = false;
+    [AutoNotify] public partial bool ApplyNameRegexFilter { get; set; }
 
-    [AutoNotify] public bool applySizeFilter = false;
+
+
+    private bool applySizeFilter = false;
+    [AutoNotify] public partial bool ApplySizeFilter { get; set; }
 
     /// <summary>
     /// Create text representation (For UI purpose) of filters.
@@ -104,7 +115,8 @@ public partial class Filter
     ///  1 = FileSizeValue
     ///  MB = FileSizeUnit
     /// </summary>
-    [AutoNotify] public FileSizeComparator sizeComparator = FileSizeComparator.GreaterThan;
+    private FileSizeComparator sizeComparator = FileSizeComparator.GreaterThan;
+    [AutoNotify] public partial FileSizeComparator SizeComparator { get; set; }
 
     /// <summary>
     /// Value of file size in byte. To be used for comparing with value. This value will be calculated based on FileSizeValue and FileSizeUnit

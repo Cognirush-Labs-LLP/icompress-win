@@ -88,7 +88,7 @@ public class ImageCompressor
         int skipped = 0;
 
         // Read before each image starts, so the user can turn 'go slow' on or off during the batch.
-        int MaxRunning() => outputSettings.goSlow ? 1 : MaxImagesAtOnce;
+        int MaxRunning() => outputSettings.GoSlow ? 1 : MaxImagesAtOnce;
 
         // Starts images as the limit above and free memory allow; see MemoryGate for the rule.
         MemoryGate gate = new(MaxRunning, GetAvailableMemoryBytes);
@@ -317,7 +317,7 @@ public class ImageCompressor
 
                 // If output format was "KeepSame" but original format was not supported, 
                 // we have effectively changed format (e.g., GIF -> JPEG default). Warn user.
-                if (settings.format == OutputFormat.KeepSame)
+                if (settings.Format == OutputFormat.KeepSame)
                 {
                     string origExt = Path.GetExtension(sourcePath).ToLowerInvariant();
                     bool origSupported = origExt.TrimStart('.') == "jpeg" || CodeConsts.SupportedOutputExtensions.Contains(origExt.TrimStart('.'));
@@ -337,7 +337,7 @@ public class ImageCompressor
                     // APNG is excluded as its frames may replace their area instead, which Magick doesn't expose.
                     bool isJxlOutput = OutputFormatHelper.GetOutputFormatFor(outputPath) == OutputFormat.Jxl;
                     bool keepPartialFrames = isJxlOutput
-                        && settings.dimensionStrategy == DimensionReductionStrategy.KeepSame
+                        && settings.DimensionStrategy == DimensionReductionStrategy.KeepSame
                         && !settings.ApplyWatermark
                         && collection[0].Format != MagickFormat.APng
                         && collection.All(f => f.GifDisposeMethod is GifDisposeMethod.None or GifDisposeMethod.Undefined);
@@ -360,7 +360,7 @@ public class ImageCompressor
                     {
                         foreach (var frame in collection)
                         {
-                            frame.Quality = Convert.ToUInt32(settings.quality);
+                            frame.Quality = Convert.ToUInt32(settings.Quality);
                         }
                     }
 
@@ -417,7 +417,7 @@ public class ImageCompressor
                     // Set output quality for lossy formats
                     if (MagickHelper.CanSetQuality(settings.Format, outputPath))
                     {
-                        image.Quality = settings.quality;
+                        image.Quality = settings.Quality;
                     }
 
                     if (stop)
@@ -627,7 +627,7 @@ public class ImageCompressor
     {
         try
         {
-            if (IsPNG(outputFilePath) && settings.allowLossyPNG)
+            if (IsPNG(outputFilePath) && settings.AllowLossyPNG)
                 (new PNGQuantizer()).Optimize(outputFilePath, settings);
         }
         catch (Exception ex)

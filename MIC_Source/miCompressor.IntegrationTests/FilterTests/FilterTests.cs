@@ -134,7 +134,7 @@ public class FilterTests
         Filter filter = new();
         filter.ApplyNameRegexFilter = true;
         // Regex "j.g" matches "j", any character, then "g". The advanced mode will automatically add the end anchor.
-        filter.nameRegex = "j.g";
+        filter.NameRegex = "j.g";
 
         Assert.False(filter.DoesQualifyToBeExcluded("image.jpg", 0));
         Assert.False(filter.DoesQualifyToBeExcluded("image.jogg", 0));

@@ -31,16 +31,22 @@ namespace miCompressor.ui
         private string LastSettingHash = "";
         private ImageSource? OriginalImage_cached = null;
         private ImageSource? CompressedImage_cached = null;
-        [AutoNotify] private uint compressedImageHeight;
-        [AutoNotify] private uint compressedImageWidth;
+        private uint compressedImageHeight;
+        [AutoNotify] public partial uint CompressedImageHeight { get; set; }
+        private uint compressedImageWidth;
+        [AutoNotify] public partial uint CompressedImageWidth { get; set; }
 
         #endregion
         private object imagesLock = new();
         private ImageCompressor Compressor;
-        [AutoNotify] private bool compressionInProgress = false;
-        [AutoNotify] private bool compressionFailed = false;
-        [AutoNotify] private bool hasPrev = false;
-        [AutoNotify] private bool hasNext = false;
+        private bool compressionInProgress = false;
+        [AutoNotify] public partial bool CompressionInProgress { get; set; }
+        private bool compressionFailed = false;
+        [AutoNotify] public partial bool CompressionFailed { get; set; }
+        private bool hasPrev = false;
+        [AutoNotify] public partial bool HasPrev { get; set; }
+        private bool hasNext = false;
+        [AutoNotify] public partial bool HasNext { get; set; }
 
         // We try to support animated preview if the image is guaranteed to be supported by Windows Image Decoder.
         string[] MultiFrameSupportedFormats = [".gif", ".webp", ".png"];

@@ -105,7 +105,7 @@ namespace miCompressor.ui
                     SuggestionTextBlock.Text = "Original files will be lost. Keep backup.";
                     break;
                 case OutputLocationSetting.SameFolderWithFileNameSuffix:
-                    if (string.IsNullOrWhiteSpace(OutputSettings.prefix) && string.IsNullOrWhiteSpace(OutputSettings.suffix))
+                    if (string.IsNullOrWhiteSpace(OutputSettings.Prefix) && string.IsNullOrWhiteSpace(OutputSettings.Suffix))
                         SuggestionTextBlock.Text = "Provide Prefix/Suffix in settings panel 🡒 ";
                     else
                         SuggestionTextBlock.Text = "";

@@ -18,8 +18,10 @@ namespace miCompressor.ui
         public WarningHelper warningAndError => WarningHelper.Instance;
         public MasterState CurrentState => App.CurrentState;
 
-        [AutoNotify] private bool canShowError = false;
-        [AutoNotify] private bool canShowWarning = false;
+        private bool canShowError = false;
+        [AutoNotify] public partial bool CanShowError { get; set; }
+        private bool canShowWarning = false;
+        [AutoNotify] public partial bool CanShowWarning { get; set; }
         public bool CanShowGeneralInfo => !vm.CompressionInProgress && vm.TotalFilesFailedToCompress == 0 && vm.TotalFilesCancelled == 0 && vm.TotalFilesCompressed > 0;
 
         private bool HasPreCompressionWarnings => warningAndError.HasPreCompressionWarnings;
@@ -65,7 +67,8 @@ namespace miCompressor.ui
 
         private bool ShowBackButton => _showErrorView || _showWarningView || !vm.CompressionInProgress;
 
-        [AutoNotify] public List<PieChartData> compressionProgressVisuals = new();
+        private List<PieChartData> compressionProgressVisuals = new();
+        [AutoNotify] public partial List<PieChartData> CompressionProgressVisuals { get; set; }
 
         public bool ShowOutputFolderLink
         {

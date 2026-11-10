@@ -8,6 +8,12 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AutoNotifyGenerator
 {
+    /// <summary>
+    /// Implements each <c>[AutoNotify] public partial T Name { get; set; }</c> over the private field named <c>name</c> in the same class,
+    /// raising PropertyChanged on the UI thread when the value changes. The field keeps its default value, and code in the class that
+    /// writes the field directly still skips the notification.
+    /// The property is declared in user code rather than generated, so other source generators (JSON, WinRT binding) can see it.
+    /// </summary>
     [Generator]
     public class AutoNotifyPropertyGenerator : ISourceGenerator
     {
@@ -16,185 +22,77 @@ namespace AutoNotifyGenerator
             // Uncomment to debug the generator.
             // System.Diagnostics.Debugger.Launch();
 
-            // Register a syntax receiver that collects candidate fields.
-            context.RegisterForSyntaxNotifications(() => new FieldSyntaxReceiver());
+            context.RegisterForSyntaxNotifications(() => new PropertySyntaxReceiver());
         }
 
         public void Execute(GeneratorExecutionContext context)
         {
-            if (!(context.SyntaxReceiver is FieldSyntaxReceiver receiver))
-            {
+            if (!(context.SyntaxReceiver is PropertySyntaxReceiver receiver))
                 return;
-            }
 
-            // Retrieve the symbol for AutoNotifyAttribute.
             INamedTypeSymbol? autoNotifyAttributeSymbol = context.Compilation
                 .GetTypeByMetadataName("miCompressor.core.AutoNotifyAttribute");
+            if (autoNotifyAttributeSymbol == null)
+                return;
 
-            // Group candidate fields by their containing type.
-            var fieldsByClass = new Dictionary<INamedTypeSymbol, List<IFieldSymbol>>(SymbolEqualityComparer.Default);
+            var propertiesByClass = new Dictionary<INamedTypeSymbol, List<(PropertyDeclarationSyntax Syntax, IPropertySymbol Property, IFieldSymbol Field)>>(SymbolEqualityComparer.Default);
 
-            foreach (var fieldDecl in receiver.CandidateFields)
+            foreach (var propertyDecl in receiver.CandidateProperties)
             {
-                var semanticModel = context.Compilation.GetSemanticModel(fieldDecl.SyntaxTree);
-                foreach (var variable in fieldDecl.Declaration.Variables)
-                {
-                    if (semanticModel.GetDeclaredSymbol(variable) is not IFieldSymbol fieldSymbol)
-                        continue;
-
-                    // Only consider fields explicitly marked with [AutoNotify].
-                    if (autoNotifyAttributeSymbol == null ||
-                        !fieldSymbol.GetAttributes().Any(ad =>
-                            ad.AttributeClass?.Equals(autoNotifyAttributeSymbol, SymbolEqualityComparer.Default) == true))
-                    {
-                        continue;
-                    }
-
-                    // Skip static or constant fields.
-                    if (fieldSymbol.IsStatic || fieldSymbol.IsConst)
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN005",
-                                "Invalid Field",
-                                $"Field '{fieldSymbol.Name}' in class '{fieldSymbol.ContainingType.Name}' is static or const and cannot be used with [AutoNotify].",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            fieldSymbol.Locations.FirstOrDefault()));
-                        continue;
-                    }
-
-                    // Skip readonly fields.
-                    if (fieldSymbol.IsReadOnly)
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN006",
-                                "Readonly Field",
-                                $"Field '{fieldSymbol.Name}' in class '{fieldSymbol.ContainingType.Name}' is readonly. [AutoNotify] requires a mutable field.",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            fieldSymbol.Locations.FirstOrDefault()));
-                        continue;
-                    }
-
-                    // Ensure the containing type is declared as partial.
-                    var containingType = fieldSymbol.ContainingType;
-                    bool isPartial = containingType.DeclaringSyntaxReferences
-                        .Select(r => r.GetSyntax())
-                        .OfType<ClassDeclarationSyntax>()
-                        .Any(c => c.Modifiers.Any(m => m.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.PartialKeyword)));
-                    if (!isPartial)
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN007",
-                                "Class Not Partial",
-                                $"Class '{containingType.Name}' must be declared partial to use [AutoNotify].",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            fieldSymbol.Locations.FirstOrDefault()));
-                        continue;
-                    }
-
-                    // Add the field to its containing type.
-                    if (!fieldsByClass.TryGetValue(containingType, out var list))
-                    {
-                        list = new List<IFieldSymbol>();
-                        fieldsByClass.Add(containingType, list);
-                    }
-                    list.Add(fieldSymbol);
-                }
-            }
-
-            // Validate each group for duplicate or invalid generated property names.
-            foreach (var kvp in fieldsByClass)
-            {
-                var classSymbol = kvp.Key;
-                var fields = kvp.Value;
-                var propertyNames = new Dictionary<string, IFieldSymbol>(StringComparer.Ordinal);
-
-                // Work on a copy since we might remove fields that fail the check.
-                foreach (var field in fields.ToList())
-                {
-                    string propertyName = ToPascalCase(field.Name);
-
-                    // Enforce naming conventions: reject names that are "E" or "S".
-                    if (propertyName == "E")
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN003",
-                                "Invalid Property Name",
-                                $"The generated property name for field '{field.Name}' in class '{classSymbol.Name}' is too short ('E').",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            field.Locations.FirstOrDefault()));
-                        fields.Remove(field);
-                        continue;
-                    }
-                    if (propertyName == "S")
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN004",
-                                "Invalid Property Name",
-                                $"The generated property name for field '{field.Name}' in class '{classSymbol.Name}' should not be Pascal cased already.",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            field.Locations.FirstOrDefault()));
-                        fields.Remove(field);
-                        continue;
-                    }
-
-                    // Check for duplicates.
-                    if (propertyNames.TryGetValue(propertyName, out var existingField))
-                    {
-                        context.ReportDiagnostic(Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "GEN008",
-                                "Duplicate Property Name",
-                                $"Duplicate generated property name '{propertyName}' found in class '{classSymbol.Name}' from fields '{existingField.Name}' and '{field.Name}'.",
-                                "SourceGenerator",
-                                DiagnosticSeverity.Error,
-                                isEnabledByDefault: true),
-                            field.Locations.FirstOrDefault()));
-                        fields.Remove(existingField);
-                        fields.Remove(field);
-                        continue;
-                    }
-                    else
-                    {
-                        propertyNames[propertyName] = field;
-                    }
-                }
-            }
-
-            // Only generate code for classes that have at least one valid candidate field.
-            foreach (var kvp in fieldsByClass)
-            {
-                var classSymbol = kvp.Key;
-                var fields = kvp.Value;
-                if (fields.Count == 0)
+                var semanticModel = context.Compilation.GetSemanticModel(propertyDecl.SyntaxTree);
+                if (!(semanticModel.GetDeclaredSymbol(propertyDecl) is IPropertySymbol property) ||
+                    !property.GetAttributes().Any(ad => SymbolEqualityComparer.Default.Equals(ad.AttributeClass, autoNotifyAttributeSymbol)))
                     continue;
 
-                string namespaceName = classSymbol.ContainingNamespace.IsGlobalNamespace
-                    ? null
-                    : classSymbol.ContainingNamespace.ToDisplayString();
-                string source = GeneratePartialClass(namespaceName, classSymbol, fields);
-                context.AddSource($"{classSymbol.Name}_AutoNotify.g.cs", SourceText.From(source, Encoding.UTF8));
+                Location location = propertyDecl.Identifier.GetLocation();
+
+                if (!property.IsPartialDefinition || property.IsStatic)
+                {
+                    Report(context, "GEN001", "Not a partial property",
+                        $"[AutoNotify] property '{property.Name}' must be a non-static partial property without bodies, such as 'public partial bool {property.Name} {{ get; set; }}'.", location);
+                    continue;
+                }
+
+                string fieldName = char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);
+                IFieldSymbol? field = property.ContainingType.GetMembers(fieldName).OfType<IFieldSymbol>().FirstOrDefault();
+                if (field == null || field.IsStatic || field.IsConst || field.IsReadOnly || field.DeclaredAccessibility != Accessibility.Private)
+                {
+                    // Private, so code outside the class can't write the field and skip the notification.
+                    Report(context, "GEN002", "Missing backing field",
+                        $"[AutoNotify] property '{property.Name}' needs a private, mutable instance field named '{fieldName}' in '{property.ContainingType.Name}'.", location);
+                    continue;
+                }
+                if (!SymbolEqualityComparer.Default.Equals(field.Type, property.Type))
+                {
+                    Report(context, "GEN003", "Backing field type differs",
+                        $"[AutoNotify] property '{property.Name}' is '{property.Type.ToDisplayString()}' but field '{fieldName}' is '{field.Type.ToDisplayString()}'.", location);
+                    continue;
+                }
+
+                if (!propertiesByClass.TryGetValue(property.ContainingType, out var list))
+                {
+                    list = new List<(PropertyDeclarationSyntax, IPropertySymbol, IFieldSymbol)>();
+                    propertiesByClass.Add(property.ContainingType, list);
+                }
+                list.Add((propertyDecl, property, field));
+            }
+
+            foreach (var kvp in propertiesByClass)
+            {
+                string source = GeneratePartialClass(kvp.Key, kvp.Value);
+                context.AddSource($"{kvp.Key.Name}_AutoNotify.g.cs", SourceText.From(source, Encoding.UTF8));
             }
         }
 
+        private static void Report(GeneratorExecutionContext context, string id, string title, string message, Location location) =>
+            context.ReportDiagnostic(Diagnostic.Create(
+                new DiagnosticDescriptor(id, title, message, "SourceGenerator", DiagnosticSeverity.Error, isEnabledByDefault: true),
+                location));
+
         /// <summary>
-        /// Generates the partial class code that implements INotifyPropertyChanged and the properties.
+        /// Generates the partial class that implements INotifyPropertyChanged and the property bodies.
         /// </summary>
-        private string GeneratePartialClass(string? namespaceName, INamedTypeSymbol classSymbol, List<IFieldSymbol> fields)
+        private static string GeneratePartialClass(INamedTypeSymbol classSymbol, List<(PropertyDeclarationSyntax Syntax, IPropertySymbol Property, IFieldSymbol Field)> properties)
         {
             var sb = new StringBuilder();
             sb.AppendLine("// <auto-generated />");
@@ -205,13 +103,13 @@ namespace AutoNotifyGenerator
             sb.AppendLine("using miCompressor.core;");
             sb.AppendLine();
 
-            if (!string.IsNullOrEmpty(namespaceName))
+            bool hasNamespace = !classSymbol.ContainingNamespace.IsGlobalNamespace;
+            if (hasNamespace)
             {
-                sb.AppendLine($"namespace {namespaceName}");
+                sb.AppendLine($"namespace {classSymbol.ContainingNamespace.ToDisplayString()}");
                 sb.AppendLine("{");
             }
 
-            // Generate a partial class that implements INotifyPropertyChanged.
             sb.AppendLine($"partial class {classSymbol.Name} : INotifyPropertyChanged");
             sb.AppendLine("{");
             sb.AppendLine("    public event PropertyChangedEventHandler? PropertyChanged;");
@@ -223,72 +121,51 @@ namespace AutoNotifyGenerator
             sb.AppendLine("        });");
             sb.AppendLine();
 
-            // Generate a property for each candidate field.
-            foreach (var field in fields)
+            foreach (var (syntax, property, field) in properties)
             {
-                string fieldName = field.Name;
-                string propertyName = ToPascalCase(field.Name);
-                string fieldType = field.Type.ToDisplayString();
-
-                // Preserve the setter accessibility from the field.
-                string setterAccessibility = field.DeclaredAccessibility switch
-                {
-                    Accessibility.Private => "private ",
-                    Accessibility.Protected => "protected ",
-                    Accessibility.Internal => "internal ",
-                    Accessibility.ProtectedAndInternal => "protected internal ",
-                    Accessibility.ProtectedOrInternal => "protected internal ",
-                    _ => ""
-                };
-
-                sb.AppendLine($"    public {fieldType} {propertyName}");
+                // The implementing part must repeat the declaration's modifiers and accessors exactly.
+                string type = property.Type.ToDisplayString();
+                sb.AppendLine($"    {syntax.Modifiers} {type} {property.Name}");
                 sb.AppendLine("    {");
-                sb.AppendLine($"        get => {fieldName};");
-                sb.AppendLine("        set");
-                sb.AppendLine("        {");
-                sb.AppendLine($"            if (!EqualityComparer<{fieldType}>.Default.Equals({fieldName}, value))");
-                sb.AppendLine("            {");
-                sb.AppendLine($"                {fieldName} = value;");
-                sb.AppendLine($"                OnPropertyChanged(nameof({propertyName}));");
-                sb.AppendLine("            }");
-                sb.AppendLine("        }");
+                foreach (var accessor in syntax.AccessorList!.Accessors)
+                {
+                    string modifiers = accessor.Modifiers.Count > 0 ? accessor.Modifiers + " " : "";
+                    if (accessor.Keyword.Text == "get")
+                    {
+                        sb.AppendLine($"        {modifiers}get => {field.Name};");
+                        continue;
+                    }
+                    sb.AppendLine($"        {modifiers}{accessor.Keyword.Text}");
+                    sb.AppendLine("        {");
+                    sb.AppendLine($"            if (!EqualityComparer<{type}>.Default.Equals({field.Name}, value))");
+                    sb.AppendLine("            {");
+                    sb.AppendLine($"                {field.Name} = value;");
+                    sb.AppendLine($"                OnPropertyChanged(nameof({property.Name}));");
+                    sb.AppendLine("            }");
+                    sb.AppendLine("        }");
+                }
                 sb.AppendLine("    }");
                 sb.AppendLine();
             }
             sb.AppendLine("}");
-            if (!string.IsNullOrEmpty(namespaceName))
-            {
+            if (hasNamespace)
                 sb.AppendLine("}");
-            }
             return sb.ToString();
         }
 
         /// <summary>
-        /// Converts a field name (e.g. _width or width) to a PascalCase property name (e.g. Width).
+        /// Collects property declarations that have at least one attribute.
         /// </summary>
-        private string ToPascalCase(string fieldName)
+        private class PropertySyntaxReceiver : ISyntaxReceiver
         {
-            // Remove any underscore prefix.
-            string name = fieldName.TrimStart('_');
-            if (string.IsNullOrEmpty(name))
-                return fieldName;
-            return char.ToUpper(name[0]) + name.Substring(1);
-        }
-
-        /// <summary>
-        /// A syntax receiver that collects all field declarations with attributes.
-        /// </summary>
-        private class FieldSyntaxReceiver : ISyntaxReceiver
-        {
-            public List<FieldDeclarationSyntax> CandidateFields { get; } = new();
+            public List<PropertyDeclarationSyntax> CandidateProperties { get; } = new();
 
             public void OnVisitSyntaxNode(SyntaxNode syntaxNode)
             {
-                // Only consider field declarations that have at least one attribute.
-                if (syntaxNode is FieldDeclarationSyntax fieldDeclaration &&
-                    fieldDeclaration.AttributeLists.Count > 0)
+                if (syntaxNode is PropertyDeclarationSyntax propertyDeclaration &&
+                    propertyDeclaration.AttributeLists.Count > 0)
                 {
-                    CandidateFields.Add(fieldDeclaration);
+                    CandidateProperties.Add(propertyDeclaration);
                 }
             }
         }

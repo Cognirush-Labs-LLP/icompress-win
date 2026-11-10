@@ -115,7 +115,8 @@ namespace miCompressor.core
             }
         }
 
-        [AutoNotify]  public string lastCompressedFileExt = "";
+        private string lastCompressedFileExt = "";
+        [AutoNotify] public partial string LastCompressedFileExt { get; set; }
 
         public string CompressedFileSizeToShow => CompressedFileSize == 0 ? " - " : HumanReadable.FileSize(fileSize: CompressedFileSize);
         public string CompressedFileSizeReduction {
@@ -139,29 +140,32 @@ namespace miCompressor.core
             }
         }
 
-        [AutoNotify] public string compressedFileDimensionToShow = "";
-        [AutoNotify] public uint compressedWidth = 0;
-        [AutoNotify] public uint compressedHeight = 0;
+        private string compressedFileDimensionToShow = "";
+        [AutoNotify] public partial string CompressedFileDimensionToShow { get; set; }
+        private uint compressedWidth = 0;
+        [AutoNotify] public partial uint CompressedWidth { get; set; }
+        private uint compressedHeight = 0;
+        [AutoNotify] public partial uint CompressedHeight { get; set; }
 
 
-        [AutoNotify]
         private string? cameraModel;
+        [AutoNotify] public partial string? CameraModel { get; set; }
 
-        [AutoNotify]
         private DateTimeOffset? dateTaken;
+        [AutoNotify] public partial DateTimeOffset? DateTaken { get; set; }
 
 
         /// <summary>
         /// Exclude the media from processing and hide the file in gallery, used for files are not eligible due to filter settings.
         /// </summary>
-        [AutoNotify]
         private bool excludeAndHide = false;
+        [AutoNotify] public partial bool ExcludeAndHide { get; set; }
 
         /// <summary>
         /// Exclude the media from processing but do not hide the file in gallery, may be show it grayed out
         /// </summary>
-        [AutoNotify]
         private bool excludeAndShow = false;
+        [AutoNotify] public partial bool ExcludeAndShow { get; set; }
 
         public bool IsMetadataLoaded => Width != 0 && Height != 0 && FileSize != 0;
 
@@ -376,16 +380,16 @@ namespace miCompressor.core
             IsReplaceOperation = false;
             string outputDirectory;
             string originalFileName = Path.GetFileNameWithoutExtension(FileToCompress.Name);
-            string fileExtension = outputSettings.format.GetOutputExtension(FileToCompress.Name);
+            string fileExtension = outputSettings.Format.GetOutputExtension(FileToCompress.Name);
 
             // Apply ReplaceFrom/ReplaceTo if specified
-            if (!string.IsNullOrEmpty(outputSettings.replaceFrom))
+            if (!string.IsNullOrEmpty(outputSettings.ReplaceFrom))
             {
-                originalFileName = originalFileName.Replace(outputSettings.replaceFrom, outputSettings.replaceTo);
+                originalFileName = originalFileName.Replace(outputSettings.ReplaceFrom, outputSettings.ReplaceTo);
             }
 
             // Apply prefix and suffix
-            string modifiedFileName = $"{outputSettings.prefix}{originalFileName}{outputSettings.suffix}{fileExtension}";
+            string modifiedFileName = $"{outputSettings.Prefix}{originalFileName}{outputSettings.Suffix}{fileExtension}";
 
             if (onlyPreview || outputSettings.OutputLocationSettings == OutputLocationSetting.ReplaceOriginal)
             {

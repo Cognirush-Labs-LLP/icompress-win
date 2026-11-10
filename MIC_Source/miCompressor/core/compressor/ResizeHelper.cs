@@ -13,7 +13,7 @@ namespace miCompressor.core
         /// </summary>
         public static void ResizeImage(MagickImage image, OutputSettings settings)
         {
-            if (settings.dimensionStrategy == DimensionReductionStrategy.KeepSame)
+            if (settings.DimensionStrategy == DimensionReductionStrategy.KeepSame)
                 return; // no resizing needed
 
             (uint targetHeight, uint targetWidth) = DimensionHelper.GetOutputDimensions(settings, image.Height, image.Width);
@@ -39,7 +39,7 @@ namespace miCompressor.core
         public static void ResizeFrames(MagickImageCollection frames, OutputSettings settings, bool keepPartialFrames = false)
         {
             var isDiffSizedFrames = frames.Any(f => f.Height != frames[0].Height || f.Height != frames[0].Width);
-            bool resize = settings.dimensionStrategy != DimensionReductionStrategy.KeepSame;
+            bool resize = settings.DimensionStrategy != DimensionReductionStrategy.KeepSame;
 
             if (isDiffSizedFrames && (resize || !keepPartialFrames))
             {
@@ -95,7 +95,7 @@ namespace miCompressor.core
         /// <returns></returns>
         public static bool NeedsResize(uint origHeight, uint origWidth, OutputSettings settings)
         {
-            if (settings.dimensionStrategy == DimensionReductionStrategy.KeepSame)
+            if (settings.DimensionStrategy == DimensionReductionStrategy.KeepSame)
                 return false;
 
             (uint targetH, uint targetW) = DimensionHelper.GetOutputDimensions(settings, origHeight, origWidth);

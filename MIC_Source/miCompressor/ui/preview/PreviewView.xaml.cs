@@ -18,8 +18,10 @@ public sealed partial class PreviewView : UserControl
     MasterState CurrentState = App.CurrentState;
     PreviewViewModel vm = new PreviewViewModel(App.CurrentState);
 
-    [AutoNotify] public bool showCompressed = true;
-    [AutoNotify] public string currentZoomLevel = "";
+    private bool showCompressed = true;
+    [AutoNotify] public partial bool ShowCompressed { get; set; }
+    private string currentZoomLevel = "";
+    [AutoNotify] public partial string CurrentZoomLevel { get; set; }
 
     uint OriginalHeight;
     uint OriginalWidth;
@@ -167,7 +169,7 @@ public sealed partial class PreviewView : UserControl
     {
         FitVisibleArea = true; //default behavior 
 
-        var image = CurrentState.selectedImageForPreview;
+        var image = CurrentState.SelectedImageForPreview;
         if (image == null)
             return;
 
@@ -447,11 +449,11 @@ public sealed partial class PreviewView : UserControl
 
             if (ShowCompressed)
             {
-                RefreshCompressedImage(CurrentState.selectedImageForPreview);
+                RefreshCompressedImage(CurrentState.SelectedImageForPreview);
             }
             else
             {
-                ShowOriginalImage(CurrentState.selectedImageForPreview);
+                ShowOriginalImage(CurrentState.SelectedImageForPreview);
             }
             ResetImageSize();
         }

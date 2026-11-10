@@ -40,8 +40,8 @@ public class JpegXlCompressionTests : IDisposable
     {
         string inputPath = CreateSourceImage("resize.png", MagickFormat.Png);
         OutputSettings settings = CreateSettings(OutputFormat.Jxl, 80);
-        settings.dimensionStrategy = DimensionReductionStrategy.Percentage;
-        settings.percentageOfLongEdge = 50;
+        settings.DimensionStrategy = DimensionReductionStrategy.Percentage;
+        settings.PercentageOfLongEdge = 50;
 
         string outputPath = await ConvertForPreviewAsync(inputPath, settings);
 
@@ -194,10 +194,10 @@ public class JpegXlCompressionTests : IDisposable
         OutputSettings settings = CreateSettings(OutputFormat.Jxl, 85);
         settings.OutputLocationSettings = OutputLocationSetting.UserSpecificFolder;
         settings.OutputFolder = outputDirectory;
-        settings.copyMetadata = true;
-        settings.copyIPTC = false;
-        settings.copyXMP = false;
-        settings.retainDateTime = false;
+        settings.CopyMetadata = true;
+        settings.CopyIPTC = false;
+        settings.CopyXMP = false;
+        settings.RetainDateTime = false;
 
         var media = await CreateMediaFileInfoAsync(inputPath);
         string outputPath = await new ImageCompressor().ProcessSingleFileAsync(
@@ -254,11 +254,11 @@ public class JpegXlCompressionTests : IDisposable
     {
         return new OutputSettings
         {
-            format = format,
-            quality = quality,
-            copyMetadata = false,
-            retainDateTime = false,
-            dimensionStrategy = DimensionReductionStrategy.KeepSame
+            Format = format,
+            Quality = quality,
+            CopyMetadata = false,
+            RetainDateTime = false,
+            DimensionStrategy = DimensionReductionStrategy.KeepSame
         };
     }
 

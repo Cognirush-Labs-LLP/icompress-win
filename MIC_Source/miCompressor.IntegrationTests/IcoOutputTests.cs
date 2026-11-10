@@ -172,7 +172,7 @@ public class IcoOutputTests : IDisposable
     {
         var settings = new OutputSettings
         {
-            format = OutputFormat.Ico,
+            Format = OutputFormat.Ico,
             OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
             OutputFolder = outputFolder ?? Path.Combine(_testRoot, "output-" + Guid.NewGuid().ToString("N")),
         };

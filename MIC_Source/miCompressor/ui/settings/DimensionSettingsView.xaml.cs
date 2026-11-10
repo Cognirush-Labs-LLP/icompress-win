@@ -65,7 +65,7 @@ namespace miCompressor.ui
                     return; //So events update doesn't go in infinite loop.
 
                 _selectedPrintDim = value;
-                if (_selectedPrintDim.shortEdgeInInch != (double)0) //i.e. if not custom values, custom values are taken from number box.
+                if (_selectedPrintDim.ShortEdgeInInch != (double)0) //i.e. if not custom values, custom values are taken from number box.
                 {
                     OutputSettings.PrintDimension.CopyValues(_selectedPrintDim); //All events of property change related to long and short edge are raised only after setting all the property. 
                 }
@@ -150,7 +150,7 @@ namespace miCompressor.ui
                 OnPropertyChanged(nameof(ShowResizeOverrideNote));
             };
 
-            _selectedPrintDim = CommonPrintDimensions.FirstOrDefault(pd => pd.CommonName == PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.longEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch)) ?? CommonPrintDimensions[0];
+            _selectedPrintDim = CommonPrintDimensions.FirstOrDefault(pd => pd.CommonName == PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.LongEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch)) ?? CommonPrintDimensions[0];
         }
 
         private void PrintDimension_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -158,8 +158,8 @@ namespace miCompressor.ui
                 if (e.PropertyName == nameof(PrintDimension.Margin)) // Don't want anything to be change if user changed margin.
                     return;
 
-                var commonPrintSizeName = PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.longEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch);
-                if (SelectedPrintDim.commonName == commonPrintSizeName)
+                var commonPrintSizeName = PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.LongEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch);
+                if (SelectedPrintDim.CommonName == commonPrintSizeName)
                 {
                     return; // already same is selected in combo box.
                 }
@@ -183,7 +183,7 @@ namespace miCompressor.ui
             var sizes = lengthVals.Split(",");
             if (uint.TryParse(sizes[0].Trim(), out uint sizeX) && uint.TryParse(sizes[1].Trim(), out uint sizeY))
             {
-                if (App.OutputSettingsInstance.dimensionStrategy == Strategy.LongEdge)
+                if (App.OutputSettingsInstance.DimensionStrategy == Strategy.LongEdge)
                     App.OutputSettingsInstance.PrimaryEdgeLength = Math.Max(sizeX, sizeY);
                 else
                     App.OutputSettingsInstance.PrimaryEdgeLength = App.OutputSettingsInstance.PrimaryEdgeLength == sizeY ? sizeX : sizeY;

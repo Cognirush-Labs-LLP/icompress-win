@@ -1162,8 +1162,8 @@ public class ImageEditTests : IDisposable
     {
         string input = CreateJpegDisplayedTurnedClockwise("exif-turned-resize.jpg");
         OutputSettings settings = CreateSettings(OutputFormat.Png);
-        settings.dimensionStrategy = DimensionReductionStrategy.FixedWidth;
-        settings.primaryEdgeLength = 100;
+        settings.DimensionStrategy = DimensionReductionStrategy.FixedWidth;
+        settings.PrimaryEdgeLength = 100;
 
         // Both rotations together give 400 x 200, so a width of 100 gives a height of 50. Ignoring the one in metadata would give 100 x 200.
         string output = await CompressAsync(input, new ImageEdit(1, null), settings);
@@ -1180,7 +1180,7 @@ public class ImageEditTests : IDisposable
     {
         string input = CreateJpegDisplayedTurnedClockwise($"exif-turned-copy-{format}.jpg");
         OutputSettings settings = CreateSettings(format);
-        settings.copyMetadata = true;
+        settings.CopyMetadata = true;
 
         string output = await CompressAsync(input, new ImageEdit(1, null), settings);
 
@@ -1329,7 +1329,7 @@ public class ImageEditTests : IDisposable
             source.Write(input, MagickFormat.Jpeg);
         }
         OutputSettings settings = CreateSettings(OutputFormat.Jpg);
-        settings.quality = 100;
+        settings.Quality = 100;
 
         // A half turn keeps the size and format, which is what the original is otherwise kept for.
         string output = await CompressAsync(input, new ImageEdit(2, null), settings);
@@ -1349,7 +1349,7 @@ public class ImageEditTests : IDisposable
             source.Write(input, MagickFormat.Jpeg);
         }
         OutputSettings settings = CreateSettings(OutputFormat.Jpg);
-        settings.quality = 100;
+        settings.Quality = 100;
 
         string output = await CompressAsync(input, null, settings);
 
@@ -1432,8 +1432,8 @@ public class ImageEditTests : IDisposable
         OutputSettings CreateMetadataSettings()
         {
             OutputSettings settings = CreateSettings(OutputFormat.Jpg);
-            settings.copyMetadata = true;
-            settings.dimensionStrategy = strategy;
+            settings.CopyMetadata = true;
+            settings.DimensionStrategy = strategy;
             return settings;
         }
 
@@ -1669,10 +1669,10 @@ public class ImageEditTests : IDisposable
 
     private OutputSettings CreateSettings(OutputFormat format) => new()
     {
-        format = format,
-        quality = 90,
-        copyMetadata = false,
-        retainDateTime = false,
+        Format = format,
+        Quality = 90,
+        CopyMetadata = false,
+        RetainDateTime = false,
         OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
         OutputFolder = Path.Combine(_testRoot, "output-" + Guid.NewGuid().ToString("N")),
     };
@@ -1683,9 +1683,9 @@ public class ImageEditTests : IDisposable
     private OutputSettings CreateResizeSettings(DimensionReductionStrategy strategy)
     {
         OutputSettings settings = CreateSettings(OutputFormat.Png);
-        settings.dimensionStrategy = strategy;
-        settings.percentageOfLongEdge = 25;
-        settings.primaryEdgeLength = SourceWidth / 4;
+        settings.DimensionStrategy = strategy;
+        settings.PercentageOfLongEdge = 25;
+        settings.PrimaryEdgeLength = SourceWidth / 4;
         return settings;
     }
 

@@ -90,11 +90,11 @@ public class BigDatasetTests(ITestOutputHelper output)
                 string outDir = Path.Combine(Path.GetTempPath(), "miCompressor-big-dataset-out", Guid.NewGuid().ToString("N"));
                 var settings = new OutputSettings
                 {
-                    format = format,
-                    quality = 80,
-                    copyMetadata = false,
-                    retainDateTime = false,
-                    dimensionStrategy = DimensionReductionStrategy.KeepSame,
+                    Format = format,
+                    Quality = 80,
+                    CopyMetadata = false,
+                    RetainDateTime = false,
+                    DimensionStrategy = DimensionReductionStrategy.KeepSame,
                     OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
                     OutputFolder = outDir
                 };

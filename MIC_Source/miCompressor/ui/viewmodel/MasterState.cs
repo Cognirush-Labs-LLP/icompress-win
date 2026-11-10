@@ -25,32 +25,32 @@ namespace miCompressor.viewmodel
 
         public CompressionViewModel CompressionViewModel { get; private set; }
 
-        [AutoNotify]
         private bool showImageIconInFileSelectionTreeView = false;
+        [AutoNotify] public partial bool ShowImageIconInFileSelectionTreeView { get; set; }
 
-        [AutoNotify]
         private bool showImageIconInFileSelectionTreeViewWhenMouseHovers = false;
+        [AutoNotify] public partial bool ShowImageIconInFileSelectionTreeViewWhenMouseHovers { get; set; }
 
-        [AutoNotify]
-        public bool showCompressionProgress = false;
+        private bool showCompressionProgress = false;
+        [AutoNotify] public partial bool ShowCompressionProgress { get; set; }
 
-        [AutoNotify]
-        public bool showPreview = false;
+        private bool showPreview = false;
+        [AutoNotify] public partial bool ShowPreview { get; set; }
 
-        [AutoNotify]
-        public bool showFilterOptions = true;
+        private bool showFilterOptions = true;
+        [AutoNotify] public partial bool ShowFilterOptions { get; set; }
 
-        [AutoNotify]
-        public MediaFileInfo? selectedImageForPreview = null;
+        private MediaFileInfo? selectedImageForPreview = null;
+        [AutoNotify] public partial MediaFileInfo? SelectedImageForPreview { get; set; }
 
         /// <summary>
         /// True while the Edit screen is open. It sits over whichever screen opened it, so closing it returns there.
         /// </summary>
-        [AutoNotify]
-        public bool showEdit = false;
+        private bool showEdit = false;
+        [AutoNotify] public partial bool ShowEdit { get; set; }
 
-        [AutoNotify]
-        public MediaFileInfo? imageToEdit = null;
+        private MediaFileInfo? imageToEdit = null;
+        [AutoNotify] public partial MediaFileInfo? ImageToEdit { get; set; }
 
         public bool ShowGalleryScreen => !ShowPreview && !ShowEdit;
 

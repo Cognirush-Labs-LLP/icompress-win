@@ -11,52 +11,53 @@ namespace miCompressor.core
         /// <summary>
         /// Output Quality between 0 to 100.
         /// </summary>
-        [AutoNotify]
-        public uint quality = 80;
+        private uint quality = 80;
+        [AutoNotify] public partial uint Quality { get; set; }
 
         /// <summary>
         /// If enabled, PNG color table is quantized and dithering is enabled. 
         /// </summary>
-        [AutoNotify]
-        public bool allowLossyPNG = true;
+        private bool allowLossyPNG = true;
+        [AutoNotify] public partial bool AllowLossyPNG { get; set; }
 
         /// <summary>
         /// Output Image Format. Defaults to JPEG if the output image format is not supported.
         /// </summary>
-        [AutoNotify]
-        public OutputFormat format = OutputFormat.KeepSame;
+        private OutputFormat format = OutputFormat.KeepSame;
+        [AutoNotify] public partial OutputFormat Format { get; set; }
 
         /// <summary>
         /// If true, existing files in the output directory will not be overwritten. 
         /// Useful for incremental compression where previously compressed images 
         /// should be preserved.
         /// </summary>
-        [AutoNotify]
-        public bool skipIfFileExists = false;
+        private bool skipIfFileExists = false;
+        [AutoNotify] public partial bool SkipIfFileExists { get; set; }
 
         /// <summary>
         /// If true, a batch compresses one image at a time, to keep the PC responsive. Can change during a batch.
         /// </summary>
-        [AutoNotify]
-        public bool goSlow = false;
+        private bool goSlow = false;
+        [AutoNotify] public partial bool GoSlow { get; set; }
 
         #region Dimension
         /// <summary>
         /// Dimension reduction strategy for reducing image size.
         /// </summary>
-        [AutoNotify]
-        public DimensionReductionStrategy dimensionStrategy = DimensionReductionStrategy.KeepSame;
+        private DimensionReductionStrategy dimensionStrategy = DimensionReductionStrategy.KeepSame;
+        [AutoNotify] public partial DimensionReductionStrategy DimensionStrategy { get; set; }
 
         /// <summary>
         /// Percentage of original image width (or heigh, doesn't matter). If this is set as 50, then image height and width both are reduced by 50%, hence making image four time smaller than original when total number of pixels are considered.
         /// </summary>
-        [AutoNotify]
-        public double percentageOfLongEdge = 100;
+        private double percentageOfLongEdge = 100;
+        [AutoNotify] public partial double PercentageOfLongEdge { get; set; }
 
         /// <summary>
         /// When reducing image by specifying long edge, height or width, this server as its value.
         /// </summary>
-        [AutoNotify] public uint primaryEdgeLength = 1920;
+        private uint primaryEdgeLength = 1920;
+        [AutoNotify] public partial uint PrimaryEdgeLength { get; set; }
 
         /// <summary>
         /// Print dimension for printing. This is used when dimension strategy is set to FitInFrame or FixedInFrame.
@@ -68,27 +69,27 @@ namespace miCompressor.core
         /// <summary>
         /// Copy EXIF data to output image or not.
         /// </summary>
-        [AutoNotify]
-        public bool copyMetadata = true;
+        private bool copyMetadata = true;
+        [AutoNotify] public partial bool CopyMetadata { get; set; }
 
-        [AutoNotify]
-        public bool skipSensitiveMetadata = false;
-        [AutoNotify]
-        public bool copyIPTC = true;
-        [AutoNotify]
-        public bool copyXMP = true;
-        [AutoNotify]
-        public bool retainDateTime = true;
+        private bool skipSensitiveMetadata = false;
+        [AutoNotify] public partial bool SkipSensitiveMetadata { get; set; }
+        private bool copyIPTC = true;
+        [AutoNotify] public partial bool CopyIPTC { get; set; }
+        private bool copyXMP = true;
+        [AutoNotify] public partial bool CopyXMP { get; set; }
+        private bool retainDateTime = true;
+        [AutoNotify] public partial bool RetainDateTime { get; set; }
 
         #region Watermark Settings
-        [AutoNotify]
-        public bool applyWatermark = false;
+        private bool applyWatermark = false;
+        [AutoNotify] public partial bool ApplyWatermark { get; set; }
 
         /// <summary>
         /// Just increment when watermark settings change (helps to update image output in live compression preview
         /// </summary>
-        [AutoNotify]
-        public int watermarkSettingsHash = 0;
+        private int watermarkSettingsHash = 0;
+        [AutoNotify] public partial int WatermarkSettingsHash { get; set; }
 
         #endregion
 
@@ -138,26 +139,26 @@ namespace miCompressor.core
         /// <summary>
         /// File name suffix of output (i.e. compressed) file.
         /// </summary>
-        [AutoNotify]
-        public string suffix = "";
+        private string suffix = "";
+        [AutoNotify] public partial string Suffix { get; set; }
 
         /// <summary>
         /// File name prefix of output (i.e. compressed) file.
         /// </summary>
-        [AutoNotify]
-        public string prefix = "";
+        private string prefix = "";
+        [AutoNotify] public partial string Prefix { get; set; }
 
         /// <summary>
         /// This specified text from original file name will be replaced to what's specified in <![CDATA[ReplaceTo]]> in output file name.
         /// </summary>
-        [AutoNotify]
-        public string replaceFrom = "";
+        private string replaceFrom = "";
+        [AutoNotify] public partial string ReplaceFrom { get; set; }
 
         /// <summary>
         /// Text specified in <![CDATA[ReplaceFrom]]>, if found in name of original file, will be replaced with this text in output file name.
         /// </summary>
-        [AutoNotify]
-        public string replaceTo = "";
+        private string replaceTo = "";
+        [AutoNotify] public partial string ReplaceTo { get; set; }
         #endregion
 
 

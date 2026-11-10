@@ -36,7 +36,8 @@ namespace miCompressor.ui
         /// Checks if latest version is available. Returns false for Store users as that update path is via Microsoft Store. 
         /// </summary>
         /// <returns></returns>
-        [AutoNotify] public bool updateAvailable = false;
+        private bool updateAvailable = false;
+        [AutoNotify] public partial bool UpdateAvailable { get; set; }
 
 
         public EmptyFilesView()

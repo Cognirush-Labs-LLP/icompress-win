@@ -65,7 +65,7 @@ public class MemoryPressureTests : IDisposable
     {
         MediaFileInfo file = CreateMediaFiles(1)[0];
 
-        Assert.Equal(ulong.MaxValue, BatchMemoryPlanner.EstimateBytes(file, new OutputSettings { format = (OutputFormat)999 }));
+        Assert.Equal(ulong.MaxValue, BatchMemoryPlanner.EstimateBytes(file, new OutputSettings { Format = (OutputFormat)999 }));
         Assert.Equal(ulong.MaxValue, BatchMemoryPlanner.EstimateBytes(file, null!));
         Assert.NotEqual(ulong.MaxValue, BatchMemoryPlanner.EstimateBytes(file, new OutputSettings()));
     }
@@ -316,7 +316,7 @@ public class MemoryPressureTests : IDisposable
     {
         var compressor = new FakeCompressor { Cores = 4 };
 
-        await compressor.CompressImagesAsync(CreateMediaFiles(6), false, new OutputSettings { goSlow = true }, forPreview: false);
+        await compressor.CompressImagesAsync(CreateMediaFiles(6), false, new OutputSettings { GoSlow = true }, forPreview: false);
 
         Assert.Equal(6, compressor.Attempts.Count);
         Assert.Equal(1, compressor.MaxRunning);
@@ -325,10 +325,10 @@ public class MemoryPressureTests : IDisposable
     [Fact]
     public void Settings_GoSlow_DefaultsOff_AndSurvivesSaveAndRestore()
     {
-        Assert.False(new OutputSettings().goSlow);
+        Assert.False(new OutputSettings().GoSlow);
 
         // Same JSON round trip as SaveForFuture/RestoreFromLastSaved.
-        string saved = System.Text.Json.JsonSerializer.Serialize(new OutputSettings { goSlow = true });
+        string saved = System.Text.Json.JsonSerializer.Serialize(new OutputSettings { GoSlow = true });
         Assert.True(System.Text.Json.JsonSerializer.Deserialize<OutputSettings>(saved)!.GoSlow);
 
         // Settings saved by older versions don't have it.
@@ -611,10 +611,10 @@ public class MemoryPressureTests : IDisposable
         var media = await CreateMediaFileInfoAsync(input, 64, 48);
         var settings = new OutputSettings
         {
-            format = OutputFormat.Png,
-            copyMetadata = false,
-            retainDateTime = false,
-            dimensionStrategy = DimensionReductionStrategy.KeepSame,
+            Format = OutputFormat.Png,
+            CopyMetadata = false,
+            RetainDateTime = false,
+            DimensionStrategy = DimensionReductionStrategy.KeepSame,
             OutputLocationSettings = OutputLocationSetting.UserSpecificFolder,
             OutputFolder = Path.Combine(_testRoot, "out"),
             SkipIfFileExists = true

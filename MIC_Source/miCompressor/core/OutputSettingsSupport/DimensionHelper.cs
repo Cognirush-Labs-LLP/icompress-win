@@ -16,25 +16,29 @@ namespace miCompressor.core
         /// <summary>
         /// The friendly name of the print size (e.g., "4R - Postcard Size"). This is never used in OutputSettings. Only user facing for combobox option string.
         /// </summary>
-        [AutoNotify] public string commonName;
+        private string commonName;
+        [AutoNotify] public partial string CommonName { get; set; }
 
         /// <summary>
         /// The long edge of the print in inches.   
         /// Reduce margin from this to get the actual image size and multiply by 300 to get the pixel value as 300 DPI is considered for FitInFrame and FixedInFrame.
         /// </summary>
-        [AutoNotify] public double longEdgeInInch;
+        private double longEdgeInInch;
+        [AutoNotify] public partial double LongEdgeInInch { get; set; }
 
         /// <summary>
         /// The short edge of the print in inches. Like long edge, reduce margin from this to get the actual image size and multiply by 300 to get the pixel value as 300 DPI is considered for FitInFrame and FixedInFrame.
         /// </summary>
-        [AutoNotify] public double shortEdgeInInch;
+        private double shortEdgeInInch;
+        [AutoNotify] public partial double ShortEdgeInInch { get; set; }
 
         /// <summary>
         /// Margin in inch to be left in the image when fitting/fixing in a frame. This is used when dimension strategy is set to FitInFrame and FixedInFrame.
         /// The margin is in inch and is applied to all four sides of the image. 
         /// Multiply by 300 to get the pixel value as 300 DPI is considered for FitInFrame and FixedInFrame.
         /// </summary>
-        [AutoNotify] public double margin;
+        private double margin;
+        [AutoNotify] public partial double Margin { get; set; }
 
 
         /// <summary>
@@ -203,13 +207,13 @@ namespace miCompressor.core
             uint newWidth = originalWidth;
 
             // Ensure valid primary edge length
-            uint primaryEdge = Math.Max(1, outputSettings.primaryEdgeLength);
+            uint primaryEdge = Math.Max(1, outputSettings.PrimaryEdgeLength);
 
-            switch (outputSettings.dimensionStrategy)
+            switch (outputSettings.DimensionStrategy)
             {
                 case DimensionReductionStrategy.Percentage:
                     // Reduce both dimensions by the given percentage
-                    double scale = outputSettings.percentageOfLongEdge / 100.0;
+                    double scale = outputSettings.PercentageOfLongEdge / 100.0;
                     newWidth = (uint)Math.Round(originalWidth * scale);
                     newHeight = (uint)Math.Round(originalHeight * scale);
                     break;
@@ -255,13 +259,13 @@ namespace miCompressor.core
                 case DimensionReductionStrategy.FixedInFrame:
                     {
                         // Convert inches to pixels (300 DPI standard)
-                        uint marginPixels = Math.Max(0, (uint)(outputSettings.PrintDimension.margin * 300));
-                        uint primaryEdgePixels = Math.Max(1, (uint)((outputSettings.PrintDimension.longEdgeInInch - outputSettings.PrintDimension.margin) * 300));
-                        uint secondaryEdgePixels = Math.Max(1, (uint)((outputSettings.PrintDimension.shortEdgeInInch - outputSettings.PrintDimension.margin) * 300));
+                        uint marginPixels = Math.Max(0, (uint)(outputSettings.PrintDimension.Margin * 300));
+                        uint primaryEdgePixels = Math.Max(1, (uint)((outputSettings.PrintDimension.LongEdgeInInch - outputSettings.PrintDimension.Margin) * 300));
+                        uint secondaryEdgePixels = Math.Max(1, (uint)((outputSettings.PrintDimension.ShortEdgeInInch - outputSettings.PrintDimension.Margin) * 300));
 
                         if (originalWidth > originalHeight) // Landscape
                         {
-                            newWidth = (outputSettings.dimensionStrategy == DimensionReductionStrategy.FitInFrame)
+                            newWidth = (outputSettings.DimensionStrategy == DimensionReductionStrategy.FitInFrame)
                                 ? Math.Min(primaryEdgePixels, originalWidth)  // No upscaling for FitInFrame
                                 : primaryEdgePixels; // Always scale for FixedInFrame
 
@@ -275,7 +279,7 @@ namespace miCompressor.core
                         }
                         else // Portrait
                         {
-                            newHeight = (outputSettings.dimensionStrategy == DimensionReductionStrategy.FitInFrame)
+                            newHeight = (outputSettings.DimensionStrategy == DimensionReductionStrategy.FitInFrame)
                                 ? Math.Min(primaryEdgePixels, originalHeight)  // No upscaling for FitInFrame
                                 : primaryEdgePixels; // Always scale for FixedInFrame
 

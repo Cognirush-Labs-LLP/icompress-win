@@ -85,7 +85,7 @@ namespace miCompressor.core
                 OutputFormat.Gif => IsGif(originalExtension) ? originalExtension : ".gif",
                 OutputFormat.Jxl => IsJxl(originalExtension) ? originalExtension : ".jxl",
                 OutputFormat.Ico => ".ico",
-                OutputFormat.KeepSame => isSupportedAsOutput(originalExtension) ? originalExtension : AdvancedSettings.Instance.defaultImageExtension.GetOutputExtension(originalFilePath),
+                OutputFormat.KeepSame => isSupportedAsOutput(originalExtension) ? originalExtension : AdvancedSettings.Instance.DefaultImageExtension.GetOutputExtension(originalFilePath),
                 _ => throw new ArgumentOutOfRangeException(nameof(format), "Unsupported format.")
             };
         }
