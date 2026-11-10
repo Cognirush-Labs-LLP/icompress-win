@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace miCompressor.core
 {
-    public static class ReaderWriterLockSlimExtensions
+    public static partial class ReaderWriterLockSlimExtensions
     {
         public static IDisposable ReadLock(this ReaderWriterLockSlim rwLock)
         {
@@ -21,7 +21,7 @@ namespace miCompressor.core
             return new LockReleaser(() => rwLock.ExitWriteLock());
         }
 
-        private class LockReleaser : IDisposable
+        private partial class LockReleaser : IDisposable
         {
             private readonly Action _release;
             public LockReleaser(Action release) => _release = release;

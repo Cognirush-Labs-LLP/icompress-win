@@ -17,7 +17,20 @@
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
+
+    <!-- Publish compiles to native code. Set for every configuration so the AOT analyzers also run in normal builds. -->
+    <PublishAot>true</PublishAot>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <!-- CsWinRT's AOT code for generic WinRT interfaces and the Send To COM interop are generated with unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- A {Binding} path the AOT build can't resolve. Use x:Bind, or see FileTreeSelectionView.xaml for the alternative. -->
+    <MSBuildWarningsAsErrors>$(MSBuildWarningsAsErrors);WMC1510</MSBuildWarningsAsErrors>
   </PropertyGroup>
+
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="AotAnalyzers.globalconfig" />
+    <InternalsVisibleTo Include="miCompressor.IntegrationTests" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <WindowsPackageType>MSIX</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
@@ -32,7 +45,6 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <SelfContained>true</SelfContained>
-    <PublishTrimmed>false</PublishTrimmed>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>portable</DebugType>
   </PropertyGroup>
@@ -294,8 +306,6 @@
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">False</PublishReadyToRun>
-    <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
-    <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">False</PublishTrimmed>
     <Title>Mass Image Compressor</Title>
     <Authors>Cognirush Labs LLP</Authors>
     <Copyright>(C) 2025, Cognirush Labs LLP</Copyright>

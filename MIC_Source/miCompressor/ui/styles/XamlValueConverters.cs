@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace miCompressor.ui
 {
-    public class NullToBooleanConverter : IValueConverter
+    public partial class NullToBooleanConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
@@ -25,7 +25,7 @@ namespace miCompressor.ui
     /// Converts a string to Visibility. 
     /// If the string is null or empty, it returns Collapsed; otherwise, returns Visible.
     /// </summary>
-    public class StringEmptyToVisibilityConverter : IValueConverter
+    public partial class StringEmptyToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
@@ -42,7 +42,7 @@ namespace miCompressor.ui
     /// <summary>
     /// Converts negative value of the bool. 
     /// </summary>
-    public class BooleanNegationConverter : IValueConverter
+    public partial class BooleanNegationConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
             => value is bool b ? !b : value;
@@ -54,7 +54,7 @@ namespace miCompressor.ui
     /// <summary>
     /// Converts true to Visible; false or a non-boolean value to Collapsed.
     /// </summary>
-    public class BoolToVisibilityConverter : IValueConverter
+    public partial class BoolToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
             => value is true ? Visibility.Visible : Visibility.Collapsed;
@@ -66,7 +66,7 @@ namespace miCompressor.ui
     /// <summary>
     /// Converts a boolean value to a Visibility value, where true results in Collapsed and false results in Visible.
     /// </summary>
-    public class ReverseBoolToVisibilityConverter : IValueConverter
+    public partial class ReverseBoolToVisibilityConverter : IValueConverter
     {
         /// <summary>
         /// Converts a boolean value to a Visibility value.

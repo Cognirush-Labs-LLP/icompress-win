@@ -35,13 +35,13 @@
                 <DataTemplate x:DataType="vmns:WarningGroup">
                     <StackPanel>
                         <!-- Group Header -->
-                        <TextBlock Text="{Binding GroupName}" TextWrapping="Wrap" FontSize="16" FontWeight="Bold" Margin="5,10,0,0"/>
+                        <TextBlock Text="{x:Bind GroupName}" TextWrapping="Wrap" FontSize="16" FontWeight="Bold" Margin="5,10,0,0"/>
 
                         <!-- Nested ListView for items in the group -->
-                        <ListView ItemsSource="{Binding Items}" SelectionMode="None">
+                        <ListView ItemsSource="{x:Bind Items}" SelectionMode="None">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="core:MediaFileInfo">                                    
-                                        <TextBlock Text="{Binding FilePath}" Foreground="{StaticResource Primary_70}" TextWrapping="Wrap" Margin="10" />                                   
+                                        <TextBlock Text="{x:Bind FilePath, Mode=OneWay}" Foreground="{StaticResource Primary_70}" TextWrapping="Wrap" Margin="10" />                                   
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>

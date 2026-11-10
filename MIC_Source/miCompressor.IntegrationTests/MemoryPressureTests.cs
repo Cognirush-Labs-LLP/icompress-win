@@ -328,11 +328,11 @@ public class MemoryPressureTests : IDisposable
         Assert.False(new OutputSettings().GoSlow);
 
         // Same JSON round trip as SaveForFuture/RestoreFromLastSaved.
-        string saved = System.Text.Json.JsonSerializer.Serialize(new OutputSettings { GoSlow = true });
-        Assert.True(System.Text.Json.JsonSerializer.Deserialize<OutputSettings>(saved)!.GoSlow);
+        string saved = SettingsJsonContext.Serialize(new OutputSettings { GoSlow = true });
+        Assert.True(SettingsJsonContext.Deserialize<OutputSettings>(saved)!.GoSlow);
 
         // Settings saved by older versions don't have it.
-        Assert.False(System.Text.Json.JsonSerializer.Deserialize<OutputSettings>("{}")!.GoSlow);
+        Assert.False(SettingsJsonContext.Deserialize<OutputSettings>("{}")!.GoSlow);
     }
 
     [Fact]

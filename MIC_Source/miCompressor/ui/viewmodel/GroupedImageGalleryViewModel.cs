@@ -309,7 +309,7 @@ namespace miCompressor.ui.viewmodel
         }
     }
 
-    public class ImageTreeNode : ObservableBase
+    public partial class ImageTreeNode : ObservableBase
     {
         private string _name;
 

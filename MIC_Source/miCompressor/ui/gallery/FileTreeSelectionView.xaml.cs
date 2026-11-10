@@ -18,6 +18,7 @@ using Windows.System;
 
 namespace miCompressor.ui
 {
+    [WinRT.GeneratedBindableCustomProperty] // {Binding} to its commands through BindingProxy
     public sealed partial class FileTreeSelectionView : UserControl
     {
         public GroupedImageGalleryViewModel ViewModel { get; } = new GroupedImageGalleryViewModel();

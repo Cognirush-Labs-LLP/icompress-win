@@ -7,6 +7,12 @@ Make these changes in `miCompressor.csproj` files
 - Set `GenerateAppxPackageOnBuild` to `false`
 - Set `CodeConsts.cs` > `IsForStoreDistribution` to `false`
 
+# Native AOT
+Publishing compiles the app to native code (`PublishAot` in `miCompressor.csproj`). Normal builds and debugging still run as usual.
+- Publishing needs the Visual Studio C++ build tools ("Desktop development with C++"). `create_release_build.bat` puts `vswhere.exe` on `PATH` so the compiler can find them.
+- The release script leaves the native `.pdb` (~68 MB) out of `dist`. It stays in `bin\Release\...\win-x64\native\`; keep a copy with each release to read crash dumps.
+- Code that native AOT can't run fails the build: reflection-based JSON, late-bound COM (`dynamic`), WinRT classes not marked `partial`, and XAML `{Binding}` paths. Use `x:Bind`; `FileTreeSelectionView.xaml` shows what to do where `{Binding}` can't be avoided. Settings types saved through `AppSettingsManager` must be listed in `SettingsJsonContext`.
+
 # Creating MSIX with Debug Symbol (for Microsoft Store)
 Make these changes in `miCompressor.csproj` files
 - Set `EnableMsixTooling` to `true`

@@ -87,7 +87,7 @@ public enum CompressionErrorType
 /// <summary>
 /// ViewModel to enable binding Enums with descriptions in XAML.
 /// </summary>
-public class EnumViewModel<T> : INotifyPropertyChanged where T : Enum
+public partial class EnumViewModel<T> : INotifyPropertyChanged where T : Enum
 {
     private readonly Dictionary<T, string> _descriptions;
 

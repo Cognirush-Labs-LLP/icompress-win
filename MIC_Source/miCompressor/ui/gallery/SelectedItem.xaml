@@ -35,7 +35,8 @@
                     <Button Margin="10,0,2,0" Padding="6" CornerRadius="16" IsEnabled="{x:Bind ScannedAllFiles}" Click="OnDeleteButtonClicked">
                         <!--<TextBlock FontFamily="{StaticResource FontAwesomeSolid}" 
                Text="&#xf068;" FontSize="16" />-->
-                        <FontIcon Glyph="&#xECC9;" Foreground="{Binding ThemedRed, Source={StaticResource BlendedBrushHelper}}"/>
+                        <!-- BlendedBrushes carries [GeneratedBindableCustomProperty] for native AOT. -->
+                        <FontIcon Glyph="&#xECC9;" Foreground="{Binding ThemedRed, Source={StaticResource BlendedBrushHelper}, x:SuppressXamlTrimWarnings=True}"/>
                     </Button>
                 </StackPanel>
             </Grid>

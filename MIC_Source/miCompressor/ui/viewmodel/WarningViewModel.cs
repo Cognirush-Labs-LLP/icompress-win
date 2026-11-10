@@ -8,7 +8,7 @@ using System.Text;
 
 namespace miCompressor.ui.viewmodel
 {
-    public class WarningViewModel : INotifyPropertyChanged
+    public partial class WarningViewModel : INotifyPropertyChanged
     {
         private readonly WarningHelper warningHelper = WarningHelper.Instance;
         public ObservableCollection<WarningGroup> ErrorsOrWarnings { get; private set; } = new ObservableCollection<WarningGroup>();

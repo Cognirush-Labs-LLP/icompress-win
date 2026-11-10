@@ -12,6 +12,8 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
+        <!-- Item templates can't x:Bind to the page, so they {Binding} through these proxies. The bound classes (MasterState, FileTreeSelectionView)
+             carry [GeneratedBindableCustomProperty] for native AOT, and those bindings set x:SuppressXamlTrimWarnings. -->
         <!-- Set the proxy Data to the FileTreeSelectionView instance -->
         <local:BindingProxy x:Key="CurrentState" Data="{x:Bind CurrentState, Mode=OneWay}" />
         <local:BindingProxy x:Key="ThisObj" Data="{x:Bind ThisObj, Mode=OneWay}" />
@@ -60,7 +62,7 @@
                                         </Grid>
                                         <TextBlock Text="{x:Bind ShortNameToShow}" ToolTipService.ToolTip="{x:Bind ShortName}" VerticalAlignment="Center" Opacity="0.6" TextWrapping="Wrap" Visibility="{x:Bind IsFolder, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                                        <Border Visibility="{Binding Data.ShowImageIconInFileSelectionTreeView, Source={StaticResource CurrentState}, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+                                        <Border Visibility="{Binding Data.ShowImageIconInFileSelectionTreeView, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
                                             <Grid Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}" Margin="6,0" Width="80">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
@@ -72,7 +74,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                            <local:ImageThumbnailView FileInfo="{x:Bind FileInfo}" Show="{Binding Data.ShowImageIconInFileSelectionTreeView, Source={StaticResource CurrentState}, Mode=OneWay}" AutoLoadOnVisible="True" />
+                                            <local:ImageThumbnailView FileInfo="{x:Bind FileInfo}" Show="{Binding Data.ShowImageIconInFileSelectionTreeView, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay}" AutoLoadOnVisible="True" />
                                             </Grid>
                                         </Border>
 
@@ -94,11 +96,11 @@
                                      Margin="20,-4,0,-4" Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Data.ShowPreviewCommand, Source={StaticResource ThisObj}}" CommandParameter="{x:Bind FileInfo}" />-->
 
                             <HyperlinkButton Content="Preview" FontSize="12" Padding="4"
-         Margin="20,-4,0,-4" Command="{Binding Data.ShowAnyPreviewCommand, Source={StaticResource ThisObj}}" CommandParameter="{Binding}"
-         Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" />
+         Margin="20,-4,0,-4" Command="{Binding Data.ShowAnyPreviewCommand, Source={StaticResource ThisObj}, x:SuppressXamlTrimWarnings=True}" CommandParameter="{Binding}"
+         Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" />
 
                             <HyperlinkButton Content="Edit" FontSize="12" Padding="4"
-         Margin="4,-4,0,-4" Command="{Binding Data.ShowEditCommand, Source={StaticResource ThisObj}}" CommandParameter="{x:Bind ImageToEdit}"
+         Margin="4,-4,0,-4" Command="{Binding Data.ShowEditCommand, Source={StaticResource ThisObj}, x:SuppressXamlTrimWarnings=True}" CommandParameter="{x:Bind ImageToEdit}"
          Visibility="{x:Bind CanOfferEdit, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                             <StackPanel.ContextFlyout>
@@ -111,7 +113,7 @@
                                         Visibility="{x:Bind IsFolder, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                     <MenuFlyoutItem Text="Show Compression Preview"
                                         Click="OpenCompressionPreview"
-                                        Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
+                                        Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
                                 </MenuFlyout>
                             </StackPanel.ContextFlyout>
                         </StackPanel>

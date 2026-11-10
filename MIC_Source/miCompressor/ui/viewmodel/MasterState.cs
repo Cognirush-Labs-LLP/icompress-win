@@ -10,7 +10,8 @@ namespace miCompressor.viewmodel
     /// <summary>
     /// ViewModel for MasterView to manage UI navigation.
     /// </summary>
-    public partial class MasterState 
+    [WinRT.GeneratedBindableCustomProperty] // {Binding} through BindingProxy in FileTreeSelectionView
+    public partial class MasterState
     {
 
         /// <summary>

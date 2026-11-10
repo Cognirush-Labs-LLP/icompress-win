@@ -1,10 +1,11 @@
 ﻿using System;
 using System.IO;
-
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace miCompressor.core;
 
-public static class SendToIntegration
+public static partial class SendToIntegration
 {
 
     /// <summary>
@@ -56,22 +57,53 @@ public static class SendToIntegration
     }
 
 
+    /// <summary>
+    /// Creates the .lnk through the Windows ShellLink COM object. Typed COM interfaces, because native AOT has no late-bound COM (dynamic, WScript.Shell).
+    /// </summary>
     private static void CreateShortcut(string shortcutPath, string targetPath, string description)
     {
-        // Obtain the WScript.Shell COM object.
-        Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-        if (shellType == null)
-            throw new InvalidOperationException("WScript.Shell is not available.");
-
-        dynamic shell = Activator.CreateInstance(shellType);
-
-        // Create the shortcut.
-        dynamic shortcut = shell.CreateShortcut(shortcutPath);
-        shortcut.TargetPath = targetPath;
-        shortcut.Description = description;
-        shortcut.WorkingDirectory = System.IO.Path.GetDirectoryName(targetPath);
-        shortcut.IconLocation = targetPath + ",0";
-
-        shortcut.Save();
+        Guid shellLinkClass = new("00021401-0000-0000-C000-000000000046");
+        Guid iid = typeof(IShellLinkW).GUID;
+        Marshal.ThrowExceptionForHR(CoCreateInstance(in shellLinkClass, 0, 1 /* CLSCTX_INPROC_SERVER */, in iid, out nint pointer));
+        try
+        {
+            object link = new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.None);
+            var shellLink = (IShellLinkW)link;
+            shellLink.SetPath(targetPath);
+            shellLink.SetDescription(description);
+            shellLink.SetWorkingDirectory(Path.GetDirectoryName(targetPath)!);
+            shellLink.SetIconLocation(targetPath, 0);
+            ((IPersistFile)link).Save(shortcutPath, 1);
+        }
+        finally
+        {
+            Marshal.Release(pointer);
+        }
     }
+
+    [LibraryImport("ole32.dll")]
+    private static partial int CoCreateInstance(in Guid classId, nint outer, uint context, in Guid interfaceId, out nint result);
+}
+
+// Methods are listed in native vtable order; the *Slot ones are never called and only hold their place.
+[GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
+[Guid("000214F9-0000-0000-C000-000000000046")]
+internal partial interface IShellLinkW
+{
+    void GetPathSlot(); void GetIDListSlot(); void SetIDListSlot(); void GetDescriptionSlot();
+    void SetDescription(string description);
+    void GetWorkingDirectorySlot();
+    void SetWorkingDirectory(string directory);
+    void GetArgumentsSlot(); void SetArgumentsSlot(); void GetHotkeySlot(); void SetHotkeySlot(); void GetShowCmdSlot(); void SetShowCmdSlot(); void GetIconLocationSlot();
+    void SetIconLocation(string path, int index);
+    void SetRelativePathSlot(); void ResolveSlot();
+    void SetPath(string path);
+}
+
+[GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
+[Guid("0000010B-0000-0000-C000-000000000046")]
+internal partial interface IPersistFile
+{
+    void GetClassIDSlot(); void IsDirtySlot(); void LoadSlot();
+    void Save(string fileName, int remember);
 }

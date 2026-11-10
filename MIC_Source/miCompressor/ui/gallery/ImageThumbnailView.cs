@@ -17,7 +17,7 @@ namespace miCompressor.ui
     /// A custom control that conditionally loads an Image.
     /// Conditions: Can be specified as in 'Show' property. Removed Bitmap source if not in view. 
     /// </summary>
-    public class ImageThumbnailView : ContentControl
+    public partial class ImageThumbnailView : ContentControl
     {
 
         private bool debugThisClass = true;

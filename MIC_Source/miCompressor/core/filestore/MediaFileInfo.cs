@@ -12,6 +12,7 @@ namespace miCompressor.core
     /// Represents an image file, storing metadata and relative path for compression.
     /// Uses async loading to prevent UI blocking and supports automatic UI updates.
     /// </summary>
+    [WinRT.GeneratedBindableCustomProperty] // ImageThumbnailView binds to Thumbnail in code, where the XAML compiler can't check it
     public partial class MediaFileInfo
     {
         /// <summary>

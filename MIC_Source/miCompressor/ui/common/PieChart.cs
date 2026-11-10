@@ -14,7 +14,7 @@ namespace miCompressor.ui;
 /// <summary>
 /// A custom WinUI 3 Pie Chart Control.
 /// </summary>
-public sealed class PieChart : Control
+public sealed partial class PieChart : Control
 {
     private Canvas _canvas;
     private StackPanel _legendPanel;

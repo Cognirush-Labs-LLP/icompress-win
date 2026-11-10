@@ -46,7 +46,7 @@ namespace miCompressor.ui
         }
     }
 
-    public class ImageFolderTemplateSelector : DataTemplateSelector
+    public partial class ImageFolderTemplateSelector : DataTemplateSelector
     {
         public DataTemplate ImageTemplate { get; set; }
         public DataTemplate FolderTemplate { get; set; }

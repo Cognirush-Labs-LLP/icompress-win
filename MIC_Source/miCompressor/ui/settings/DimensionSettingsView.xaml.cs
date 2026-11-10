@@ -37,7 +37,8 @@ namespace miCompressor.ui
         /// <summary>
         /// Wrapper class to hold a DimensionReductionStrategy enum value and a user-friendly display name.
         /// </summary>
-        public class DimensionReductionStrategyItem
+        [WinRT.GeneratedBindableCustomProperty] // ComboBox DisplayMemberPath
+        public partial class DimensionReductionStrategyItem
         {
             public Strategy Value { get; }
             public string Name { get; }
@@ -136,8 +137,7 @@ namespace miCompressor.ui
 
             OutputSettings = App.OutputSettingsInstance;
 
-            DimensionStrategies = Enum.GetValues(typeof(DimensionReductionStrategy))
-               .Cast<DimensionReductionStrategy>()
+            DimensionStrategies = Enum.GetValues<DimensionReductionStrategy>()
                .Select(strategy => new DimensionReductionStrategyItem(strategy))
                .ToList();
 

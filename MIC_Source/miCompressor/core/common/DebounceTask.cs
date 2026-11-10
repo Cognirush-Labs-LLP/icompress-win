@@ -8,12 +8,12 @@ namespace miCompressor.core
     /// <summary>
     /// Provides a way to debounce tasks to run only after a specified idle period.
     /// </summary>
-    public static class DebounceTask
+    public static partial class DebounceTask
     {
         /// <summary>
         /// Each debounce "bucket" is represented by a DebounceInvoker.
         /// </summary>
-        private class DebounceInvoker : IDisposable
+        private partial class DebounceInvoker : IDisposable
         {
             private Timer _timer;
             private readonly object _lock = new object();

@@ -5,22 +5,46 @@ using System.Text.Json;
 namespace miCompressor.IntegrationTests;
 
 /// <summary>
-/// Saved settings go through System.Text.Json, as AppSettingsManager stores them. Every setting, including ones added later, must survive a save and load.
+/// Saved settings go through SettingsJsonContext (compile-time JSON code, needed by native AOT). Every setting, including ones added later,
+/// must survive a save and load, and the JSON must match what the reflection-based serializer wrote, so settings saved by older versions still load.
 /// </summary>
 public class OutputSettingsSerializationTests
 {
     [Fact]
     public void EverySetting_SurvivesSaveAndLoad()
     {
-        var saved = new OutputSettings();
-        List<PropertyInfo> settings = typeof(OutputSettings).GetProperties().Where(p => p.CanRead && p.CanWrite).ToList();
-        foreach (PropertyInfo p in settings)
-            p.SetValue(saved, ChangedValue(p, p.GetValue(saved)));
+        OutputSettings saved = WithEverySettingChanged(out List<PropertyInfo> settings);
 
-        OutputSettings loaded = JsonSerializer.Deserialize<OutputSettings>(JsonSerializer.Serialize(saved))!;
+        OutputSettings loaded = SettingsJsonContext.Deserialize<OutputSettings>(SettingsJsonContext.Serialize(saved))!;
 
         foreach (PropertyInfo p in settings)
             Assert.True(SameValue(p.GetValue(saved), p.GetValue(loaded)), $"{p.Name} was not restored");
+    }
+
+    [Fact]
+    public void Json_IsTheSameAsTheReflectionSerializer()
+    {
+        OutputSettings changed = WithEverySettingChanged(out _);
+
+        Assert.Equal(JsonSerializer.Serialize(new OutputSettings()), SettingsJsonContext.Serialize(new OutputSettings()));
+        Assert.Equal(JsonSerializer.Serialize(changed), SettingsJsonContext.Serialize(changed));
+    }
+
+    [Fact]
+    public void SettingsFile_IsTheSameAsTheReflectionSerializer()
+    {
+        string type = typeof(OutputSettings).AssemblyQualifiedName!;
+        foreach (object value in new object[] { "C:\\Pictures\\<\"quoted\"> ünïcode + 'x'", 42, -7, true, false, 1213.5, 0.1, 1e-7, 1920.0, SettingsJsonContext.Serialize(new OutputSettings()) })
+            Assert.Equal(JsonSerializer.Serialize(new { Type = type, Value = value }), FileSettingsStorage.ToFileJson(type, value));
+    }
+
+    private static OutputSettings WithEverySettingChanged(out List<PropertyInfo> settings)
+    {
+        var s = new OutputSettings();
+        settings = typeof(OutputSettings).GetProperties().Where(p => p.CanRead && p.CanWrite).ToList();
+        foreach (PropertyInfo p in settings)
+            p.SetValue(s, ChangedValue(p, p.GetValue(s)));
+        return s;
     }
 
     private static object ChangedValue(PropertyInfo p, object? value) => value switch

@@ -54,7 +54,7 @@ namespace miCompressor.core
     /// }
     /// </code>
     /// </example>
-    public class ObservableBase : INotifyPropertyChanged
+    public partial class ObservableBase : INotifyPropertyChanged
     {
         // Thread-safe storage for property values
         private readonly Dictionary<string, object?> _propertyValues = new();

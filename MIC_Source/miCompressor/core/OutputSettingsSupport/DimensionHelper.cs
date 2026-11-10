@@ -11,6 +11,7 @@ namespace miCompressor.core
     /// Represents a standard print dimension with a common name, long edge, short edge, and optional margin.
     /// Provides methods to retrieve common print dimensions and lookup names based on dimensions.
     /// </summary>
+    [WinRT.GeneratedBindableCustomProperty] // ComboBox DisplayMemberPath in DimensionSettingsView
     public partial class PrintDimension
     {
         /// <summary>

@@ -26,7 +26,8 @@
                    Visibility="{x:Bind ShowResizeOverrideNote, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
         <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="0" Text="RESIZE" Margin="10, 10, 0, 10" Style="{StaticResource SettingsHeading}"/>
-        <ComboBox Grid.Column="1" Grid.Row="0" x:Name="DimensionStrategyComboBox"
+        <!-- DisplayMemberPath items carry [GeneratedBindableCustomProperty] for native AOT. -->
+        <ComboBox Grid.Column="1" Grid.Row="0" x:Name="DimensionStrategyComboBox" x:SuppressXamlTrimWarnings="True"
           SelectedItem="{x:Bind SelectedStrategy, Mode=TwoWay}"
           ItemsSource="{x:Bind DimensionStrategies}"
           DisplayMemberPath="Name"
@@ -84,7 +85,7 @@
         <!-- Reduce by print size -->
 
         <TextBlock Grid.Column="0" Grid.Row="1" Text="Print Size" VerticalAlignment="Center" Visibility="{x:Bind SetPrintSize, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-        <ComboBox Grid.Column="1" Grid.Row="1" x:Name="PrintDimensionComboBox"
+        <ComboBox Grid.Column="1" Grid.Row="1" x:Name="PrintDimensionComboBox" x:SuppressXamlTrimWarnings="True"
                   SelectedItem="{x:Bind SelectedPrintDim, Mode=TwoWay}"
                   ItemsSource="{x:Bind CommonPrintDimensions}"
                   DisplayMemberPath="CommonName"

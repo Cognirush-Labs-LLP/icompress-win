@@ -24,7 +24,7 @@ namespace miCompressor.ui
     /// <Button Content="Save" Command="{x:Bind ViewModel.SaveCommand}" />
     /// </code>
     /// </example>
-    public class RelayCommand<T> : ICommand
+    public partial class RelayCommand<T> : ICommand
     {
         /// <summary>
         /// The action to execute when the command is invoked.

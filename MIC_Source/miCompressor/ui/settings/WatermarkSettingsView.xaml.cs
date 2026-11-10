@@ -184,7 +184,7 @@ namespace miCompressor.ui
     /// <summary>
     /// Converts a 0-100 integer percentage into a 0.0-1.0 opacity value.
     /// </summary>
-    public class PercentToOpacityConverter : IValueConverter
+    public partial class PercentToOpacityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
@@ -199,7 +199,7 @@ namespace miCompressor.ui
     /// <summary>
     /// Multiplies a numeric dimension by a parameter percentage (e.g., 0.5 for 50%).
     /// </summary>
-    public class PercentageConverter : IValueConverter
+    public partial class PercentageConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

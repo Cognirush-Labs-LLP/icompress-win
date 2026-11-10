@@ -35,7 +35,8 @@ namespace miCompressor.ui
         /// <summary>
         /// Wrapper class to hold a DimensionReductionStrategy enum value and a user-friendly display name.
         /// </summary>
-        public class OutputFormatItem
+        [WinRT.GeneratedBindableCustomProperty] // ComboBox DisplayMemberPath
+        public partial class OutputFormatItem
         {
             public OutputFormat Value { get; }
             public string Name { get; }

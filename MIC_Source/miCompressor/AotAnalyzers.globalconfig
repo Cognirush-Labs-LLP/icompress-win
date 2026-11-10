@@ -1,0 +1,9 @@
+is_global = true
+
+# Native AOT: code that needs reflection or runtime code generation fails the build here, instead of failing in the published app.
+dotnet_analyzer_diagnostic.category-Trimming.severity = error
+dotnet_analyzer_diagnostic.category-AOT.severity = error
+
+# WinRT types passed to WinUI must be partial (CsWinRT generates their AOT code) and need unsafe code allowed.
+dotnet_diagnostic.CsWinRT1028.severity = error
+dotnet_diagnostic.CsWinRT1030.severity = error

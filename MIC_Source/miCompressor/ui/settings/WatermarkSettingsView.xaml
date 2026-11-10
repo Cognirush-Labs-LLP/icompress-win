@@ -32,7 +32,7 @@
             <TextBlock Text="Watermark Image:" VerticalAlignment="Center"/>
             <TextBox
                 x:Name="WatermarkPathBox"
-                Text="{Binding WatermarkPath, Mode=TwoWay}"
+                Text="{x:Bind WatermarkPath, Mode=TwoWay}"
                 Width="200"
                 Margin="5"/>
             <Button Click="BrowseButton_Click" Margin="4">
@@ -46,13 +46,13 @@
             <Border
             x:Name="PreviewBorder"
             Height="200"
-            Background="{Binding SelectedBackgroundBrush}"
+            Background="{x:Bind SelectedBackgroundBrush, Mode=OneWay}"
             CornerRadius="0">
                 <Grid>
                     <Image
                     x:Name="PreviewWatermark"
-                    Source="{Binding WatermarkImage}"
-                    Opacity="{Binding OpacityPercentage, Converter={StaticResource PercentToOpacityConverter}}"
+                    Source="{x:Bind WatermarkImage, Mode=OneWay}"
+                    Opacity="{x:Bind OpacityPercentage, Mode=OneWay, Converter={StaticResource PercentToOpacityConverter}}"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
                     Margin="0,0,10,10"
@@ -100,11 +100,11 @@
                 x:Name="OpacitySlider"
                 Minimum="0"
                 Maximum="100"
-                Value="{Binding OpacityPercentage, Mode=TwoWay}"
+                Value="{x:Bind OpacityPercentage, Mode=TwoWay}"
                 Width="200"
                 Margin="8,0"/>
             <TextBlock VerticalAlignment="Center" Margin="8,0">
-                <Run Text="{Binding OpacityPercentage}"/>
+                <Run Text="{x:Bind OpacityPercentage, Mode=OneWay}"/>
                 <Run Text="%"/>
             </TextBlock>
         </StackPanel>

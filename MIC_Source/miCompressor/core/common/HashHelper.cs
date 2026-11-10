@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 
 namespace miCompressor.core.common
 {
     public static class HashHelper
     {
+        /// <summary>
+        /// Hashes strings, primitives and enums (as their number). Other values are skipped, as there is no reflection-based JSON in native AOT.
+        /// </summary>
         public static string ComputeStableHash(params object[] values)
         {
             using (SHA256 sha256 = SHA256.Create())
@@ -23,11 +25,10 @@ namespace miCompressor.core.common
                         sb.Append(value.ToString());
                         sb.Append("|");
                     }
-                    else
+                    else if (value is Enum)
                     {
-                        // Serialize complex objects to JSON
-                        string json = JsonSerializer.Serialize(value);
-                        sb.Append(json);
+                        // The number, as JSON wrote it before, so hashes don't change.
+                        sb.Append(Convert.ToInt64(value));
                         sb.Append("|");
                     }
                 }

@@ -111,7 +111,7 @@ public class StoreSettingsStorage : ISettingsStorage
             {
                 ApplicationData.Current.LocalSettings.Values[key] = value is string || value is int || value is bool || value is double
                     ? (object)value
-                    : System.Text.Json.JsonSerializer.Serialize(value);
+                    : SettingsJsonContext.Serialize(value);
             }
         }
         catch
@@ -145,7 +145,7 @@ public class StoreSettingsStorage : ISettingsStorage
                 {
                     try
                     {
-                        return System.Text.Json.JsonSerializer.Deserialize<T>(jsonString);
+                        return SettingsJsonContext.Deserialize<T>(jsonString);
                     }
                     catch (Exception)
                     {
@@ -185,7 +185,7 @@ public class StoreSettingsStorage : ISettingsStorage
                 {
                     try
                     {
-                        return System.Text.Json.JsonSerializer.Deserialize<T>(jsonString);
+                        return SettingsJsonContext.Deserialize<T>(jsonString);
                     }
                     catch (Exception)
                     {
@@ -301,23 +301,38 @@ public class FileSettingsStorage : ISettingsStorage
             // For simple types, store the value directly; for complex types, serialize the value.
             object storedValue = value is string || value is int || value is bool || value is double
                 ? value
-                : JsonSerializer.Serialize(value);
+                : SettingsJsonContext.Serialize(value);
 
-            // Build an object that holds both the type and the stored value.
-            var entry = new
-            {
-                Type = typeof(T).AssemblyQualifiedName,
-                Value = storedValue
-            };
-
-            // Write the JSON content to file.
-            string json = JsonSerializer.Serialize(entry);
-            File.WriteAllText(path, json);
+            File.WriteAllText(path, ToFileJson(typeof(T).AssemblyQualifiedName, storedValue));
         }
         catch
         {
             // Ignore errors.
         }
+    }
+
+    /// <summary>
+    /// The file content: an object that holds both the type and the stored value, {"Type":"...","Value":...}.
+    /// </summary>
+    /// <param name="storedValue">A string, int, bool or double; complex values arrive here already as a JSON string.</param>
+    internal static string ToFileJson(string? type, object storedValue)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("Type", type);
+            writer.WritePropertyName("Value");
+            switch (storedValue)
+            {
+                case string s: writer.WriteStringValue(s); break;
+                case int i: writer.WriteNumberValue(i); break;
+                case bool b: writer.WriteBooleanValue(b); break;
+                case double d: writer.WriteNumberValue(d); break;
+            }
+            writer.WriteEndObject();
+        }
+        return System.Text.Encoding.UTF8.GetString(buffer.ToArray());
     }
 
     public T? Get<T>(string key)
@@ -362,7 +377,7 @@ public class FileSettingsStorage : ISettingsStorage
                     {
                         // For complex types, the value was stored as a JSON string.
                         string storedJson = valueProperty.GetString() ?? "";
-                        return JsonSerializer.Deserialize<T>(storedJson);
+                        return SettingsJsonContext.Deserialize<T>(storedJson);
                     }
                 }
                 else if (root.TryGetProperty("Value", out JsonElement altValue))
@@ -370,7 +385,7 @@ public class FileSettingsStorage : ISettingsStorage
                     // As a fallback, attempt to deserialize the stored value directly.
                     try
                     {
-                        return JsonSerializer.Deserialize<T>(altValue.GetRawText());
+                        return SettingsJsonContext.Deserialize<T>(altValue.GetRawText());
                     }
                     catch
                     {

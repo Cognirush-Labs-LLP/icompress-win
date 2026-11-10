@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 
 namespace miCompressor.ui
 {
-    public class BlendedBrushes
+    [WinRT.GeneratedBindableCustomProperty] // {Binding} from a static resource
+    public partial class BlendedBrushes
     {
         public SolidColorBrush ThemedRed { get; } = CreateBlendedBrush(Colors.Red, GetSystemPrimaryColor(), 0.5);
 
