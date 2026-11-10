@@ -50,6 +50,36 @@ Some "RAW" files are plain JPEGs with a RAW extension. Windows Photos opens them
 - Repro: `DSC_9101~2 ….NEF` and `IMG_5245.cr2` in `data/unable_to_read_metadata` (both start with the JPEG signature `FF D8`).
 - Expected: when decoding by extension fails, detect the format from the content and decode again.
 
+Items 8–11 were found while testing the Native AOT build on 2026-11-10. The JIT build behaves the same, so they existed before AOT.
+
+### 8. Small JPEG XL files have no thumbnail (high priority)
+
+Files under 50 KB skip the thumbnail service: `ImageThumbnailView.UpdateContent` gives them a WinUI `BitmapImage` of the file. WinUI can't decode JPEG XL (its `ImageFailed` fires every time), and this path has no ImageMagick fallback.
+
+- Repro: add `MIC_Source/miCompressor.IntegrationTests/test_imgs/jpeg-xl-test-fixtures` (all 2–15 KB). Every thumbnail is empty.
+- Expected: a thumbnail, as for larger JPEG XL files.
+
+### 9. A reused gallery row shows the previous file's thumbnail (high priority)
+
+The compression list reuses rows while scrolling. For files under 50 KB, `ImageThumbnailView.UpdateContent` only sets an image when the row has none (`if (_image.Source == null)`), so a reused row keeps the thumbnail of the file it showed before.
+
+- Repro: a folder with a few hundred mixed images, thumbnails on; scroll fast to the bottom and back. Some rows show another file's thumbnail (seen: colour bars on a JPEG XL row whose image is a gradient with a yellow circle).
+- Expected: every row shows its own file's thumbnail, or none while it loads.
+
+### 10. Saved output settings are reset after every app update (medium priority)
+
+Each settings file stores `typeof(T).AssemblyQualifiedName`, which includes the app version (`Mass Image Compressor, Version=4.2.2.0`). After an update the type no longer matches, the fallback can't read the value, and the defaults are used. This is deliberate: a settings file from an older version can't crash the new one.
+
+- Repro: save settings, change the app version, start it. Output settings are back to defaults.
+- Fix: first make reading a settings file crash-proof (an old, partial or broken file falls back to defaults for what it can't read, never throws), then stop comparing the version, so settings survive updates.
+
+### 11. Preview of an unreadable image shows no error (low priority)
+
+For a corrupt or unsupported file, the preview is blank and the dimensions read "0 x 0". The prompt "Click "Compressed" (Ctrl + T) To Estimate/Toggle" stays even when Compressed is already selected.
+
+- Repro: a 200-byte file named `corrupt.jpg`, open its preview, then toggle Original/Compressed or change the format.
+- Expected: a message that the image can't be read, as on the error page after compressing.
+
 ## Deferred unless it causes a problem or users ask for it
 
 - **JPEG XL from GIF or low-colour images can be much larger than the source.** The app tries lossless for low-colour images and keeps the smaller of lossy and lossless, which can still be bigger than the GIF. `eglite.gif` 15.5 KB → 98 KB. The app shows the "file size increased" warning.
