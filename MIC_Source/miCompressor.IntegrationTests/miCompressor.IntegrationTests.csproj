@@ -5,6 +5,9 @@
     <PlatformTarget>x64</PlatformTarget>
     <OutputType>Library</OutputType>
     <UseWinUI>false</UseWinUI>
+    <!-- Same as the app. The WinUI package alone has no framework runtime package to depend on. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>

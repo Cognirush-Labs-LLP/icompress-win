@@ -52,6 +52,18 @@ namespace miCompressor.ui
     }
 
     /// <summary>
+    /// Converts true to Visible; false or a non-boolean value to Collapsed.
+    /// </summary>
+    public class BoolToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+            => value is true ? Visibility.Visible : Visibility.Collapsed;
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+            => value is Visibility.Visible;
+    }
+
+    /// <summary>
     /// Converts a boolean value to a Visibility value, where true results in Collapsed and false results in Visible.
     /// </summary>
     public class ReverseBoolToVisibilityConverter : IValueConverter
