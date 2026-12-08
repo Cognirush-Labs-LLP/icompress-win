@@ -142,7 +142,7 @@ public class JpegXlCompressionTests : IDisposable
                 frame.AnimationDelay = AnimationDelaysMs[i] / 10;
                 collection.Add(frame);
             }
-            collection.Write(inputPath, inputFormat);
+            TestFileHelper.WriteFrames(collection, inputPath, inputFormat);
         }
 
         string outputPath = await ConvertForPreviewAsync(inputPath, CreateSettings(OutputFormat.Jxl, 100));
@@ -348,9 +348,7 @@ public class JpegXlCompressionTests : IDisposable
 
     private static void AssertSameFramesAsSource(string inputPath, string outputPath)
     {
-        using var original = Path.GetExtension(inputPath) == ".png"
-            ? new MagickImageCollection(inputPath, MagickFormat.APng)
-            : new MagickImageCollection(inputPath);
+        using var original = TestFileHelper.ReadFrames(inputPath);
         using var output = new MagickImageCollection(outputPath);
         original.Coalesce();
         output.Coalesce();

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ImageMagick;
+using miCompressor.core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -77,5 +79,24 @@ namespace miCompressor.IntegrationTests
                 return false;
             return String.Equals(Path.GetFullPath(path1), Path.GetFullPath(path2), StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>
+        /// Writes frames in the given format. Animated PNG goes through the app's writer: Magick.NET needs ffmpeg for it.
+        /// </summary>
+        public static void WriteFrames(MagickImageCollection frames, string path, MagickFormat format)
+        {
+            if (format == MagickFormat.APng)
+                ApngWriter.Write(frames, path);
+            else
+                frames.Write(path, format);
+        }
+
+        /// <summary>
+        /// Reads every frame of a file. PNG goes through the app's APNG decoder: Magick.NET needs ffmpeg for animated PNG.
+        /// </summary>
+        public static MagickImageCollection ReadFrames(string path) =>
+            Path.GetExtension(path).Equals(".png", StringComparison.OrdinalIgnoreCase)
+                ? ApngDecoder.Read(path)
+                : new MagickImageCollection(path);
     }
 }

@@ -14,7 +14,7 @@ namespace miCompressor.core
     /// </summary>
     public static class MagickHelper
     {
-        public static IWriteDefines GetWriteDefinesFor(OutputFormat setFormat, string outputPath, bool isInputMultiframed, uint targetQuality, MediaFileInfo fileinfo)
+        public static IWriteDefines GetWriteDefinesFor(OutputFormat setFormat, string outputPath, uint targetQuality, MediaFileInfo fileinfo)
         {
             var format = OutputFormatHelper.GetOutputFormatFor(outputPath);
 
@@ -28,7 +28,7 @@ namespace miCompressor.core
                     };
                     break;
                 case OutputFormat.Png:
-                    return isInputMultiframed ? null : new PngWriteDefines { PreserveiCCP = false, CompressionLevel = 5 };
+                    return new PngWriteDefines { PreserveiCCP = false, CompressionLevel = 5 };
                     break;
                 case OutputFormat.Webp:
                     int method = 2;
@@ -68,14 +68,14 @@ namespace miCompressor.core
             return null;
         }
 
-        public static MagickFormat GetMagickFormat(OutputFormat setFormat, string outputPath, bool isMultiframed)
+        public static MagickFormat GetMagickFormat(OutputFormat setFormat, string outputPath)
         {
             var format = OutputFormatHelper.GetOutputFormatFor(outputPath);
 
             return format switch
             {
                 OutputFormat.Jpg => MagickFormat.Jpeg,
-                OutputFormat.Png => isMultiframed ? MagickFormat.APng : MagickFormat.Png,
+                OutputFormat.Png => MagickFormat.Png, // animated PNG goes through ApngWriter
                 OutputFormat.Webp => MagickFormat.WebP,
                 //OutputFormat.Tiff => MagickFormat.Tiff,
                 //OutputFormat.heic => MagickFormat.Heic,

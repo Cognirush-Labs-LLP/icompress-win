@@ -101,7 +101,7 @@ public class IcoOutputTests : IDisposable
                 frame.AnimationDelay = 10;
                 frames.Add(frame);
             }
-            frames.Write(input, format);
+            TestFileHelper.WriteFrames(frames, input, format);
         }
         string outputFolder = Path.Combine(_testRoot, "output-animated");
 

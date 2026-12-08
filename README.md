@@ -107,7 +107,6 @@ This project makes use of the following libraries and tools:
 - [Magick.NET](https://github.com/dlemstra/Magick.NET) - Image conversion & manipulation, this is a .NET port of [ImageMagick](https://github.com/ImageMagick/ImageMagick)
 - [ExifTool](https://exiftool.org) - Metadata reading and writing
 - [APNG Optimizer](https://sourceforge.net/projects/apng/files/APNG_Optimizer/) - Optimization for animated PNGs
-- [FFmpeg](https://ffmpeg.org) - Underlying video and animation encoding/decoding via Magick.NET
 - [OxiPNG](https://github.com/shssoichiro/oxipng) - PNG compression
 - [Serilog](https://github.com/serilog/serilog) - Flexible logging infrastructure
 - [Gifsicle](https://www.lcdf.org/gifsicle/) - Editing and creating GIF images

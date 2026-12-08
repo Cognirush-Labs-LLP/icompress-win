@@ -34,7 +34,7 @@ The pages have no frame delay, so the JPEG XL encoder merges them into one frame
 
 ### 5. Typo in `WatermarkHelper.WatermarkAllFrames`
 
-The check for different-sized frames reads `f.Height != frames[0].Width`; it should be `f.Width != frames[0].Width`. No visible effect found in testing.
+The check for different-sized frames reads `f.Height != frames[0].Width`; it should be `f.Width != frames[0].Width`. No visible effect found in testing. `ResizeHelper.ResizeFrames` has the same typo.
 
 ### 6. Typo on the pre-compression warning page
 
@@ -79,6 +79,28 @@ For a corrupt or unsupported file, the preview is blank and the dimensions read 
 
 - Repro: a 200-byte file named `corrupt.jpg`, open its preview, then toggle Original/Compressed or change the format.
 - Expected: a message that the image can't be read, as on the error page after compressing.
+
+Items 12–14 were found while replacing ffmpeg for animated PNG on 2026-11-18. All existed before that change.
+
+### 12. Animated WebP: areas that turn transparent become black in every animated output
+
+libwebp stores an opaque first frame without an alpha channel, and a frame that clears an area as a small patch marked "replace, don't blend". `ResizeHelper.ResizeFrames` coalesces frames of different sizes on a canvas copied from the first frame, which has no alpha channel, so the cleared area comes out black. Seen with PNG output. It happens before any writer runs, so WebP, GIF and AVIF output go through the same step (not yet checked). `ApngWriter` already adds the alpha channel before its own coalesce.
+
+- Repro: `ApngTests.Writer_KeepsTransparency_WhenTheFirstFrameHasNoAlphaChannel` builds such a WebP. Compress it to PNG or WebP; frame 2's bottom-right area is black instead of transparent.
+- Fix: give the first frame an alpha channel (`Alpha(AlphaAction.Set)`) before `Coalesce` when any frame has one.
+
+### 13. Animated WebP to JPEG XL: replaced areas show the previous frame
+
+Magick's WebP reader drops libwebp's "replace, don't blend" flag, so such a patch reads as drawn over the previous frame. JPEG XL output keeps partial frames as they are (`keepPartialFrames`), so a cleared area shows the previous frame instead of transparency.
+
+- Repro: the same WebP as item 12, compressed to JPEG XL. Frame 2's bottom-right area is red instead of transparent.
+- Expected: transparent, as in browsers.
+
+### 14. Coalescing twice blends semi-transparent pixels twice (found by reading the code, not yet reproduced)
+
+Magick's `Coalesce` leaves the first frame marked "draw the next frame over me", so coalescing already-coalesced frames blends semi-transparent pixels again (alpha 108 becomes 170). `ResizeHelper.ResizeFrames` and `WatermarkHelper.WatermarkAllFrames` each coalesce, and because of the item 5 typo every non-square animation counts as having different-sized frames. A non-square animation with semi-transparent areas and watermark on is likely coalesced twice, in any output format. `ApngWriter` avoids it by coalescing only partial frames, and the JPEG XL path by `SetFramesToReplacePrevious`.
+
+- Fix: after each coalesce, mark the frames as replacing the previous one (as `SetFramesToReplacePrevious` does).
 
 ## Deferred unless it causes a problem or users ask for it
 

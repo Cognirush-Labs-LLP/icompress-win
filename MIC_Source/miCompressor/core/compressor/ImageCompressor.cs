@@ -245,6 +245,7 @@ public class ImageCompressor
         {
             bool multiFrameInput = false;
             bool outputSupportsMulti = false;
+            bool inputIsApng = Path.GetExtension(sourcePath).ToLower().EndsWith("png") && MetadataHelper.IsAnimatedPng(sourcePath);
 
 
             // Determine if input might have multiple frames (animation or multi-page)
@@ -263,8 +264,8 @@ public class ImageCompressor
             {
                 if (multiFrameInput)
                 {
-                    if (Path.GetExtension(sourcePath).ToLower().EndsWith("png") && MetadataHelper.IsAnimatedPng(sourcePath))
-                        collection = new MagickImageCollection(sourcePath, MagickFormat.APng);
+                    if (inputIsApng)
+                        collection = ApngDecoder.Read(sourcePath); // a broken animation fails like any corrupt file
                     else
                         collection = new MagickImageCollection(sourcePath);
 
@@ -339,7 +340,7 @@ public class ImageCompressor
                     bool keepPartialFrames = isJxlOutput
                         && settings.DimensionStrategy == DimensionReductionStrategy.KeepSame
                         && !settings.ApplyWatermark
-                        && collection[0].Format != MagickFormat.APng
+                        && !inputIsApng
                         && collection.All(f => f.GifDisposeMethod is GifDisposeMethod.None or GifDisposeMethod.Undefined);
                     bool coalesceForJxl = isJxlOutput && !keepPartialFrames;
                     if (coalesceForJxl)
@@ -381,7 +382,7 @@ public class ImageCompressor
                         }
 
                         // Write all frames to output file
-                        var writeDefine = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, true, settings.Quality, mediaInfo);
+                        var writeDefine = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, settings.Quality, mediaInfo);
 
                         if (OutputFormatHelper.GetOutputFormatFor(outputPath) == OutputFormat.Gif)
                         {
@@ -389,10 +390,12 @@ public class ImageCompressor
                             collection.OptimizeTransparency();
                         }
 
-                        if (writeDefine != null)
+                        if (OutputFormatHelper.GetOutputFormatFor(outputPath) == OutputFormat.Png)
+                            ApngWriter.Write(collection, outputPath);
+                        else if (writeDefine != null)
                             collection.Write(outputPath, writeDefine);
                         else
-                            collection.Write(outputPath, MagickHelper.GetMagickFormat(settings.Format, outputPath, isMultiframed: true));
+                            collection.Write(outputPath, MagickHelper.GetMagickFormat(settings.Format, outputPath));
                     }
 
                     OptimizeIfAnimatedPNG(outputPath);
@@ -431,14 +434,14 @@ public class ImageCompressor
 
                     if (!LosslessVsLossyWriter.TryWrite(image, settings, mediaInfo, outputPath))
                     {
-                        var writeDefine = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, false, settings.Quality, mediaInfo);
+                        var writeDefine = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, settings.Quality, mediaInfo);
 
                         ColorProfileHelper.StripMetadata(image, outputPath);
 
                         if (writeDefine != null)
                             image.Write(outputPath, writeDefine);
                         else
-                            image.Write(outputPath, MagickHelper.GetMagickFormat(settings.Format, outputPath, isMultiframed: false));
+                            image.Write(outputPath, MagickHelper.GetMagickFormat(settings.Format, outputPath));
                     }
 
                     QuantizeIfPNGAndAllowedToReduceColors(outputPath, settings);

@@ -1636,7 +1636,7 @@ public class ImageEditTests : IDisposable
             var frame = new MagickImage(color, 32, 32) { AnimationDelay = 10 };
             frames.Add(frame);
         }
-        frames.Write(path, format);
+        TestFileHelper.WriteFrames(frames, path, format);
 
         Assert.False(ImageEditor.CanEdit(path));
     }

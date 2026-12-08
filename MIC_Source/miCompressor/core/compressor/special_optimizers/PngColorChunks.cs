@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace miCompressor.core;
 
@@ -11,9 +10,7 @@ namespace miCompressor.core;
 /// </summary>
 internal static class PngColorChunks
 {
-    private static readonly string[] ColorChunkTypes = ["cICP", "iCCP", "sRGB", "gAMA", "cHRM"];
-    private const int SignatureLength = 8;
-    private const int ChunkOverhead = 12; // length + type + CRC
+    internal static readonly string[] ColorChunkTypes = ["cICP", "iCCP", "sRGB", "gAMA", "cHRM"];
 
     /// <summary>
     /// Returns the colour chunks of the PNG as raw bytes, ready to write back with <see cref="Restore"/>.
@@ -21,7 +18,7 @@ internal static class PngColorChunks
     public static List<byte[]> Read(string pngPath)
     {
         byte[] png = File.ReadAllBytes(pngPath);
-        return Chunks(png)
+        return PngChunks.Read(png)
             .Where(c => ColorChunkTypes.Contains(c.Type))
             .Select(c => png.AsSpan(c.Offset, c.Length).ToArray())
             .ToList();
@@ -31,7 +28,7 @@ internal static class PngColorChunks
     /// Types of the colour chunks present in the PNG.
     /// </summary>
     public static HashSet<string> TypesIn(string pngPath) =>
-        Chunks(File.ReadAllBytes(pngPath)).Select(c => c.Type).Where(ColorChunkTypes.Contains).ToHashSet();
+        PngChunks.Read(File.ReadAllBytes(pngPath)).Select(c => c.Type).Where(ColorChunkTypes.Contains).ToHashSet();
 
     /// <summary>
     /// Adds the given colour chunks right after IHDR (where the PNG spec requires them), unless the PNG already has colour chunks.
@@ -42,7 +39,7 @@ internal static class PngColorChunks
             return;
 
         byte[] png = File.ReadAllBytes(pngPath);
-        var chunks = Chunks(png).ToList();
+        var chunks = PngChunks.Read(png).ToList();
         if (chunks.Count == 0 || chunks[0].Type != "IHDR" || chunks.Any(c => ColorChunkTypes.Contains(c.Type)))
             return;
 
@@ -53,21 +50,5 @@ internal static class PngColorChunks
             output.Write(chunk);
         output.Write(png, insertAt, png.Length - insertAt);
         File.WriteAllBytes(pngPath, output.ToArray());
-    }
-
-    private static IEnumerable<(string Type, int Offset, int Length)> Chunks(byte[] png)
-    {
-        int offset = SignatureLength;
-        while (offset + ChunkOverhead <= png.Length)
-        {
-            int dataLength = (png[offset] << 24) | (png[offset + 1] << 16) | (png[offset + 2] << 8) | png[offset + 3];
-            if (dataLength < 0 || offset + ChunkOverhead + dataLength > png.Length)
-                yield break;
-            string type = Encoding.ASCII.GetString(png, offset + 4, 4);
-            yield return (type, offset, ChunkOverhead + dataLength);
-            if (type == "IEND")
-                yield break;
-            offset += ChunkOverhead + dataLength;
-        }
     }
 }

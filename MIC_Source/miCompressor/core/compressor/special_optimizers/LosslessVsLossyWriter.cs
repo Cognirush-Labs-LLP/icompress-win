@@ -71,8 +71,8 @@ namespace miCompressor.core
 
             // Build lossy defines using the app’s existing helper (keeps your global policy centralized).
 
-            var lossyDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, false, settings.Quality, mediaInfo);
-            var losslessDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, false, 100, mediaInfo); //100% translates to lossless in the helper method. 
+            var lossyDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, settings.Quality, mediaInfo);
+            var losslessDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, 100, mediaInfo); //100% translates to lossless in the helper method. 
 
             using var lossyImg = src.Clone();
             using var losslessImg = src.Clone();
@@ -107,8 +107,8 @@ namespace miCompressor.core
             if (collection.Count == 0 || !ShouldTryLosslessVsLossy(settings, outputPath, collection[0]))
                 return false;
 
-            var lossyDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, true, settings.Quality, mediaInfo);
-            var losslessDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, true, 100, mediaInfo);
+            var lossyDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, settings.Quality, mediaInfo);
+            var losslessDefines = MagickHelper.GetWriteDefinesFor(settings.Format, outputPath, 100, mediaInfo);
 
             using var lossyCol = new MagickImageCollection(collection.Select(f => (MagickImage)f.Clone()));
             using var lossCol = new MagickImageCollection(collection.Select(f => (MagickImage)f.Clone()));

@@ -26,11 +26,11 @@ public class OutputFormatTests
     public void JpegXlMagickMapping_SupportsQualityAndBalancedEffort()
     {
         Assert.Equal(ImageMagick.MagickFormat.Jxl,
-            MagickHelper.GetMagickFormat(OutputFormat.Jxl, "output.jxl", isMultiframed: false));
+            MagickHelper.GetMagickFormat(OutputFormat.Jxl, "output.jxl"));
         Assert.True(MagickHelper.CanSetQuality(OutputFormat.Jxl, "output.jxl"));
 
         var defines = Assert.IsType<ImageMagick.Formats.JxlWriteDefines>(
-            MagickHelper.GetWriteDefinesFor(OutputFormat.Jxl, "output.jxl", false, 80, null!));
+            MagickHelper.GetWriteDefinesFor(OutputFormat.Jxl, "output.jxl", 80, null!));
         Assert.Equal((int?)7, defines.Effort);
     }
 
@@ -54,7 +54,7 @@ public class OutputFormatTests
             await TestFileHelper.WaitUntil(() => media.Width == width && media.Height == height, TimeSpan.FromSeconds(5));
 
             var defines = Assert.IsType<ImageMagick.Formats.JxlWriteDefines>(
-                MagickHelper.GetWriteDefinesFor(OutputFormat.Jxl, "output.jxl", false, 80, media));
+                MagickHelper.GetWriteDefinesFor(OutputFormat.Jxl, "output.jxl", 80, media));
             Assert.Equal((int?)expectedEffort, defines.Effort);
         }
         finally

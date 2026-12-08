@@ -76,12 +76,12 @@ public class ColorProfileTests : IDisposable
                 frame.Quality = 100;
                 collection.Add(frame);
             }
-            collection.Write(inputPath, inputFormat);
+            TestFileHelper.WriteFrames(collection, inputPath, inputFormat);
         }
 
         string outputPath = await CompressAsync(inputPath, format, 80, copyMetadata: false);
 
-        using (var output = new MagickImageCollection(outputPath, format == OutputFormat.Png ? MagickFormat.APng : MagickFormat.Unknown))
+        using (var output = TestFileHelper.ReadFrames(outputPath))
             Assert.Equal(3, output.Count);
         AssertRendersSame(inputPath, outputPath);
     }
