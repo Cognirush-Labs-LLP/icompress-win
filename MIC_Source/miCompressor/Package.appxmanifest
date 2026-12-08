@@ -5,10 +5,11 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:uap18="http://schemas.microsoft.com/appx/manifest/uap/windows10/18"
-  IgnorableNamespaces="uap rescap uap18">
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  IgnorableNamespaces="uap rescap uap18 mp">
 
   <Identity
-    Publisher="CN=yogee"
+    Publisher="CN=8D72A94D-8510-483C-97C6-1D91B0C90888"
     Name="CognirushLabs.MassImageCompressor"
     Version="4.2.2.0" />
 
@@ -50,4 +51,6 @@
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
+
+  <mp:PhoneIdentity PhoneProductId="977c4b27-e590-49e6-8e77-3cf487d888e3"/>
 </Package>
