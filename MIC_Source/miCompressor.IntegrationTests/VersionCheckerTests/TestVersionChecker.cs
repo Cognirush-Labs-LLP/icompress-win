@@ -8,10 +8,14 @@ using miCompressor.ui;
 
 namespace miCompressor.IntegrationTests
 {
+    /// <summary>
+    /// Reads the live version page, so these fail when it is unreachable or names a newer release. CI leaves them out with --filter "Category!=Network".
+    /// </summary>
+    [Trait("Category", "Network")]
     public class TestVersionChecker
     {
         int latestMajorVersion = 4;
-        int latestMinorVersion = 1; //this should match what's there at https://sourceforge.net/rest/p/icompress/wiki/Version
+        int latestMinorVersion = 3; //this should match what's there at https://sourceforge.net/rest/p/icompress/wiki/Version
         //int? currentPatchVersion = 0;
         //int? currentBuildVersion = 0;
 

@@ -27,25 +27,40 @@ namespace miCompressor.Tests.MediaFileInfoTests
         }
 
         [Fact]
-        public void PreviewModeWithReplaceOriginal_ReturnsTempPath()
+        public void ReplaceOriginal_ReturnsTempStoragePath()
         {
             // Arrange
             var outputSettings = CreateOutputSettings(OutputLocationSetting.ReplaceOriginal);
-            bool onlyPreview = true;
             var mediaFile1 = CreateMediaFileInfo("abc\\def\\test.jpg");
             var mediaFile2 = CreateMediaFileInfoAsSelectedPath("abc\\def\\test.jpg");
 
             // Act
-            string result1 = mediaFile1.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview);
-            string result2 = mediaFile2.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview);
+            string result1 = mediaFile1.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview: false);
+            string result2 = mediaFile2.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview: false);
 
             // Assert
             Assert.True(mediaFile1.IsReplaceOperation);
             Assert.True(TestFileHelper.IsSamePath(result1, Path.Combine(TempDataManager.GetTempStorageDirPath("abc\\def") , "test.jpg")));
-            
+
             Assert.True(mediaFile2.IsReplaceOperation);
             Assert.True(TestFileHelper.IsSamePath(result2, Path.Combine(TempDataManager.GetTempStorageDirPath(""), "test.jpg")));
+        }
 
+        [Fact]
+        public void PreviewModeWithReplaceOriginal_IsNotAReplace_AndReturnsANewTempFile()
+        {
+            // Arrange
+            var outputSettings = CreateOutputSettings(OutputLocationSetting.ReplaceOriginal);
+            var mediaFile = CreateMediaFileInfo("abc\\def\\test.jpg");
+
+            // Act
+            string result = mediaFile.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview: true);
+
+            // Assert
+            Assert.False(mediaFile.IsReplaceOperation);
+            Assert.True(TestFileHelper.IsSamePath(Path.GetDirectoryName(result)!, Path.TrimEndingDirectorySeparator(Path.GetTempPath())));
+            Assert.Equal(".jpg", Path.GetExtension(result));
+            Assert.NotEqual(result, mediaFile.GetOutputPath(outputSettings, multipleFolderSelected: false, onlyPreview: true));
         }
 
         [Fact]
