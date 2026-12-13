@@ -151,8 +151,9 @@ namespace miCompressor.viewmodel
         {
             if(e.PropertyName == nameof(SelectedPath.Files))
             {
+                // A scan raises Files once per directory; its last Files, after ScanningForFiles is cleared, covers every file.
                 SelectedPath? selectedPath = sender as SelectedPath;
-                if (selectedPath == null) return;
+                if (selectedPath == null || selectedPath.ScanningForFiles) return;
 
                 foreach (var file in selectedPath.Files)
                     SelectionFilter.Apply(file);

@@ -225,7 +225,7 @@ namespace miCompressor.core
                             }
                             OnPropertyChanged(nameof(Files));
                             OnPropertyChanged(nameof(FileCount));
-                            PopulateAllFilesForSupportedExtension(CodeConsts.SupportedInputExtensionsWithDot, Path, Path, IncludeSubDirectories, cancellationToken);
+                            PopulateAllFilesForSupportedExtension(CodeConsts.SupportedInputExtensionsWithDot, Path, IncludeSubDirectories, cancellationToken);
                             if (!cancellationToken.IsCancellationRequested)
                                 SortFilesInGalleryOrder();
                         }
@@ -262,22 +262,42 @@ namespace miCompressor.core
         }
 
         /// <summary>
-        /// Recursively scans the given `rootFolderPath` and populates files in batches.
-        /// Supports cancellation through `CancellationToken`.
+        /// Scans `selectedDirectory`, and its sub-directories if asked, one directory at a time, adding each directory's files as a batch.
+        /// Directories are walked in one loop, not in nested parallel loops: those block a pool thread per directory level, and a deep tree starved the thread pool for minutes.
         /// </summary>
-        /// <param name="SupportedInputExtensions">Small cased extensions without preceding "." e.g., ["jpg", "jpeg", "png"]</param>
-        /// <param name="rootFolderPath">Selected Path by user to search the images within</param>
-        /// <param name="includeSubDir">Should search directories within `rootFolderPath` or not</param>
+        /// <param name="supportedInputExtensions">Small cased extensions with preceding "." e.g., [".jpg", ".png"]</param>
+        /// <param name="selectedDirectory">Path selected by the user to search the images within</param>
+        /// <param name="includeSubDir">Should search directories within `selectedDirectory` or not</param>
         /// <param name="cancellationToken">Token to cancel the ongoing operation</param>
-        private void PopulateAllFilesForSupportedExtension(HashSet<string> supportedInputExtensions, string directoryToScan, string originalSelectedDirectory, bool includeSubDir, CancellationToken cancellationToken)
+        private void PopulateAllFilesForSupportedExtension(HashSet<string> supportedInputExtensions, string selectedDirectory, bool includeSubDir, CancellationToken cancellationToken)
         {
-            DirectoryInfo di = new DirectoryInfo(directoryToScan);
-
+            DirectoryInfo root = new DirectoryInfo(selectedDirectory);
+            IEnumerable<DirectoryInfo> directories = [root];
+            if (includeSubDir)
+                directories = directories.Concat(root.EnumerateDirectories("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }));
 
             try
             {
-                cancellationToken.ThrowIfCancellationRequested();  // Check for cancellation
+                foreach (DirectoryInfo di in directories)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    AddFilesOfDirectory(supportedInputExtensions, di, selectedDirectory, cancellationToken);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                System.Diagnostics.Debug.WriteLine($"Cancellation requested while scanning directory: {selectedDirectory}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error while listing directories of: {selectedDirectory}. Error: {ex.Message}");
+            }
+        }
 
+        private void AddFilesOfDirectory(HashSet<string> supportedInputExtensions, DirectoryInfo di, string originalSelectedDirectory, CancellationToken cancellationToken)
+        {
+            try
+            {
                 var fiArr = di.GetFiles("*.*", SearchOption.TopDirectoryOnly)
                              .Where(file => supportedInputExtensions.Contains(file.Extension.ToLower()));
                                 
@@ -309,28 +329,10 @@ namespace miCompressor.core
                     /*foreach (var e in ae.Flatten().InnerExceptions)
                         Debug.WriteLine(e); */
                 }
-
-                if (includeSubDir)
-                {
-                    /*foreach (DirectoryInfo subDir in di.EnumerateDirectories())
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        // Recursively yield results from subdirectories
-                        PopulateAllFilesForSupportedExtension(SupportedInputExtensions, subDir.FullName, includeSubDir, cancellationToken);
-                    }*/
-                    Parallel.ForEach(
-                        di.EnumerateDirectories(),
-                        new ParallelOptions { CancellationToken = cancellationToken },
-                        subDir =>
-                        {
-                            cancellationToken.ThrowIfCancellationRequested();
-                            PopulateAllFilesForSupportedExtension(supportedInputExtensions, subDir.FullName, originalSelectedDirectory, includeSubDir, cancellationToken);
-                        });
-                }
             }
             catch (OperationCanceledException)
             {
-                System.Diagnostics.Debug.WriteLine($"Cancellation requested while scanning directory: {di.FullName}");
+                throw;
             }
             catch (Exception ex)
             {
