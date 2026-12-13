@@ -1,11 +1,11 @@
 # Contributor License Agreement
 
-Thank you for contributing to Mass Image Compressor. This agreement explains the rights you give Cognirush Labs LLP ("Cognirush Labs") when you contribute. Please read it before you sign.
+Thank you for contributing to Cognirush Labs projects. This agreement explains the rights you give Cognirush Labs LLP ("Cognirush Labs") when you contribute. Please read it before you sign.
 
 ## 1. Definitions
 
 - **"You"** means the person who signs this agreement.
-- **"Contribution"** means any code, documentation or other material that you submit to the Mass Image Compressor project (the repository Cognirush-Labs-LLP/icompress-win and any related repositories owned by Cognirush Labs), for example through a pull request, a patch or a comment containing code.
+- **"Contribution"** means any code, documentation or other material that you submit to any project owned by Cognirush Labs, including Mass Image Compressor for Windows and macOS, for example through a pull request, a patch or a comment containing code.
 
 ## 2. You keep your copyright
 
@@ -17,7 +17,7 @@ You grant Cognirush Labs a perpetual, worldwide, non-exclusive, royalty-free, ir
 
 ## 4. Patent license
 
-If any of your Contributions is covered by a patent that you own or can license, you grant Cognirush Labs and everyone who receives the software from Cognirush Labs a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license under that patent to make, use, sell, offer for sale, import and otherwise transfer your Contributions, alone or combined with the project.
+If any of your Contributions is covered by a patent that you own or can license, you grant Cognirush Labs and everyone who receives the software from Cognirush Labs a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license under that patent to make, use, sell, offer for sale, import and otherwise transfer your Contributions, alone or combined with the project they were submitted to.
 
 ## 5. What you confirm
 
@@ -37,4 +37,4 @@ You provide your Contributions "as is", without warranties of any kind, except f
 
 ## 8. Releases already made
 
-Any version of the project that Cognirush Labs has already released under the GNU Affero General Public License v3.0 (AGPL-3.0) stays available under AGPL-3.0. This agreement does not change that.
+Any version of a project that Cognirush Labs has already released under the GNU Affero General Public License v3.0 (AGPL-3.0) stays available under AGPL-3.0. This agreement does not change that.
