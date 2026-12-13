@@ -97,7 +97,10 @@ namespace miCompressor.viewmodel
         #region Microsoft Store Related Settings
         public bool IsOnMicrosoftStore => CodeConsts.IsForStoreDistribution;
 
-        public string SoftwareRatingLink => IsOnMicrosoftStore ? "ms-windows-store://review/?ProductId=9NF6R54S63L3" : "https://sourceforge.net/projects/icompress/reviews/new";
+        /// <summary>
+        /// Rating link for the GitHub/SourceForge builds. The Store build rates in the Store instead (StoreRatingButton).
+        /// </summary>
+        public string SoftwareRatingLink => "https://alternativeto.net/software/mass-image-compressor/about/";
 
         #endregion
 

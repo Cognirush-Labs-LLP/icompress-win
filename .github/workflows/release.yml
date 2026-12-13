@@ -1,0 +1,52 @@
+# Builds the installer and portable zip with MIC_Source/miCompressorSetup/build-release.ps1, the same script used locally.
+#  - Push a tag like V4.3.0: builds, then creates a DRAFT GitHub release with both files and a notes template. Review, write the notes, publish by hand.
+#  - Run it by hand (Actions > Release build > Run workflow): builds and uploads the files as a workflow artifact only. No release. Use it to test the build.
+name: Release build
+
+on:
+  push:
+    tags: ['V*']
+  workflow_dispatch:
+
+permissions:
+  contents: write  # creating the draft release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # all tags, for the "Full Changelog" link to the previous release
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' }
+          ./MIC_Source/miCompressorSetup/build-release.ps1 -Tag $tag
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          path: MIC_Source/miCompressorSetup/Output/
+          if-no-files-found: error
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $out = 'MIC_Source/miCompressorSetup/Output'
+          gh release create $tag --draft --verify-tag --title ('v' + $tag.Substring(1)) --notes-file "$out/release-notes.md" (Get-ChildItem "$out/*.exe", "$out/*.zip").FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

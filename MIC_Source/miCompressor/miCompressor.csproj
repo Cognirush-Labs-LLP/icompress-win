@@ -49,6 +49,11 @@
     <DebugType>portable</DebugType>
   </PropertyGroup>
 
+  <!-- The Microsoft Store build: build-store.ps1 passes -p:StoreBuild=true. It turns on CodeConsts.IsForStoreDistribution. -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup>
     <RepositoryUrl>https://github.com/Cognirush-Labs-LLP/icompress-win</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -315,7 +320,7 @@
     <IncludeSymbols>True</IncludeSymbols>
     <AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
     <AssemblyName>Mass Image Compressor</AssemblyName>
-    <Version>4.2.2</Version>
+    <Version>4.3.0</Version>
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
     <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
@@ -422,6 +427,27 @@
     <Copy SourceFiles="$(TargetDir)$(AssemblyName).pri"
           DestinationFolder="$(PublishDir)"
           SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Store symbols (.appxsym): the Store package (build-store.ps1) holds the native (AOT) exe, but packaging picks up the small managed .pdb next to the build output.
+       Swap in the native .pdb so Partner Center can read crash stacks. -->
+  <Target Name="UseNativePdbForPackageSymbols"
+          BeforeTargets="_CalculateInputsForGenerateAppxPackageRecipe"
+          Condition="'$(StoreBuild)' == 'true' and Exists('$(NativeOutputPath)$(TargetName).pdb')">
+    <ItemGroup>
+      <_ManagedAppPdb Include="@(AppxPackagePayload)" Condition="'%(Extension)' == '.pdb' and '%(Filename)' == '$(TargetName)'" />
+      <AppxPackagePayload Remove="@(_ManagedAppPdb)" />
+      <AppxPackagePayload Include="$(NativeOutputPath)$(TargetName).pdb" TargetPath="$(TargetName).pdb" Condition="'@(_ManagedAppPdb)' != ''" />
+    </ItemGroup>
+  </Target>
+  <Target Name="UseNativePdbForUploadSymbols"
+          BeforeTargets="_CalculateInputsForGenerateAppxUploadPackageRecipe"
+          Condition="'$(StoreBuild)' == 'true' and Exists('$(NativeOutputPath)$(TargetName).pdb')">
+    <ItemGroup>
+      <_ManagedAppUploadPdb Include="@(AppxUploadPackagePayload)" Condition="'%(Extension)' == '.pdb' and '%(Filename)' == '$(TargetName)'" />
+      <AppxUploadPackagePayload Remove="@(_ManagedAppUploadPdb)" />
+      <AppxUploadPackagePayload Include="$(NativeOutputPath)$(TargetName).pdb" TargetPath="$(TargetName).pdb" Condition="'@(_ManagedAppUploadPdb)' != ''" />
+    </ItemGroup>
   </Target>
 
   <!-- <ItemGroup>

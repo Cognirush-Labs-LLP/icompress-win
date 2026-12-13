@@ -84,10 +84,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-imag
 The integration suite calls the compressor directly, without any UI. For changes under `core/`, this is usually the faster check. See `MIC_Source\miCompressor.IntegrationTests\IcoOutputTests.cs` for the pattern.
 
 ```powershell
-dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTests.csproj -p:Platform=x64
+dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTests.csproj -p:Platform=x64 --filter "Category!=Network"
 ```
 
-About a minute. Three tests fail on unchanged code, so check these against a clean checkout before blaming a change: `TestFileStore.TestBasicOpsSinglePath`, `GetOutputPathTests.PreviewModeWithReplaceOriginal_ReturnsTempPath` and `TestVersionChecker.TestWhenAlareadyLatest`.
+About a minute. All tests should pass. The filter leaves out the `Network` tests (`TestVersionChecker`), which read the live version page and fail when it's unreachable or names a newer release. The release build runs the suite with the same filter.
 
 Run one test class:
 

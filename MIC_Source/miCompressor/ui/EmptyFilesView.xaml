@@ -43,8 +43,6 @@
         <StackPanel  Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
             <TextBlock Text="Need Help?" VerticalAlignment="Center" />
             <HyperlinkButton NavigateUri="https://mic.cognirush.com/contact-us/?operating-system=Windows">🖂 Contact Us</HyperlinkButton>
-            <HyperlinkButton NavigateUri="https://mic.cognirush.com/customgtp/windows">💬 Help-bot</HyperlinkButton>
-
         </StackPanel>
         <StackPanel  Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center">
             <TextBlock Text="Software Version: " VerticalAlignment="Center" FontSize="{StaticResource TextSmall}" Foreground="{StaticResource Primary_50}" />            

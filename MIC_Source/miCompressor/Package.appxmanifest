@@ -11,7 +11,7 @@
   <Identity
     Publisher="CN=8D72A94D-8510-483C-97C6-1D91B0C90888"
     Name="CognirushLabs.MassImageCompressor"
-    Version="4.2.2.0" />
+    Version="4.3.0.0" />
 
   <Properties>
     <DisplayName>Mass Image Compressor</DisplayName>
@@ -52,5 +52,5 @@
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 
-  <mp:PhoneIdentity PhoneProductId="977c4b27-e590-49e6-8e77-3cf487d888e3"/>
+  <mp:PhoneIdentity PhoneProductId="977c4b27-e590-49e6-8e77-3cf487d888e3" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 </Package>

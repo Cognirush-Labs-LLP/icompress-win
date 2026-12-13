@@ -10,8 +10,18 @@ namespace miCompressor.core
     public static class CodeConsts
     {
 
+        /// <summary>
+        /// True only in the Microsoft Store package. build-store.ps1 sets it by building with -p:StoreBuild=true.
+        /// </summary>
+#if STORE_BUILD
+        public const bool IsForStoreDistribution = true;
+#else
         public const bool IsForStoreDistribution = false;
-        public const string Version = "4.2.2";
+#endif
+        /// <summary>
+        /// Also set in miCompressor.csproj, Package.appxmanifest (as x.y.z.0) and MIC_Setup.iss. The release scripts stop if they differ.
+        /// </summary>
+        public const string Version = "4.3.0";
         public static string ShortVersion => string.Join('.', Version.Split('.').Take(2));
 
         /// <summary>
