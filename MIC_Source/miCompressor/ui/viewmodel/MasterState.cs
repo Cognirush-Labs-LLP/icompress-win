@@ -125,6 +125,7 @@ namespace miCompressor.viewmodel
                 if (e.PropertyName != nameof(OutputSettings.Format))
                     return;
                 OnPropertyChanged(nameof(IsIconOutput));
+                OnPropertyChanged(nameof(MayOutputPng));
                 if (IsIconOutput)
                     ShowPreview = false;
             };
@@ -134,6 +135,11 @@ namespace miCompressor.viewmodel
         /// Icon output has no preview and ignores quality, resize, watermark, metadata and file time settings, so the UI hides them.
         /// </summary>
         public bool IsIconOutput => OutputSettings.Format == OutputFormat.Ico;
+
+        /// <summary>
+        /// Keep Same writes PNG for PNG input (and for unsupported input when the default format is PNG), so the lossy PNG option applies only to these two.
+        /// </summary>
+        public bool MayOutputPng => OutputSettings.Format is OutputFormat.KeepSame or OutputFormat.Png;
 
         private void FileStore_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {

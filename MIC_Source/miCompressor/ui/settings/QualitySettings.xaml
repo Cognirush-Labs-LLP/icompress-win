@@ -31,6 +31,6 @@
             <HyperlinkButton Content="High" Command="{x:Bind SetQualityCommand}" CommandParameter="80" FontSize="{StaticResource TextXSmall}"/>
         </StackPanel>
 
-        <CheckBox Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="2" Content="Allow Quality Loss in PNG" VerticalContentAlignment="Center" IsChecked="{x:Bind CurrentState.OutputSettings.AllowLossyPNG, Mode=TwoWay}" />
+        <CheckBox Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="2" Content="Allow Quality Loss in PNG" VerticalContentAlignment="Center" IsEnabled="{x:Bind CurrentState.MayOutputPng, Mode=OneWay}" IsChecked="{x:Bind CurrentState.OutputSettings.AllowLossyPNG, Mode=TwoWay}" />
     </Grid>
 </UserControl>
