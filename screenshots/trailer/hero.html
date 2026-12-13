@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Super hero art: a photo you own, filling 1920x1080, with no text and no app UI (Store rule).
+     compose.ps1 passes the photo's file URL in the #hash. See ../guide/trailer.md. -->
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  img { width: 100%; height: 100%; object-fit: cover; }
+</style>
+</head>
+<body>
+  <img id="photo" alt="">
+  <script>document.getElementById('photo').src = decodeURIComponent(location.hash.slice(1));</script>
+</body>
+</html>

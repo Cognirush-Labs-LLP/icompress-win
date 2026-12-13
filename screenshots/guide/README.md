@@ -10,6 +10,7 @@ How to make the Microsoft Store screenshots for Mass Image Compressor: what each
 | `screenshots/<version>/` (e.g. `4.3.0/`) | Real captures of the app window, or part of it, and nothing else: no text, arrows or backgrounds. The GitHub README can use them too | Yes |
 | `screenshots/store/` | One HTML page per Store image and `render.ps1`, which turns the pages into PNGs | Yes |
 | `screenshots/store/out/` | The rendered Store PNGs | No (generated) |
+| `screenshots/trailer/` | The Store trailer: `record.ps1` (screen recording), `trailer.psd1` (segments), `compose.ps1` and its HTML cards; see [trailer.md](trailer.md) | Yes (`out/` is generated) |
 
 The HTML pages place the captures on a background and add headlines, arrows and badges, so changing an image means editing HTML rather than using an image editor.
 
@@ -26,7 +27,7 @@ Checked on 2026-12-13 against Microsoft's [screenshots and images](https://learn
 - **Marketing text:** Microsoft says "Don't add additional logos, icons, or marketing messages to your screenshots." Our earlier listings had headline text and award badges and were accepted. We still use overlay text, but keep it to plain facts about the app (what it does, real numbers, real awards, our history), and the app UI stays the largest element. No superlatives such as "best" or "#1", no prices, and no competitors.
 - **Contrast:** avoid extremely light or dark backgrounds and harsh stripes.
 
-Other listing images are optional and not covered here. Super hero art is 1920×1080 and may not contain text or app UI. The app tile icon is 300×300.
+The trailer and its Super hero art have their own guide: [trailer.md](trailer.md). Other listing images are optional and not covered here. The app tile icon is 300×300.
 
 ## Facts to use in the text
 
@@ -116,7 +117,7 @@ Keep the sample photos **outside the repo**, because compressing writes a `Compr
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\guide\make-sample-data.ps1
 ```
 
-The short path `D:\Photos\data` is chosen because it shows in image 3. The large camera photos (10–26 MB) keep the Processing screen up long enough to capture.
+The short path `D:\Photos\data` is chosen because it shows in image 3. The large camera photos (10–26 MB) keep the Processing screen up long enough to capture. The script also builds `D:\Photos\Trip\Holiday 2026`, the trailer's photo folder (see [trailer.md](trailer.md#before-recording)).
 
 **Which photos may be seen.** Only `surajmukhi.jpg` (the sunflower, `IMG_4001.jpg` and others in the sample folder) is confirmed as ours for commercial use. It is the only photo shown large: the Preview in images 1 and 5, and the Edit screen. The other sample photos may appear only as file names and sizes in lists. Several are downloaded camera samples whose licence doesn't cover marketing.
 
@@ -165,10 +166,10 @@ Compare a crop of the original and the result at 100% zoom: text must stay crisp
 
 Each image is one page: `1-result.html`, `2-options.html`, `3-batch.html`, `4-convert.html` and `5-extras.html` in `screenshots/store/`. Every page starts with `<base href="../4.3.0/">`, so its captures are named without a folder and one line per page picks the version. The page links `../guide/assets/shared.css`, which provides these classes:
 
-- `.headline`, `.sub`, `.result` (green), `.accent` (blue) and `.pill`/`.pills` for text;
+- `.headline`, `.sub`, `.result` (maroon), `.accent` (blue) and `.pill`/`.pills` for text;
 - `.shot` for a whole capture, with `width` set to show it at 80–100%;
 - `.crop` for part of a capture: `<div class="crop" style="--x:..; --y:..; --w:..; --h:..; left:..; top:.."><img src=".."></div>` shows the `--w`×`--h` area starting at (`--x`, `--y`) in the capture;
-- `.ring` for an orange outline that points at a control or number;
+- `.ring` for a brand red outline that points at a control or number;
 - `svg.lines` for arrows.
 
 Open a page in Edge to see it at full size while editing.

@@ -419,3 +419,6 @@ screenshots/*/Compressed/*
 
 # Generated Store screenshots (screenshots/guide/README.md)
 screenshots/store/out/
+
+# Generated Store trailer (screenshots/guide/trailer.md)
+screenshots/trailer/out/
