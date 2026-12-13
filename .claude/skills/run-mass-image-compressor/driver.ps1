@@ -13,6 +13,7 @@ param(
     [string]$ImagePath,
     [string]$OutDir = (Join-Path $env:TEMP 'mic-driver'),
     [int]$SavedFormat = -1,
+    [switch]$CleanConfig,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Steps
 )
 $ErrorActionPreference = 'Stop'
@@ -45,15 +46,19 @@ public static class MicNative {
   [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   public static bool IsForeground(IntPtr h) { return GetForegroundWindow() == h; }
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int size);
+  // The visible frame: GetWindowRect also counts the invisible resize borders, which capture as dark strips.
+  static RECT Frame(IntPtr h) { RECT r; DwmGetWindowAttribute(h, 9, out r, Marshal.SizeOf(typeof(RECT))); return r; }
   public static void PrintShot(IntPtr h, string path) {
-    RECT r; GetWindowRect(h, out r);
+    RECT r; GetWindowRect(h, out r); RECT f = Frame(h);
     using (var b = new Bitmap(r.R - r.L, r.B - r.T)) using (var g = Graphics.FromImage(b)) {
-      IntPtr dc = g.GetHdc(); PrintWindow(h, dc, 2); g.ReleaseHdc(dc); b.Save(path);
+      IntPtr dc = g.GetHdc(); PrintWindow(h, dc, 2); g.ReleaseHdc(dc);
+      using (var c = b.Clone(new Rectangle(f.L - r.L, f.T - r.T, f.R - f.L, f.B - f.T), b.PixelFormat)) c.Save(path);
     }
   }
   public static void ScreenShot(IntPtr h, string path) {
     SetForegroundWindow(h); Thread.Sleep(400);
-    RECT r; GetWindowRect(h, out r);
+    RECT r = Frame(h);
     using (var b = new Bitmap(r.R - r.L, r.B - r.T)) using (var g = Graphics.FromImage(b)) {
       g.CopyFromScreen(r.L, r.T, 0, 0, b.Size); b.Save(path);
     }
@@ -141,6 +146,29 @@ function Run-Step($step) {
             Start-Sleep -Milliseconds 900
             "format is now $(CurrentFormat)"
         }
+        'open' {
+            # Opens a dropdown and leaves it open, for screen:<name>. key:Esc closes it.
+            (NeedById $arg).GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 900
+            "opened $arg"
+        }
+        'pick' {
+            # pick:<id>:<item label>, for a combobox or a button with a drop-down menu.
+            $idAndLabel = $arg -split ':', 2
+            $combo = NeedById $idAndLabel[0]
+            $combo.GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
+            if ($combo.Current.ControlType -ne $CT::ComboBox) {
+                $items = MenuItems
+                if (-not $items.Contains($idAndLabel[1])) { throw "No item '$($idAndLabel[1])' in $($idAndLabel[0]). Found: $(@($items.Keys) -join ' | ')" }
+                $items[$idAndLabel[1]].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1
+                return "picked $($idAndLabel[1]) in $($idAndLabel[0])"
+            }
+            $item = @(FormatItems) | Where-Object { (Label $_) -eq $idAndLabel[1] } | Select-Object -First 1
+            if (-not $item) { throw "No item '$($idAndLabel[1])' in $($idAndLabel[0]). Found: $(@(FormatItems | ForEach-Object { Label $_ } | Select-Object -Unique) -join ' | ')" }
+            $item.GetCurrentPattern($SelectItemP).Select(); Start-Sleep -Milliseconds 500
+            try { $combo.GetCurrentPattern($ExpandP).Collapse() } catch { }
+            Start-Sleep -Milliseconds 900
+            "picked $($idAndLabel[1]) in $($idAndLabel[0])"
+        }
         'location' {
             (NeedById 'OutputLocationSettingsDropDownButton').GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
             $items = MenuItems
@@ -199,6 +227,12 @@ function Run-Step($step) {
             $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize([double]$size[0], [double]$size[1]); Start-Sleep -Seconds 1
             "resized window to $arg"
         }
+        'move' {
+            # move:<x>,<y> of the window's top-left corner on screen.
+            $at = $arg -split ','
+            $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Move([double]$at[0], [double]$at[1]); Start-Sleep -Milliseconds 600
+            "moved window to $arg"
+        }
         'text' {
             "$arg = '$((NeedById $arg).Current.Name)'"
         }
@@ -208,10 +242,14 @@ function Run-Step($step) {
             "added $arg"
         }
         'type' {
-            # type:<automation id>:<text>, leaving the box focused so that key:Enter goes to it.
+            # type:<automation id or name>:<text>, leaving the box focused so that key:Enter goes to it.
+            # With no text, it only moves focus there: a two-way bound box saves its text when focus leaves it.
             $idAndText = $arg -split ':', 2
-            $box = NeedById $idAndText[0]
-            $box.GetCurrentPattern($ValueP).SetValue($idAndText[1]); $box.SetFocus(); Start-Sleep -Milliseconds 500
+            $box = ById $idAndText[0]
+            if (-not $box) { $box = @(AllByName $idAndText[0]) | Select-Object -First 1 }
+            if (-not $box) { throw "No text box with id or name '$($idAndText[0])'" }
+            if ($idAndText[1]) { $box.GetCurrentPattern($ValueP).SetValue($idAndText[1]) }
+            $box.SetFocus(); Start-Sleep -Milliseconds 500
             "typed '$($idAndText[1])' in $($idAndText[0])"
         }
         'slider' {
@@ -276,6 +314,7 @@ $backup = Join-Path $OutDir 'user_config.backup'
 if (Test-Path $backup) { Remove-Item $backup -Recurse -Force }
 $hadConfig = Test-Path $config
 if ($hadConfig) { Copy-Item $config $backup -Recurse }
+if ($CleanConfig -and $hadConfig) { Remove-Item $config -Recurse -Force }
 
 $app = $null
 $exitCode = 0

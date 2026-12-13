@@ -50,15 +50,18 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `shown:<id>` | Prints whether a control with that automation id is on screen |
 | `rect:<id>` | Prints a control's position and size on screen |
 | `text:<id>` | Prints a text control's content by automation id |
-| `type:<id>:<text>` | Types into a text box and leaves it focused, such as `type:EditWidthBox:800` |
+| `type:<id or name>:<text>` | Types into a text box and leaves it focused, such as `type:EditWidthBox:800`. With no text, only focuses it: a two-way bound box such as `WatermarkPathBox` saves its text when focus moves away, and an empty box with focus hides another control's focus outline before a screenshot (`"type:- none -:"` focuses Suffix) |
+| `pick:<id>:<label>` | Selects an item in a combobox or a drop-down button's menu, such as `"pick:DimensionStrategyComboBox:Max Longest Edge"` or `pick:FileNameFilterModeDropdown:Glob` |
+| `open:<id>` | Opens a dropdown and leaves it open for `screen:`. `key:Esc` closes it |
+| `move:<x>,<y>` | Moves the window. At `move:0,0` the Save at menu has room to open downward instead of past the window's top |
 | `value:<id>` | Prints a text box's content, such as `value:EditWidthBox` |
 | `slider:<id>:<value>` | Sets a slider, such as `slider:EditZoomSlider:769`. The Edit screen's zoom slider takes a position from 0 to 1000 spaced by ratio (769 is 100%), and the zoom shows in `text:EditZoomText` |
 | `size:<path>` | Prints an output image's width and height (formats Windows' GDI+ can read, such as PNG and JPEG) |
 | `menu` / `menu:<shot>` | Right-clicks the file's row, prints the menu, and optionally takes a screenshot of it |
 | `compress` | Clicks Compress All |
 | `waitfile:<path>` | Waits up to 60 seconds for an output file |
-| `shot:<name>` | Screenshots the window without bringing it forward. Misses popups |
-| `screen:<name>` | Screenshots the screen area of the window, popups included. Brings it forward |
+| `shot:<name>` | Screenshots the window's visible frame without bringing it forward. Misses popups |
+| `screen:<name>` | Screenshots the screen area of the window's visible frame, popups included. Brings it forward |
 | `sleep:<seconds>` | Waits |
 
 Compress the bundled sample to Icon and check the result screen:
@@ -76,6 +79,7 @@ Options, placed before the steps:
 powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-image-compressor\driver.ps1 -SavedFormat 7 state
 ```
 
+- `-CleanConfig`: start with default settings instead of the saved ones. They're restored afterwards as usual.
 - `-Exe <path>`: run a different build.
 - `-OutDir <folder>`: use a different folder than `%TEMP%\mic-driver`.
 
@@ -106,6 +110,8 @@ dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTes
 - **The run takes over the desktop for a moment.** A window opens, `menu` moves the real mouse and right-clicks, and `screen` brings the app forward. A `screen` shot also captures anything showing around the window's edges.
 - **The first launch on a machine adds a Send To shortcut** pointing at whichever exe ran. If one already exists, it's left alone.
 - **The automation id `FoderPathTextBox` is spelled that way** in the app. Search for that spelling.
+- **Adding a file switches Save at to Specify Output Folder**, with `<input folder>\Compressed` filled in. The driver always adds its input, so pick `location:'Compressed' Folder In Selected Folder` to show the default.
+- **Several controls share the id `InputBox`** (Longest Edge, the print size boxes, the watermark dialog's number boxes). `type:InputBox:` takes the first one on screen, which is the dialog's when a dialog is open.
 
 ## Troubleshooting
 

@@ -1,0 +1,73 @@
+/* Shared look of the Store images (see ../README.md, Building the Store images).
+   Every page is a fixed 1920x1080 canvas; place things with absolute positions. */
+
+:root {
+  --ink: #16181d;
+  --ink-soft: #3b3f47;
+  --blue: #0067c0;       /* the app's accent */
+  --maroon: #a00000;     /* brand red-maroon (app icon): results such as "96% smaller", check marks */
+  --mark: #c00000;       /* brand red (app icon): rings and arrows that point into the app */
+  --yellow: #f5b400;     /* brand yellow (app icon) */
+  --font: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+}
+
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+
+body {
+  position: relative;
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 900px at 0% 0%, #f6a98e 0%, rgba(246, 169, 142, 0) 65%),
+    radial-gradient(1000px 800px at 100% 0%, #f7d585 0%, rgba(247, 213, 133, 0) 65%),
+    radial-gradient(1300px 1000px at 100% 100%, #1fb0a4 0%, rgba(31, 176, 164, 0) 62%),
+    radial-gradient(900px 700px at 0% 100%, #9fd3df 0%, rgba(159, 211, 223, 0) 65%),
+    linear-gradient(135deg, #fbe3cd 0%, #f6efe0 50%, #d4ece6 100%);
+}
+
+/* Text */
+.headline { position: absolute; margin: 0; font-size: 96px; font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; }
+.sub      { position: absolute; margin: 0; font-size: 40px; font-weight: 400; line-height: 1.25; color: var(--ink-soft); }
+.result   { color: var(--maroon); }
+.accent   { color: var(--blue); }
+
+/* Rounded labels */
+.pills { position: absolute; display: flex; flex-wrap: wrap; gap: 14px; }
+.pill {
+  padding: 10px 24px; border-radius: 999px; font-size: 30px; font-weight: 600;
+  background: rgba(255, 255, 255, 0.8); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.pill.dark { background: var(--ink); color: #fff; }
+
+/* App captures, shown at their real pixel size (or set width for 80-100%) */
+.shot {
+  position: absolute; display: block; border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* A part of a capture: <div class="crop" style="--x:..;--y:..;--w:..;--h:..;left:..;top:.."><img src=".."></div>
+   --s enlarges it (default 1). Up to 1.4 for dropdown callouts that must read when the image is small. */
+.crop {
+  position: absolute; overflow: hidden; width: var(--w); height: var(--h);
+  transform: scale(var(--s, 1)); transform-origin: top left;
+  border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.14); background: #f3f3f3;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.crop > img { position: absolute; left: calc(var(--x) * -1); top: calc(var(--y) * -1); }
+
+/* A ring drawn over part of a capture to point at it */
+.ring { position: absolute; border: 5px solid var(--mark); border-radius: 12px; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6); }
+
+/* Inline SVG arrows fill the canvas and sit above the captures. Each page's <svg class="lines"> defines the head once:
+   <defs><marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+   then <path d="M .. C .." marker-end="url(#head)"/> per arrow. */
+svg.lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
+svg.lines path { fill: none; stroke: var(--mark); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+svg.lines marker path { fill: var(--mark); stroke: none; }
+
+/* A short bold label above a capture or callout */
+.label { position: absolute; margin: 0; font-size: 30px; font-weight: 700; }
+.label.tag { padding: 8px 20px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 30px; }
+
+.badge { position: absolute; }

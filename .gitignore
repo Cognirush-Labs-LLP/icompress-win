@@ -416,3 +416,6 @@ MIC_Source/miCompressorSetup/WinGet_Release/
 MIC_Source/miCompressorSetup/*.zip
 MIC_Source/miCompressorSetup/*.7z
 screenshots/*/Compressed/*
+
+# Generated Store screenshots (screenshots/guide/README.md)
+screenshots/store/out/
