@@ -40,6 +40,20 @@ namespace miCompressor.ui
 
             FileStore.PropertyChanged += masterState_PropertyChanged;
             this.ProcessKeyboardAccelerators += MasterView_ProcessKeyboardAccelerators;
+            if (CurrentState.IsOnMicrosoftStore)
+                this.Loaded += MasterView_OfferToRemoveFreeVersion;
+        }
+
+        private async void MasterView_OfferToRemoveFreeVersion(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await FreeVersionRemover.OfferAsync(XamlRoot);
+            }
+            catch
+            {
+                // Ignore. The user can uninstall the free version from Windows Settings.
+            }
         }
 
         private void MasterView_ProcessKeyboardAccelerators(UIElement sender, Microsoft.UI.Xaml.Input.ProcessKeyboardAcceleratorEventArgs args)

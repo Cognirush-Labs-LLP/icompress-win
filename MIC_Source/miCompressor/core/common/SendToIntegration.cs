@@ -7,27 +7,24 @@ namespace miCompressor.core;
 
 public static partial class SendToIntegration
 {
+    public static readonly string ShortcutPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                                                              "Microsoft\\Windows\\SendTo", "Mass Image Compressor.lnk");
 
     /// <summary>
-    /// Add Shortcut to "Send To" list (folder) for current user. If shortcut already exists with same name, we don't change anything. 
+    /// Add Shortcut to "Send To" list (folder) for current user. A shortcut that still works isn't changed, even if it opens another copy of MIC.
+    /// One whose target is gone is replaced: each Microsoft Store update moves the app to a new folder.
     /// </summary>
     public static void AddToSendTo()
     {
         try
         {
-            string sendToPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                             "Microsoft\\Windows\\SendTo");
-            string shortcutPath = Path.Combine(sendToPath, "Mass Image Compressor.lnk");
-
-            if (File.Exists(shortcutPath)) return; // Prevent duplicate shortcut
-
             string exePath = Environment.ProcessPath;
 
             // Ensure MIC's executable exists before proceeding
             if (!File.Exists(exePath))
                 return;
 
-            CreateShortcut(shortcutPath, exePath, "Mass Image Compressor");
+            AddOrRepairShortcut(ShortcutPath, exePath);
         }
         catch
         {
@@ -43,11 +40,8 @@ public static partial class SendToIntegration
     {
         try
         {
-            string shortcutPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                               "Microsoft\\Windows\\SendTo", "Mass Image Compressor.lnk");
-
-            if (File.Exists(shortcutPath))
-                File.Delete(shortcutPath);
+            if (File.Exists(ShortcutPath))
+                File.Delete(ShortcutPath);
         }
         catch
         {
@@ -58,9 +52,10 @@ public static partial class SendToIntegration
 
 
     /// <summary>
-    /// Creates the .lnk through the Windows ShellLink COM object. Typed COM interfaces, because native AOT has no late-bound COM (dynamic, WScript.Shell).
+    /// Writes the .lnk unless it already exists and its target does too.
+    /// Uses the Windows ShellLink COM object. Typed COM interfaces, because native AOT has no late-bound COM (dynamic, WScript.Shell).
     /// </summary>
-    private static void CreateShortcut(string shortcutPath, string targetPath, string description)
+    internal static unsafe void AddOrRepairShortcut(string shortcutPath, string targetPath)
     {
         Guid shellLinkClass = new("00021401-0000-0000-C000-000000000046");
         Guid iid = typeof(IShellLinkW).GUID;
@@ -69,8 +64,17 @@ public static partial class SendToIntegration
         {
             object link = new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.None);
             var shellLink = (IShellLinkW)link;
+
+            if (File.Exists(shortcutPath))
+            {
+                ((IPersistFile)link).Load(shortcutPath, 0);
+                char* currentTarget = stackalloc char[1024];
+                shellLink.GetPath(currentTarget, 1024, 0, 0);
+                if (File.Exists(new string(currentTarget))) return;
+            }
+
             shellLink.SetPath(targetPath);
-            shellLink.SetDescription(description);
+            shellLink.SetDescription("Mass Image Compressor");
             shellLink.SetWorkingDirectory(Path.GetDirectoryName(targetPath)!);
             shellLink.SetIconLocation(targetPath, 0);
             ((IPersistFile)link).Save(shortcutPath, 1);
@@ -88,9 +92,10 @@ public static partial class SendToIntegration
 // Methods are listed in native vtable order; the *Slot ones are never called and only hold their place.
 [GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
 [Guid("000214F9-0000-0000-C000-000000000046")]
-internal partial interface IShellLinkW
+internal unsafe partial interface IShellLinkW
 {
-    void GetPathSlot(); void GetIDListSlot(); void SetIDListSlot(); void GetDescriptionSlot();
+    void GetPath(char* file, int length, nint findData, uint flags);
+    void GetIDListSlot(); void SetIDListSlot(); void GetDescriptionSlot();
     void SetDescription(string description);
     void GetWorkingDirectorySlot();
     void SetWorkingDirectory(string directory);
@@ -104,6 +109,7 @@ internal partial interface IShellLinkW
 [Guid("0000010B-0000-0000-C000-000000000046")]
 internal partial interface IPersistFile
 {
-    void GetClassIDSlot(); void IsDirtySlot(); void LoadSlot();
+    void GetClassIDSlot(); void IsDirtySlot();
+    void Load(string fileName, uint mode);
     void Save(string fileName, int remember);
 }

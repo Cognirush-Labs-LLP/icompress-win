@@ -75,7 +75,7 @@ function InitializeSetup(): Boolean;
 var
   InstalledVersion: string;
 begin
-  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{E589C232-B690-4416-B731-42E179FEFB60}_is1', 'DisplayVersion', InstalledVersion) then
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{E589C232-B690-4416-B731-42E179FEFB60}}_is1', 'DisplayVersion', InstalledVersion) then
   begin
     if InstalledVersion = '{#MICAppVersion}' then
     begin
