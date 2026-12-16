@@ -41,7 +41,7 @@ These are separate projects, not built from this repository.
 
 - **Windows 7, 8.x:** version 3.3.3 on [SourceForge](https://sourceforge.net/projects/icompress/), no longer maintained ([source](https://sourceforge.net/p/icompress/code/HEAD/tree/), GPLv3)
 - **macOS 13+:** [Mac App Store](https://apps.apple.com/app/apple-store/id6670366523?pt=127286138&ct=WindowsGit&mt=8) (closed source)
-- **Android and browsers:** web app at [massimg.com](https://massimg.com), iOS/iPadOS in testing ([source](https://github.com/Cognirush-Labs-LLP/massimg-web), AGPLv3)
+- **Android, iOS and browsers:** web app at [massimg.com](https://massimg.com) ([source](https://github.com/Cognirush-Labs-LLP/massimg-web), AGPLv3)
 
 ---
 
