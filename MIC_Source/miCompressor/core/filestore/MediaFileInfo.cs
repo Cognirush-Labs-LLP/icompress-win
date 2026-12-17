@@ -1,5 +1,6 @@
 ﻿using ImageMagick;
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -13,7 +14,7 @@ namespace miCompressor.core
     /// Uses async loading to prevent UI blocking and supports automatic UI updates.
     /// </summary>
     [WinRT.GeneratedBindableCustomProperty] // ImageThumbnailView binds to Thumbnail in code, where the XAML compiler can't check it
-    public partial class MediaFileInfo
+    public partial class MediaFileInfo : INotifyPropertyChanged
     {
         /// <summary>
         /// The root directory selected by the user.

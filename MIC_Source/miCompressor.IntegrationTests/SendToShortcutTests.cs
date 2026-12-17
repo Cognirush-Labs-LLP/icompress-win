@@ -29,6 +29,13 @@ public class SendToShortcutTests : IDisposable
         Assert.Equal(original, File.ReadAllBytes(Shortcut));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(@"C:\missing folder\a.jpg")]
+    [InlineData("a|b?.jpg")]
+    public void PathThatCannotBeOpenedIsRefused(string path) =>
+        Assert.Equal(PathAddedResult.InvalidPath, new FileStore().Enqueue(path));
+
     [Fact]
     public void ShortcutToMissingExeIsReplaced()
     {

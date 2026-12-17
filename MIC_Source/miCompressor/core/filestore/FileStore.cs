@@ -494,14 +494,14 @@ namespace miCompressor.core
         /// <returns>The result of the add operation.</returns>
         public PathAddedResult Enqueue(string path, bool scanSubDirectories = false)
         {
-            path = Path.GetFullPath(path);
             using (_lock.WriteLock())
             {
-                if (_store.Any(sp => sp.Path.TrimEnd('\\').Equals(path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
-                    return PathAddedResult.AlreadyExists;
-
                 try
                 {
+                    path = Path.GetFullPath(path);
+                    if (_store.Any(sp => sp.Path.TrimEnd('\\').Equals(path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+                        return PathAddedResult.AlreadyExists;
+
                     var selectedPath = new SelectedPath(path, scanSubDirectories);
                     selectedPath.ScanFinished += (_, _) => RemoveEditsOfUnselectedFiles();
                     _store.Add(selectedPath);

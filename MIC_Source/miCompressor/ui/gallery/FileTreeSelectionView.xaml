@@ -47,7 +47,7 @@
                             <!-- Checkbox for selecting files/folders -->
                             <FlyoutBase.AttachedFlyout>
                                 <Flyout x:Name="PreviewFlyout" OverlayInputPassThroughElement="{Binding ElementName=ImageInfoStackpanel}">
-                                    <Image x:Name="PreviewImage" Source="{x:Bind FileInfo.FilePath, Mode=OneWay}" IsHitTestVisible="False" Width="100" Height="100"/>
+                                    <Image x:Name="PreviewImage" Source="{x:Bind FileInfo.FilePath, Mode=OneWay}" Tag="{x:Bind FileInfo, Mode=OneWay}" ImageFailed="PreviewImage_ImageFailed" IsHitTestVisible="False" Width="100" Height="100"/>
                                 </Flyout>
                             </FlyoutBase.AttachedFlyout>
                             <Border>
@@ -63,7 +63,7 @@
                                         <TextBlock Text="{x:Bind ShortNameToShow}" ToolTipService.ToolTip="{x:Bind ShortName}" VerticalAlignment="Center" Opacity="0.6" TextWrapping="Wrap" Visibility="{x:Bind IsFolder, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                                         <Border Visibility="{Binding Data.ShowImageIconInFileSelectionTreeView, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-                                            <Grid Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}" Margin="6,0" Width="80">
+                                            <Grid Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}" Margin="6,0" Width="100">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
                                                     <RowDefinition Height="Auto" />

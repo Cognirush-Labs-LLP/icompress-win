@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -12,7 +13,7 @@ namespace miCompressor.core
     /// Provides methods to retrieve common print dimensions and lookup names based on dimensions.
     /// </summary>
     [WinRT.GeneratedBindableCustomProperty] // ComboBox DisplayMemberPath in DimensionSettingsView
-    public partial class PrintDimension
+    public partial class PrintDimension : INotifyPropertyChanged
     {
         /// <summary>
         /// The friendly name of the print size (e.g., "4R - Postcard Size"). This is never used in OutputSettings. Only user facing for combobox option string.

@@ -290,12 +290,11 @@ public partial class MediaFileInfo
                 throw new Exception("Error generating thumbnail from ImageMagic");
             }
             // Use the stream on the UI thread, then dispose it
-            UIThreadHelper.RunOnUIThread(() =>
+            await UIThreadHelper.RunOnUIThreadAsync(async () =>
             {
                 thumbnail = new BitmapImage();
-                thumbnail.SetSource(stream);
+                await thumbnail.SetSourceAsync(stream);
                 stream.Dispose();  // Dispose the stream after SetSource
-                this.Thumbnail = thumbnail; //HACK: Due to many changes, we now have to set this here instead of returning the thumbnail as this is async task. 
             });
         }
         catch (Exception ex)
@@ -303,7 +302,7 @@ public partial class MediaFileInfo
             System.Diagnostics.Debug.WriteLine($"Error generating thumbnail: {ex.Message}");
         }
 
-        return thumbnail; //BUG: This will always return null as Thumbnail source is assigned in UI task. 
+        return thumbnail;
     }
 
     /// <summary>

@@ -62,6 +62,8 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `counts` | Prints the compression list's counts and sizes, such as `2 of 5`, which show what a filter selected |
 | `size:<path>` | Prints an output image's width and height (formats Windows' GDI+ can read, such as PNG and JPEG) |
 | `menu` / `menu:<shot>` | Right-clicks the file's row, prints the menu, and optionally takes a screenshot of it |
+| `hover:<text>` | Moves the real mouse over a visible text, such as `hover:photo.jpg` with Thumb On Mouse. Use `screen:` afterwards, as `shot:` misses the popup |
+| `scroll:<file name>` | Scrolls the compression list to a file's row. Rows far outside the view don't exist yet, so go in steps |
 | `compress` | Clicks Compress All |
 | `finish` | Waits for the batch to end, accepting the warnings page if it appears |
 | `waitfile:<path>` | Waits up to 60 seconds for an output file |
@@ -107,6 +109,7 @@ dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTes
 
 ## Gotchas
 
+- **The published app is native AOT, and this build isn't.** WinUI casts and `{Binding}` can fail only there. Before calling a UI change done, publish with `-r win-x64 --self-contained true -p:WindowsPackageType=None -p:GenerateAppxPackageOnBuild=false -o <folder>` and pass that exe with `-Exe`. Linking needs `vswhere.exe` on the PATH (`C:\Program Files (x86)\Microsoft Visual Studio\Installer`).
 - **Dragging can't be driven.** A left mouse press sent with `mouse_event` made VS Code take the foreground instead of reaching the app, so it could land in the user's editor. The driver has no drag step for that reason. Check the Edit screen's crop box and handles by hand.
 - **Compress overwrites the user's saved settings.** The app saves to `%LOCALAPPDATA%\miCompressor\user_config\` when Compress is clicked, and the running app shares that folder with any other build. The driver backs it up to `<OutDir>\user_config.backup` and restores it after every run. If the driver is killed mid-run, restore from that backup by hand.
 - **Don't hand-edit `SavedOutputSettings.json` with a tool that decodes escapes.** `Value` is JSON inside a string, with literal `"` quotes. If they're decoded, the file breaks and the app silently starts with default settings. Use `-SavedFormat`.

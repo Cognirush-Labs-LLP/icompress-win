@@ -79,6 +79,11 @@ namespace AutoNotifyGenerator
 
             foreach (var kvp in propertiesByClass)
             {
+                if (kvp.Key.GetAttributes().Any(a => a.AttributeClass?.Name == "GeneratedBindableCustomPropertyAttribute") &&
+                    !kvp.Key.AllInterfaces.Any(i => i.Name == "INotifyPropertyChanged"))
+                    Report(context, "GEN004", "Bindings would never update",
+                        $"'{kvp.Key.Name}' is used with {{Binding}}, so declare it as 'partial class {kvp.Key.Name} : INotifyPropertyChanged'. The WinRT generator can't see the interface when only this generator adds it, and bindings then never update.", kvp.Key.Locations[0]);
+
                 string source = GeneratePartialClass(kvp.Key, kvp.Value);
                 context.AddSource($"{kvp.Key.Name}_AutoNotify.g.cs", SourceText.From(source, Encoding.UTF8));
             }

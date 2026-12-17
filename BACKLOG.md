@@ -50,21 +50,7 @@ Some "RAW" files are plain JPEGs with a RAW extension. Windows Photos opens them
 - Repro: `DSC_9101~2 ….NEF` and `IMG_5245.cr2` in `data/unable_to_read_metadata` (both start with the JPEG signature `FF D8`).
 - Expected: when decoding by extension fails, detect the format from the content and decode again.
 
-Items 8–11 were found while testing the Native AOT build on 2026-11-10. The JIT build behaves the same, so they existed before AOT.
-
-### 8. Small JPEG XL files have no thumbnail (high priority)
-
-Files under 50 KB skip the thumbnail service: `ImageThumbnailView.UpdateContent` gives them a WinUI `BitmapImage` of the file. WinUI can't decode JPEG XL (its `ImageFailed` fires every time), and this path has no ImageMagick fallback.
-
-- Repro: add `MIC_Source/miCompressor.IntegrationTests/test_imgs/jpeg-xl-test-fixtures` (all 2–15 KB). Every thumbnail is empty.
-- Expected: a thumbnail, as for larger JPEG XL files.
-
-### 9. A reused gallery row shows the previous file's thumbnail (high priority)
-
-The compression list reuses rows while scrolling. For files under 50 KB, `ImageThumbnailView.UpdateContent` only sets an image when the row has none (`if (_image.Source == null)`), so a reused row keeps the thumbnail of the file it showed before.
-
-- Repro: a folder with a few hundred mixed images, thumbnails on; scroll fast to the bottom and back. Some rows show another file's thumbnail (seen: colour bars on a JPEG XL row whose image is a gradient with a yellow circle).
-- Expected: every row shows its own file's thumbnail, or none while it loads.
+Items 10 and 11 were found while testing the Native AOT build on 2026-11-10. The JIT build behaves the same, so they existed before AOT.
 
 ### 10. Saved output settings are reset after every app update (medium priority)
 
@@ -102,12 +88,7 @@ Magick's `Coalesce` leaves the first frame marked "draw the next frame over me",
 
 - Fix: after each coalesce, mark the frames as replacing the previous one (as `SetFramesToReplacePrevious` does).
 
-Items 15–18 were found while testing every screen under other Windows regions and with non-English file names on 2026-12-17. All existed before that work.
-
-### 15. "Show Thumb" shows no thumbnails in folders that are already open
-
-- Repro: add a folder, open it in the compression list, then choose Show Thumb. Rows stay without thumbnails. Choosing Show Thumb before opening the folder works.
-- Expected: open rows get their thumbnails at once, and lose them with No Thumbs.
+Items 16–18 were found while testing every screen under other Windows regions and with non-English file names on 2026-12-17. All existed before that work.
 
 ### 16. "Fixed in Frame (Print)" saves 72 DPI, and "Fixed Width" saves 300 DPI
 
@@ -129,6 +110,12 @@ TIFF isn't an output format, so Keep Same converts it to JPEG, and Replace Origi
 
 - Repro: compress `IMAGE.TIF` with Replace Original and a resize. The result is JPEG data in `IMAGE.TIF`.
 - Expected: not decided. Either skip such files or give them the new extension.
+
+### 19. Casts to WinUI types can silently fail in the native AOT build
+
+`x as Flyout` gives null in the published app if nothing else keeps that type, while the normal build works. This broke Thumb On Mouse and the compression list's height until 2026-12-17. All 35 such casts were checked against the compiler's map: only `Flyout` and `ScrollViewer` were lost, and both are fixed. Nothing stops a new one.
+
+- Fix: set `WindowsSdkPackageVersion` to 10.0.19041.87 or later and `CsWinRTAotWarningLevel` to 3, make CsWinRT1034 an error in `AotAnalyzers.globalconfig`, and add `[DynamicWindowsRuntimeCast(typeof(T))]` to the methods it lists (31 casts). Supported Windows versions stay the same: it's a build-time package, compiled into the exe. Tried in a scratch copy: builds, runs, exe 0.5 MB smaller.
 
 ## Deferred unless it causes a problem or users ask for it
 

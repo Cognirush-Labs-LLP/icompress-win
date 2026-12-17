@@ -76,13 +76,29 @@ namespace miCompressor.ui
         private static void OnFileInfoChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var control = (ImageThumbnailView)d;
-            control.UpdateContent();
+            control._image = null; // The list reuses rows: start over, or the previous file's thumbnail and size stay.
+            control.Refresh();
         }
 
         private static void OnShowChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var control = (ImageThumbnailView)d;
-            control.UpdateContent();
+            ((ImageThumbnailView)d).Refresh();
+        }
+
+        private void Refresh()
+        {
+            UpdateContent();
+            if (Show)
+                this.LayoutUpdated += OnLaidOutAfterRefresh;
+        }
+
+        /// <summary>
+        /// Thumbnails have no position until they are laid out, so only now can the visible ones be found and filled.
+        /// </summary>
+        private void OnLaidOutAfterRefresh(object sender, object e)
+        {
+            this.LayoutUpdated -= OnLaidOutAfterRefresh;
+            ImageThumbnailViewVisibilityManager.FindAndUpdateElementVisibility();
         }
 
         private void ImageThumbnailView_Loaded(object sender, RoutedEventArgs e)
@@ -208,8 +224,8 @@ namespace miCompressor.ui
                         Height = thumbSize,
                         HorizontalAlignment = HorizontalAlignment.Center
                     };
-                    this.Content = _image;
                 }
+                this.Content = _image; // Even for a hidden row: without content it has no size, and would never count as visible.
 
                 if (!VisibleInLastCheck && !forceAddThumbnailInAnticipation)
                 {
@@ -222,15 +238,7 @@ namespace miCompressor.ui
                 {
                     if (this.FileInfo.Thumbnail == null && _image.GetBindingExpression(Image.SourceProperty) == null)
                     {
-                        // Bind Source property to FileInfo.Thumbnail
-                        var binding = new Binding
-                        {
-                            Source = this.FileInfo,
-                            Path = new PropertyPath(nameof(FileInfo.Thumbnail)),
-                            Mode = BindingMode.OneWay
-                        };
-
-                        _image.SetBinding(Image.SourceProperty, binding);
+                        BindToThumbnail(_image, this.FileInfo);
                         Debug.WriteLineIf(debugThisClass, $"{FileInfo.ShortName} is is assigned with Binding.");
 
                     }
@@ -240,15 +248,27 @@ namespace miCompressor.ui
                         Debug.WriteLineIf(debugThisClass, $"{FileInfo.ShortName} is is assigned with Thumb (without Binding).");
                     }
                 }
-                else
+                else if (_image.Source == null && _image.GetBindingExpression(Image.SourceProperty) == null)
                 {
-                    if (_image.Source == null)
-                        _image.Source = new BitmapImage(new Uri(this.FileInfo.FilePath));
+                    var image = _image;
+                    var fileInfo = this.FileInfo;
+                    var original = new BitmapImage(new Uri(fileInfo.FilePath));
+                    original.ImageFailed += (_, _) => BindToThumbnail(image, fileInfo); // WinUI can't decode every format, such as JPEG XL.
+                    image.Source = original;
                 }
-                this.Content = _image;
                 Debug.WriteLineIf(debugThisClass, $"{FileInfo.ShortName} is shown.");
             }
             //, true);
+        }
+
+        internal static void BindToThumbnail(Image image, MediaFileInfo fileInfo)
+        {
+            image.SetBinding(Image.SourceProperty, new Binding
+            {
+                Source = fileInfo,
+                Path = new PropertyPath(nameof(MediaFileInfo.Thumbnail)),
+                Mode = BindingMode.OneWay
+            });
         }
     }
 }

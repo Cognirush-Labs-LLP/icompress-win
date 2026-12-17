@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows.Input;
 using Windows.Foundation;
@@ -212,6 +213,7 @@ namespace miCompressor.ui
             */ 
         }
 
+        [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(ScrollViewer))] // Native AOT drops the type otherwise, and the cast never matches.
         private static ScrollViewer FindAncestorScrollViewer(DependencyObject start)
         {
             for (DependencyObject d = start; d != null; d = VisualTreeHelper.GetParent(d))
@@ -366,21 +368,9 @@ namespace miCompressor.ui
             {
                 if (node.FileInfo == null)
                     return;
-                var flyout = FlyoutBase.GetAttachedFlyout(parent) as Flyout;
+                var flyout = FlyoutBase.GetAttachedFlyout(parent); // Not cast to Flyout: native AOT drops that type, so the cast gives null.
                 if (flyout.IsOpen) return;
                 flyout.ShowAt(parent);
-                var previewImage = (flyout.Content as Image);
-
-                if (previewImage != null)
-                {
-                    CapturePointer(e.Pointer);
-                    ThrottleTask.Add(90, "FileTreeSelectionView_Image_PointerEntered", () =>
-                    {
-                        //previewImage.Source = new BitmapImage(new Uri(node.FileInfo.FileToCompress.FullName));
-                        if (flyout.IsOpen) return;
-                        //flyout.ShowAt(parent);
-                    }, shouldRunInUI: true);
-                }
             }
             e.Handled = true;
             System.Diagnostics.Debug.WriteLine("Pinter Entered");
@@ -395,13 +385,21 @@ namespace miCompressor.ui
             {
                 ThrottleTask.Add(110, "FileTreeSelectionView_Image_PointerExited", () =>
                 {
-                    var flyout = FlyoutBase.GetAttachedFlyout(parent) as Flyout;
-                    flyout?.Hide();
+                    FlyoutBase.GetAttachedFlyout(parent)?.Hide();
                 }, shouldRunInUI: true);
             }
             e.Handled = true;
 
             System.Diagnostics.Debug.WriteLine("Pinter EXITED");
+        }
+
+        /// <summary>
+        /// WinUI can't decode every format, such as JPEG XL, so show the generated thumbnail instead.
+        /// </summary>
+        private void PreviewImage_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+        {
+            var image = (Image)sender;
+            ImageThumbnailView.BindToThumbnail(image, (MediaFileInfo)image.Tag);
         }
 
         private void Image_PointerMoved(object sender, PointerRoutedEventArgs e)

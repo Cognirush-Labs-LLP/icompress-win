@@ -65,6 +65,7 @@ public static class MicNative {
     }
   }
   public static void RightClick(int x, int y) { SetCursorPos(x, y); Thread.Sleep(300); mouse_event(8, 0, 0, 0, UIntPtr.Zero); mouse_event(16, 0, 0, 0, UIntPtr.Zero); }
+  public static void Hover(int x, int y) { SetCursorPos(x - 3, y); Thread.Sleep(200); mouse_event(1, 2, 0, 0, UIntPtr.Zero); Thread.Sleep(100); mouse_event(1, 1, 0, 0, UIntPtr.Zero); }
   public static void Key(byte k) { keybd_event(k, 0, 0, UIntPtr.Zero); keybd_event(k, 0, 2, UIntPtr.Zero); }
   public static void Esc() { Key(0x1B); }
 }
@@ -304,6 +305,22 @@ function Run-Step($step) {
             "right-click menu: $(@((MenuItems).Keys) -join ' | ')"
             if ($arg) { [MicNative]::ScreenShot($hwnd, (Join-Path $shots "$arg.png")); "screenshot: $(Join-Path $shots "$arg.png")" }
             [MicNative]::Esc(); Start-Sleep -Milliseconds 600
+        }
+        'hover' {
+            # Moves the pointer over a visible text, such as a file name. The last match is the deepest row.
+            $found = AllByName $arg
+            if ($found.Count -eq 0) { throw "No visible text '$arg'" }
+            [void][MicNative]::SetForegroundWindow($hwnd); Start-Sleep -Milliseconds 400
+            $r = $found[$found.Count - 1].Current.BoundingRectangle
+            [MicNative]::Hover([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); Start-Sleep -Seconds 1
+            "pointer over $arg"
+        }
+        'scroll' {
+            # Scrolls the compression list until a file's row shows.
+            $found = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::TreeItem)) | Where-Object { $_.Current.Name -eq $arg -or $_.FindFirst($TS::Descendants, (Cond $UI::NameProperty $arg)) } | Where-Object { $_.GetSupportedPatterns() -contains [System.Windows.Automation.ScrollItemPattern]::Pattern })
+            if ($found.Count -eq 0) { throw "No row '$arg'" }
+            $found[$found.Count - 1].GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView(); Start-Sleep -Seconds 1
+            "scrolled to $arg"
         }
         'compress' {
             # The folder box only shows for Specify Output Folder, and leaves the screen as soon as compression starts.
