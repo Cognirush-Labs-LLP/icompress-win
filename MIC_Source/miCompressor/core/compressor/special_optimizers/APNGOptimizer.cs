@@ -39,8 +39,7 @@ public class APNGOptimizer
         tempFile = Path.Combine(Path.GetDirectoryName(tempFile)!, Guid.NewGuid() + Path.GetExtension(apngImagePath));
 
         // Build arguments for apngopt: "input.png" "tempfile.png"
-        string arguments = $"\"{apngImagePath}\" \"{tempFile}\"";
-        int exitCode = _executor.Execute(arguments, waitForExit: true);
+        int exitCode = PlainFileNames.Execute(_executor, apngImagePath, tempFile, (input, output) => $"\"{input}\" \"{output}\"");
 
         if (exitCode == 0 && File.Exists(tempFile))
         {

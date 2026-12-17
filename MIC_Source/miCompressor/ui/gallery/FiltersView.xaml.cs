@@ -115,6 +115,9 @@ namespace miCompressor.ui
 
         #endregion
 
+        private enum NameFilterMode { Contains, StartsWith, EndsWith, Glob, Regex }
+        private NameFilterMode _nameFilterMode = NameFilterMode.Contains;
+
         public bool _applyFileNameSelectionFilter;
         public bool ApplyNameFileSelectionFilter
         {
@@ -135,7 +138,7 @@ namespace miCompressor.ui
 
 
                 if (_applyFileNameSelectionFilter)
-                    ApplyFileSelectionFilterAndUpdateUI(FileNameFilterModeDropdown.Content.ToString());
+                    ApplyFileSelectionFilterAndUpdateUI(_nameFilterMode);
 
                 OnPropertyChanged(nameof(ApplyNameFileSelectionFilter));
             }
@@ -146,14 +149,14 @@ namespace miCompressor.ui
         {
             if (sender is MenuFlyoutItem item)
             {
-                string mode = item.Text;
-                ApplyFileSelectionFilterAndUpdateUI(mode);
+                FileNameFilterModeDropdown.Content = item.Text;
+                ApplyFileSelectionFilterAndUpdateUI(Enum.Parse<NameFilterMode>((string)item.Tag));
             }
         }
 
-        private void ApplyFileSelectionFilterAndUpdateUI(string mode)
+        private void ApplyFileSelectionFilterAndUpdateUI(NameFilterMode mode)
         {
-            FileNameFilterModeDropdown.Content = mode;
+            _nameFilterMode = mode;
 
             // Reset all file name filter flags.
             SelectionFilter.ApplyNameContainsFilter = false;
@@ -163,27 +166,27 @@ namespace miCompressor.ui
             SelectionFilter.ApplyNameRegexFilter = false;
 
             // Update the active property based on the selected mode and update the text box.
-            if (mode == Contains)
+            if (mode == NameFilterMode.Contains)
             {
                 SelectionFilter.ApplyNameContainsFilter = true;
                 FileNameFilterTextBox.Text = SelectionFilter.NameContains;
             }
-            else if (mode == StartsWith)
+            else if (mode == NameFilterMode.StartsWith)
             {
                 SelectionFilter.ApplyNameStartsWithFilter = true;
                 FileNameFilterTextBox.Text = SelectionFilter.NameStartsWith;
             }
-            else if (mode == EndsWith)
+            else if (mode == NameFilterMode.EndsWith)
             {
                 SelectionFilter.ApplyNameEndsWithFilter = true;
                 FileNameFilterTextBox.Text = SelectionFilter.NameEndsWith;
             }
-            else if (mode == NameGlob)
+            else if (mode == NameFilterMode.Glob)
             {
                 SelectionFilter.ApplyNameGlobFilter = true;
                 FileNameFilterTextBox.Text = SelectionFilter.NameGlob;
             }
-            else if (mode == NameRegex)
+            else if (mode == NameFilterMode.Regex)
             {
                 SelectionFilter.ApplyNameRegexFilter = true;
 
@@ -192,70 +195,25 @@ namespace miCompressor.ui
             }
         }
 
-        // Method to update all controls based on the current values of SelectionFilter.
-        private void UpdateControlsFromFilter()
-        {
-            // --- File Name Filter Section ---
-            // Set the dropdown text and textbox value based on which file name filter is enabled.
-            if (SelectionFilter.ApplyNameContainsFilter)
-            {
-                FileNameFilterModeDropdown.Content = Contains;
-                FileNameFilterTextBox.Text = SelectionFilter.NameContains;
-            }
-            else if (SelectionFilter.ApplyNameStartsWithFilter)
-            {
-                FileNameFilterModeDropdown.Content = StartsWith;
-                FileNameFilterTextBox.Text = SelectionFilter.NameStartsWith;
-            }
-            else if (SelectionFilter.ApplyNameEndsWithFilter)
-            {
-                FileNameFilterModeDropdown.Content = EndsWith;
-                FileNameFilterTextBox.Text = SelectionFilter.NameEndsWith;
-            }
-            else if (SelectionFilter.ApplyNameGlobFilter)
-            {
-                FileNameFilterModeDropdown.Content = NameGlob;
-                FileNameFilterTextBox.Text = SelectionFilter.NameGlob;
-            }
-            else if (SelectionFilter.ApplyNameRegexFilter)
-            {
-                FileNameFilterModeDropdown.Content = NameRegex;
-                FileNameFilterTextBox.Text = SelectionFilter.NameRegex;
-            }
-            else
-            {
-                // Default to "Contains" if none are set.
-                FileNameFilterModeDropdown.Content = Contains;
-                FileNameFilterTextBox.Text = SelectionFilter.NameContains;
-            }
-
-            FileSizeComparatorDropdown.Content = SelectionFilter.SizeComparator.GetDescription();
-
-            FileSizeUnitDropdown.Content = SelectionFilter.FileSizeUnit.GetDescription();
-        }
-
         public bool RegexError = false; 
         // Update the file name filter text property as the user types.
         private void FileNameFilterTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             RegexError = false;
-            if (FileNameFilterModeDropdown.Content is string mode)
+            string text = FileNameFilterTextBox.Text;
+            if (_nameFilterMode == NameFilterMode.Contains) SelectionFilter.NameContains = text;
+            if (_nameFilterMode == NameFilterMode.StartsWith) SelectionFilter.NameStartsWith = text;
+            if (_nameFilterMode == NameFilterMode.EndsWith) SelectionFilter.NameEndsWith = text;
+            if (_nameFilterMode == NameFilterMode.Glob) SelectionFilter.NameGlob = text;
+            if (_nameFilterMode == NameFilterMode.Regex)
             {
-                string text = FileNameFilterTextBox.Text;
-                if (mode == Contains) SelectionFilter.NameContains = text;
-                if (mode == StartsWith) SelectionFilter.NameStartsWith = text;
-                if (mode == EndsWith) SelectionFilter.NameEndsWith = text;
-                if (mode == NameGlob) SelectionFilter.NameGlob = text;
-                if (mode == NameRegex)
+                //FileNameFilterTextBox's font color green (of theme) or red (of theme) based on text valid or not
+                if (RegexHelper.IsValidPattern(text))
+                    SelectionFilter.NameRegex = text;
+                else
                 {
-                    //FileNameFilterTextBox's font color green (of theme) or red (of theme) based on text valid or not
-                    if (RegexHelper.IsValidPattern(text))
-                        SelectionFilter.NameRegex = text;
-                    else
-                    {
-                        RegexError = true;
-                        SelectionFilter.NameRegex = "";
-                    }
+                    RegexError = true;
+                    SelectionFilter.NameRegex = "";
                 }
             }
             OnPropertyChanged(nameof(RegexError));
@@ -266,18 +224,8 @@ namespace miCompressor.ui
         {
             if (sender is MenuFlyoutItem item)
             {
-                string comp = item.Text;
-                FileSizeComparatorDropdown.Content = comp;
-
-                // Update the filter's comparator based on the selection.
-                if (comp == LargerThan)
-                {
-                    SelectionFilter.SizeComparator = FileSizeComparator.GreaterThan;
-                }
-                else if (comp == SmallerThan)
-                {
-                    SelectionFilter.SizeComparator = FileSizeComparator.LessThan;
-                }
+                FileSizeComparatorDropdown.Content = item.Text;
+                SelectionFilter.SizeComparator = Enum.Parse<FileSizeComparator>((string)item.Tag);
             }
         }
 
@@ -286,13 +234,8 @@ namespace miCompressor.ui
         {
             if (sender is MenuFlyoutItem item)
             {
-                string unit = item.Text;
-                FileSizeUnitDropdown.Content = unit;
-
-                // Update the filter's FileSizeUnit property.
-                if (unit == Bytes) SelectionFilter.FileSizeUnit = FileSizeUnit.B;
-                if (unit == KB) SelectionFilter.FileSizeUnit = FileSizeUnit.KB;
-                if (unit == MB) SelectionFilter.FileSizeUnit = FileSizeUnit.MB;
+                FileSizeUnitDropdown.Content = item.Text;
+                SelectionFilter.FileSizeUnit = Enum.Parse<FileSizeUnit>((string)item.Tag);
             }
         }
 

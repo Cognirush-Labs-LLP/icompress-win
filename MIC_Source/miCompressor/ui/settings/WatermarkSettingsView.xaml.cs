@@ -15,6 +15,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Windows.Storage.Pickers;
@@ -203,7 +204,7 @@ namespace miCompressor.ui
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
-            if (value is double d && parameter is string s && double.TryParse(s, out var pct))
+            if (value is double d && parameter is string s && double.TryParse(s, CultureInfo.InvariantCulture, out var pct))
                 return d * pct;
             return 0;
         }

@@ -14,7 +14,8 @@ public class MetadataCopyHelper
 
     public MetadataCopyHelper()
     {
-        _executor = new ProcessExecutor(@"exiftool\exiftool.exe");
+        // Not exiftool.exe: it can't find its own files if the app's path has characters outside the PC's code page, such as in the Windows user's name.
+        _executor = new ProcessExecutor(@"exiftool\exiftool_files\perl.exe");
     }
 
     /// <summary>
@@ -27,10 +28,10 @@ public class MetadataCopyHelper
     /// <exception cref="FileNotFoundException">Both file should exist.</exception>
     public int Copy(string copyFromImagePath, string copyToImagePath, OutputSettings settings, bool resized)
     {
-        string arguments = "";
         // Magick.NET writes a bare JXL codestream. ExifTool needs permission to
         // wrap it in an ISO BMFF container before EXIF/XMP can be written.
-        string formatOptions = OutputFormatHelper.GetOutputFormatFor(copyToImagePath) == OutputFormat.Jxl ? " -m " : "";
+        string[] formatOptions = OutputFormatHelper.GetOutputFormatFor(copyToImagePath) == OutputFormat.Jxl ? ["-m"] : [];
+        int exitCode;
 
         if (settings.CopyMetadata)
         {
@@ -39,67 +40,57 @@ public class MetadataCopyHelper
             if (string.IsNullOrWhiteSpace(copyToImagePath) || !File.Exists(copyToImagePath))
                 throw new FileNotFoundException("Image file to copy metadata to, not found", copyToImagePath);
 
-            arguments = $"{formatOptions} -exif:all= -tagsfromfile @ -exif:all -thumbnailimage -unsafe -overwrite_original \"{copyToImagePath}\""; //required mainly for WebP image, when created from RAW
+            Run([.. formatOptions, "-exif:all=", "-tagsfromfile", "@", "-exif:all", "-thumbnailimage", "-unsafe", "-overwrite_original", copyToImagePath]); //required mainly for WebP image, when created from RAW
 
-            _executor.Execute(arguments, waitForExit: true);
-
-            string options = "";
-
-            options += " -EXIF:all ";
+            List<string> options = ["-EXIF:all"];
             if (settings.CopyIPTC && !settings.SkipSensitiveMetadata)
-                options += " -IPTC:all ";
+                options.AddRange(["-IPTC:all", "-IPTC:CodedCharacterSet"]); // IPTC:all leaves out the character set, without which other languages turn into "????"
             if (settings.CopyXMP && !settings.SkipSensitiveMetadata)
-                options += " -XMP:all ";
+                options.Add("-XMP:all");
 
             // ICC profile is not copied: the compressor already wrote the one matching output pixels (which may be converted to sRGB).
-            options += " -ThumbnailImage= -Software=\"Mass Image Compressor\" -trailer:all= -unsafe ";
+            options.AddRange(["-ThumbnailImage=", "-Software=Mass Image Compressor", "-trailer:all=", "-unsafe"]);
 
             if (settings.SkipSensitiveMetadata)
             {
-                options += " -GPS*= -*Serial*= -PersonInImage= -Time:all= -comment= -*Comment= ";
+                options.AddRange(["-GPS*=", "-*Serial*=", "-PersonInImage=", "-Time:all=", "-comment=", "-*Comment="]);
             }
 
-            string dpi = "72";
-            string dpiUnit = "inches";
-            if (resized && (settings.DimensionStrategy == DimensionReductionStrategy.FitInFrame || settings.DimensionStrategy == DimensionReductionStrategy.FixedWidth))
-            {
-                if (OutputFormatHelper.GetOutputFormatFor(copyToImagePath) == OutputFormat.Jpg)
-                    options += " -EXIF:ResolutionUnit=inches -EXIF:XResolution=300 -EXIF:YResolution=300 -JFIF:XResolution=300 -JFIF:YResolution=300 -JFIF:ResolutionUnit=inches ";
-                else
-                    options += " -dpi=300 ";
-            }
+            bool forPrint = resized && (settings.DimensionStrategy == DimensionReductionStrategy.FitInFrame || settings.DimensionStrategy == DimensionReductionStrategy.FixedWidth);
+            string dpi = forPrint ? "300" : "72";
+            if (OutputFormatHelper.GetOutputFormatFor(copyToImagePath) == OutputFormat.Jpg)
+                options.AddRange(["-EXIF:ResolutionUnit=inches", $"-EXIF:XResolution={dpi}", $"-EXIF:YResolution={dpi}", $"-JFIF:XResolution={dpi}", $"-JFIF:YResolution={dpi}", "-JFIF:ResolutionUnit=inches"]);
             else
-            {
-                if (OutputFormatHelper.GetOutputFormatFor(copyToImagePath) == OutputFormat.Jpg)
-                    options += " -EXIF:ResolutionUnit=inches -EXIF:XResolution=72 -EXIF:YResolution=72 -JFIF:XResolution=72 -JFIF:YResolution=72 -JFIF:ResolutionUnit=inches ";
-                else
-                    options += " -dpi=72 ";
-            }
+                options.Add($"-dpi={dpi}");
 
-            if (String.IsNullOrEmpty(options)) //nothing to copy
-                return 0;
-
-            arguments = $"{formatOptions} -tagsFromFile \"{copyFromImagePath}\" {options} -Orientation#=0  -overwrite_original \"{copyToImagePath}\" ";
+            exitCode = Run([.. formatOptions, "-tagsFromFile", copyFromImagePath, .. options, "-Orientation#=0", "-overwrite_original", copyToImagePath]);
         }
         else
         {
             // Color information isn't metadata: removing it changes how colors render.
-            arguments = $"{formatOptions} -all:all= -tagsFromFile @ -ICC_Profile -PNG:Gamma -PNG:SRGBRendering -overwrite_original \"{copyToImagePath}\" ";
+            exitCode = Run([.. formatOptions, "-all:all=", "-tagsFromFile", "@", "-ICC_Profile", "-PNG:Gamma", "-PNG:SRGBRendering", "-overwrite_original", copyToImagePath]);
         }
 
         if (settings.RetainDateTime)
         {
-            // Get the file's Created Date (NTFS timestamp)
-            DateTime createdDate = File.GetCreationTime(copyFromImagePath);
-            DateTime modifiedDate = File.GetLastWriteTime(copyFromImagePath);
-            
-            // Format as "YYYY:mm:dd HH:MM:SS±HH:MM"
-            string formattedCreatedDate = createdDate.ToString("yyyy:MM:dd HH:mm:sszzz");
-            string formattedModifiedDate = modifiedDate.ToString("yyyy:MM:dd HH:mm:sszzz");
-
-            arguments += $" -FileModifyDate=\"<{formattedModifiedDate}\" -FileCreateDate=\"<{formattedCreatedDate}\" ";
+            try
+            {
+                File.SetCreationTimeUtc(copyToImagePath, File.GetCreationTimeUtc(copyFromImagePath));
+                File.SetLastWriteTimeUtc(copyToImagePath, File.GetLastWriteTimeUtc(copyFromImagePath));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The image itself is fine, so it isn't reported as failed.
+                MicLog.Warning($"Could not keep created/modified time for {copyToImagePath}: {ex.Message}");
+            }
         }
 
-        return _executor.Execute(arguments, waitForExit: true);
+        return exitCode;
     }
+
+    /// <summary>
+    /// Runs ExifTool with the given arguments, one per line on its standard input. On the command line it would lose names in languages other than the PC's own.
+    /// </summary>
+    private int Run(IEnumerable<string> arguments) =>
+        _executor.Execute("exiftool.pl -charset filename=utf8 -@ -", workingDirectory: Path.GetDirectoryName(_executor.ExePath), input: string.Join("\n", arguments) + "\n");
 }

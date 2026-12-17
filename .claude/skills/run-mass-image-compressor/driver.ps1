@@ -14,6 +14,7 @@ param(
     [string]$OutDir = (Join-Path $env:TEMP 'mic-driver'),
     [int]$SavedFormat = -1,
     [switch]$CleanConfig,
+    [string]$Region,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Steps
 )
 $ErrorActionPreference = 'Stop'
@@ -203,6 +204,10 @@ function Run-Step($step) {
             # Through UI Automation, so the user's mouse and other windows aren't involved. Takes an automation id or a visible name.
             $e = ById $arg
             if (-not $e) { $e = @(AllByName $arg) | Select-Object -First 1 }
+            if (-not $e -and $arg.EndsWith('*')) {
+                # For a name that holds a number, such as "click:Warnings (*".
+                $e = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Hyperlink)) | Where-Object { $_.Current.Name.StartsWith($arg.TrimEnd('*')) }) | Select-Object -First 1
+            }
             if (-not $e) { throw "No control with id or name '$arg'" }
             $pattern = $null
             if ($e.TryGetCurrentPattern($InvokeP, [ref]$pattern)) { $pattern.Invoke() }
@@ -252,6 +257,20 @@ function Run-Step($step) {
             $box.SetFocus(); Start-Sleep -Milliseconds 500
             "typed '$($idAndText[1])' in $($idAndText[0])"
         }
+        'number' {
+            # number:<automation id>:<text>, typed into a number box and committed by moving focus away, as a user would. Prints what the box then shows.
+            # Without :<text> it only prints what the box shows.
+            $idAndText = $arg -split ':', 2
+            $box = (NeedById $idAndText[0]).FindFirst($TS::Descendants, (Cond $UI::AutomationIdProperty 'InputBox'))
+            if (-not $box) { throw "'$($idAndText[0])' isn't a number box" }
+            if ($idAndText.Count -eq 1) { return "$arg shows '$($box.GetCurrentPattern($ValueP).Current.Value)'" }
+            $box.SetFocus(); Start-Sleep -Milliseconds 300
+            $box.GetCurrentPattern($ValueP).SetValue($idAndText[1]); Start-Sleep -Milliseconds 300
+            $elsewhere = ById 'WatermarkPathBox' # in a dialog, focus can't leave the dialog
+            if (-not $elsewhere) { $elsewhere = NeedById 'CompressAllButton' }
+            $elsewhere.SetFocus(); Start-Sleep -Milliseconds 600
+            "typed '$($idAndText[1])' in $($idAndText[0]), it shows '$($box.GetCurrentPattern($ValueP).Current.Value)'"
+        }
         'slider' {
             # slider:<automation id>:<value>
             $idAndValue = $arg -split ':', 2
@@ -287,10 +306,39 @@ function Run-Step($step) {
             [MicNative]::Esc(); Start-Sleep -Milliseconds 600
         }
         'compress' {
-            # The folder box leaves the screen as soon as compression starts.
-            $folder = (NeedById 'FoderPathTextBox').GetCurrentPattern($ValueP).Current.Value
+            # The folder box only shows for Specify Output Folder, and leaves the screen as soon as compression starts.
+            $box = ById 'FoderPathTextBox'
+            $folder = if ($box) { $box.GetCurrentPattern($ValueP).Current.Value } else { '(not a specified folder)' }
             (NeedById 'CompressAllButton').GetCurrentPattern($InvokeP).Invoke()
             "compressing, output folder: $folder"
+        }
+        'finish' {
+            # Waits for the batch to end, accepting the warnings page if it appears.
+            $deadline = (Get-Date).AddSeconds(180)
+            while (-not (IsShown 'Done!')) {
+                if ((Get-Date) -gt $deadline) { throw 'The batch did not end within 180s' }
+                $accept = ById 'CompressDespiteWarnings'
+                if ($accept -and $accept.Current.IsEnabled -and -not $accept.Current.IsOffscreen) {
+                    'accepting warnings'
+                    $accept.GetCurrentPattern($InvokeP).Invoke()
+                }
+                Start-Sleep -Milliseconds 700
+            }
+            Start-Sleep -Seconds 1
+            'batch done'
+        }
+        'texts' {
+            # Every visible text, in screen order, on one line.
+            (@($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text)) | Where-Object { -not $_.Current.IsOffscreen -and $_.Current.Name.Trim() } | ForEach-Object { $_.Current.Name.Trim() })) -join ' | '
+        }
+        'counts' {
+            # The compression list's "selected of total" counts and sizes, per folder.
+            (@($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text)) | Where-Object { $_.Current.Name -match '^\d+( of \d+)?$| of .*B$' } | ForEach-Object { $_.Current.Name })) -join ' | '
+        }
+        'checked' {
+            $e = @(AllByName $arg) | Where-Object { $_.Current.ControlType -eq $CT::CheckBox } | Select-Object -First 1
+            if (-not $e) { throw "No checkbox named '$arg' on screen" }
+            "$arg = $($e.GetCurrentPattern($ToggleP).Current.ToggleState), enabled=$($e.Current.IsEnabled)"
         }
         'waitfile' {
             $deadline = (Get-Date).AddSeconds(60)
@@ -307,6 +355,22 @@ function Run-Step($step) {
         default { throw "Unknown step '$name'" }
     }
 }
+
+# -Region switches the Windows regional format (numbers and dates) for this user while the app runs.
+# The whole registry key is saved, as Set-Culture discards formats the user customized.
+$regionBackup = Join-Path $OutDir 'region.backup.reg'
+function Run-Reg($verb, $arguments) {
+    $p = Start-Process reg.exe -ArgumentList "$verb $arguments" -WindowStyle Hidden -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "reg $verb failed with code $($p.ExitCode)" }
+}
+function Restore-Region() {
+    $original = [regex]::Match([IO.File]::ReadAllText($regionBackup), '"LocaleName"="([^"]+)"').Groups[1].Value
+    Set-Culture $original
+    Run-Reg 'import' "`"$regionBackup`""
+    Remove-Item $regionBackup
+    Write-Output "Regional format restored to $original."
+}
+if (Test-Path $regionBackup) { Restore-Region } # the last run was killed before it could
 
 # Compress saves settings, so every run restores them, whatever happens.
 $config = Join-Path $env:LOCALAPPDATA 'miCompressor\user_config'
@@ -325,6 +389,12 @@ try {
         $text = [IO.File]::ReadAllText($file)
         $changed = [regex]::Replace($text, '(\\u0022Format\\u0022:)\d+', "`${1}$SavedFormat")
         [IO.File]::WriteAllText($file, $changed, (New-Object Text.UTF8Encoding($false)))
+    }
+
+    if ($Region) {
+        Run-Reg 'export' "`"HKCU\Control Panel\International`" `"$regionBackup`" /y"
+        Set-Culture $Region
+        Write-Output "Regional format is $Region."
     }
 
     $app = Start-Process $Exe -ArgumentList "`"$ImagePath`"" -WorkingDirectory (Split-Path $Exe) -PassThru
@@ -348,6 +418,7 @@ catch {
 }
 finally {
     if ($app -and -not $app.HasExited) { $app.Kill(); $app.WaitForExit(5000) | Out-Null }
+    if (Test-Path $regionBackup) { Restore-Region }
     if ($hadConfig) {
         Remove-Item $config -Recurse -Force
         Copy-Item $backup $config -Recurse

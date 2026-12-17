@@ -38,11 +38,11 @@
                              Content="{x:Bind Contains}">
                     <muxc:DropDownButton.Flyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="{x:Bind Contains}" Click="FileNameFilterMode_Click"/>
-                            <MenuFlyoutItem Text="{x:Bind StartsWith}" Click="FileNameFilterMode_Click"/>
-                            <MenuFlyoutItem Text="{x:Bind EndsWith}" Click="FileNameFilterMode_Click"/>
-                            <MenuFlyoutItem Text="{x:Bind NameGlob}" Click="FileNameFilterMode_Click"/>
-                            <MenuFlyoutItem Text="{x:Bind NameRegex}" Click="FileNameFilterMode_Click"/>
+                            <MenuFlyoutItem Tag="Contains" Text="{x:Bind Contains}" Click="FileNameFilterMode_Click"/>
+                            <MenuFlyoutItem Tag="StartsWith" Text="{x:Bind StartsWith}" Click="FileNameFilterMode_Click"/>
+                            <MenuFlyoutItem Tag="EndsWith" Text="{x:Bind EndsWith}" Click="FileNameFilterMode_Click"/>
+                            <MenuFlyoutItem Tag="Glob" Text="{x:Bind NameGlob}" Click="FileNameFilterMode_Click"/>
+                            <MenuFlyoutItem Tag="Regex" Text="{x:Bind NameRegex}" Click="FileNameFilterMode_Click"/>
                         </MenuFlyout>
                     </muxc:DropDownButton.Flyout>
                 </muxc:DropDownButton>
@@ -81,8 +81,8 @@
                              Content="{x:Bind LargerThan}">
                     <muxc:DropDownButton.Flyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="{x:Bind LargerThan}" Click="FileSizeComparator_Click"/>
-                            <MenuFlyoutItem Text="{x:Bind SmallerThan}" Click="FileSizeComparator_Click"/>
+                            <MenuFlyoutItem Tag="GreaterThan" Text="{x:Bind LargerThan}" Click="FileSizeComparator_Click"/>
+                            <MenuFlyoutItem Tag="LessThan" Text="{x:Bind SmallerThan}" Click="FileSizeComparator_Click"/>
                         </MenuFlyout>
                     </muxc:DropDownButton.Flyout>
                 </muxc:DropDownButton>
@@ -90,7 +90,7 @@
                 <StackPanel Grid.Column="2" Grid.Row="1" Orientation="Horizontal" Spacing="10">
 
                     <!-- TextBox for file size value -->
-                    <NumberBox Width="100" HorizontalContentAlignment="Right" Minimum="0"
+                    <NumberBox AutomationProperties.AutomationId="FileSizeFilterBox" NumberFormatter="{x:Bind local:RegionNumberFormatter.Thousands}" Width="100" HorizontalContentAlignment="Right" Minimum="0"
                  PlaceholderText="Size Value" IsEnabled="{x:Bind SelectionFilter.ApplySizeFilter , Mode=OneWay}"
                  Value="{x:Bind SelectionFilter.FileSizeValue, Mode=TwoWay}"/>
 
@@ -101,9 +101,9 @@
                  Content="{x:Bind MB}">
                         <muxc:DropDownButton.Flyout>
                             <MenuFlyout>
-                                <MenuFlyoutItem Text="{x:Bind Bytes}" Click="FileSizeUnit_Click"/>
-                                <MenuFlyoutItem Text="{x:Bind KB}" Click="FileSizeUnit_Click"/>
-                                <MenuFlyoutItem Text="{x:Bind MB}" Click="FileSizeUnit_Click"/>
+                                <MenuFlyoutItem Tag="B" Text="{x:Bind Bytes}" Click="FileSizeUnit_Click"/>
+                                <MenuFlyoutItem Tag="KB" Text="{x:Bind KB}" Click="FileSizeUnit_Click"/>
+                                <MenuFlyoutItem Tag="MB" Text="{x:Bind MB}" Click="FileSizeUnit_Click"/>
                             </MenuFlyout>
                         </muxc:DropDownButton.Flyout>
                     </muxc:DropDownButton>
@@ -118,7 +118,7 @@
             </StackPanel> -->
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" >
-                <TextBlock Text="{x:Bind FilterText, Mode=OneWay}" Foreground="{StaticResource Primary_70}" FontSize="{StaticResource TextSmall}"  VerticalAlignment="Center" />
+                <TextBlock AutomationProperties.AutomationId="FilterSummary" Text="{x:Bind FilterText, Mode=OneWay}" Foreground="{StaticResource Primary_70}" FontSize="{StaticResource TextSmall}"  VerticalAlignment="Center" />
                 <HyperlinkButton NavigateUri="https://mic.cognirush.com/docs/windows/file-selection-filters-quick-guide/" FontSize="{StaticResource TextXSmall}"  VerticalAlignment="Center">Need help setting filters?</HyperlinkButton>
             </StackPanel>
         </StackPanel>

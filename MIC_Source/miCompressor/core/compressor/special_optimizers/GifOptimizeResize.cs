@@ -34,9 +34,7 @@ public class GifOptimizeResize
         // - Replace file (-b)
         // - Optimize max (-O3)
         // - Make GIF work on some scenario with somewhat increased size (--careful)
-        string arguments = $"-b --careful -O3 \"{gifImagePath}\"";
-
-        return _executor.Execute(arguments, waitForExit: true);
+        return PlainFileNames.Execute(_executor, gifImagePath, gifImagePath, (input, _) => $"-b --careful -O3 \"{input}\"");
     }
 
     /// <summary>
@@ -52,9 +50,7 @@ public class GifOptimizeResize
         // - Replace file (-b)
         // - Optimize max (-O3)
         // - Make GIF work on some scenario with somewhat increased size (--careful)
-        string arguments = $"--careful -O3 \"{gifInputImagePath}\" -o \"{gifOutputPath}\"";
-
-        return _executor.Execute(arguments, waitForExit: true);
+        return PlainFileNames.Execute(_executor, gifInputImagePath, gifOutputPath, (input, output) => $"--careful -O3 \"{input}\" -o \"{output}\"");
     }
 
     /// <summary>
@@ -69,9 +65,7 @@ public class GifOptimizeResize
         // - Replace file (-b)
         // - Optimize max (-O3)
         // - Make GIF work on some scenario with somewhat increased size (--careful)
-        string arguments = $"-b --careful --dither --lossy --colors=256 -O3 \"{gifImagePath}\"";
-
-        return _executor.Execute(arguments, waitForExit: true);
+        return PlainFileNames.Execute(_executor, gifImagePath, gifImagePath, (input, _) => $"-b --careful --dither --lossy --colors=256 -O3 \"{input}\"");
     }
     /// <summary>
     /// Optimizes GIF image, especially if the color space was using more than 256 colors. 
@@ -84,8 +78,6 @@ public class GifOptimizeResize
         // - Replace file (-b)
         // - Optimize max (-O3)
         // - Make GIF work on some scenario with somewhat increased size (--careful)
-        string arguments = $"\"{gifImagePath}\" --resize {width}x{height} -o \"{outputGifImagePath}\"";
-
-        return _executor.Execute(arguments, waitForExit: true);
+        return PlainFileNames.Execute(_executor, gifImagePath, outputGifImagePath, (input, output) => $"\"{input}\" --resize {width}x{height} -o \"{output}\"");
     }
 }

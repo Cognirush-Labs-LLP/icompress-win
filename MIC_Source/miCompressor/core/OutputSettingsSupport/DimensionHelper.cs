@@ -167,6 +167,12 @@ namespace miCompressor.core
         ];
 
         /// <summary>
+        /// True if the print has these edges, in either order.
+        /// </summary>
+        public bool HasEdges(double edge1, double edge2) =>
+            (longEdgeInInch == edge1 && shortEdgeInInch == edge2) || (longEdgeInInch == edge2 && shortEdgeInInch == edge1);
+
+        /// <summary>
         /// Retrieves the common print size name based on given dimensions.
         /// </summary>
         /// <param name="longEdge">The longer edge of the print.</param>
@@ -176,9 +182,7 @@ namespace miCompressor.core
         /// </returns>
         public static string GetNameFromDimensions(double longEdge, double shortEdge)
         {
-            var match = GetCommonPrintDimensions()
-                .FirstOrDefault(p => (p.longEdgeInInch == longEdge && p.shortEdgeInInch == shortEdge) ||
-                                     (p.longEdgeInInch == shortEdge && p.shortEdgeInInch == longEdge));
+            var match = GetCommonPrintDimensions().FirstOrDefault(p => p.HasEdges(longEdge, shortEdge));
 
             return match?.commonName ?? "Custom Size";
         }

@@ -46,11 +46,11 @@
                         </StackPanel>
 
                     </StackPanel>
-                    <local:ErrorAndWarnings Kind="Pre Compression Warnings" />
+                    <local:ErrorAndWarnings Kind="PreCompression" />
                 </StackPanel>
 
-                <local:ErrorAndWarnings Kind="Compression Errors" Visibility="{x:Bind ShowErrorView, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                <local:ErrorAndWarnings Kind="Post Compression Warnings" Visibility="{x:Bind ShowWarningView, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <local:ErrorAndWarnings Kind="Error" Visibility="{x:Bind ShowErrorView, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <local:ErrorAndWarnings Kind="PostCompression" Visibility="{x:Bind ShowWarningView, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             </StackPanel>
 

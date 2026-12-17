@@ -34,8 +34,6 @@ class GifToApngConverter
         if (string.IsNullOrWhiteSpace(gifImagePath) || !File.Exists(gifImagePath))
             throw new FileNotFoundException("Image file not found", gifImagePath);
 
-        string arguments = $"\"{gifImagePath}\" \"{pngImagePath}\"";
-
-        return _executor.Execute(arguments, waitForExit: true);
+        return PlainFileNames.Execute(_executor, gifImagePath, pngImagePath, (input, output) => $"\"{input}\" \"{output}\"");
     }
 }

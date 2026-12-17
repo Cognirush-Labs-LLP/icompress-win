@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace miCompressor.core;
@@ -53,8 +54,10 @@ public class ProcessExecutor
     /// If true, the method waits for the process to complete and returns the exit code;
     /// if false, the process is started and the method returns immediately.
     /// </param>
+    /// <param name="workingDirectory">Folder the process runs in, the app's own if null.</param>
+    /// <param name="input">Text sent to the process as UTF-8 on its standard input, for tools that can read their arguments from there.</param>
     /// <returns>Exit code if waited; otherwise, 0. -1 if the process could not run or was stopped after <see cref="Timeout"/>.</returns>
-    public int Execute(string arguments, bool waitForExit = true)
+    public int Execute(string arguments, bool waitForExit = true, string? workingDirectory = null, string? input = null)
     {
         try
         {
@@ -64,6 +67,12 @@ public class ProcessExecutor
                 process.StartInfo.Arguments = arguments;
                 process.StartInfo.CreateNoWindow = true;
                 process.StartInfo.UseShellExecute = false;
+                process.StartInfo.WorkingDirectory = workingDirectory ?? "";
+                if (input != null)
+                {
+                    process.StartInfo.RedirectStandardInput = true;
+                    process.StartInfo.StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+                }
 
                 // Only redirect output when waiting for exit, so we can capture messages.
                 if (waitForExit)
@@ -73,6 +82,12 @@ public class ProcessExecutor
                 }
 
                 process.Start();
+
+                if (input != null)
+                {
+                    process.StandardInput.Write(input);
+                    process.StandardInput.Close();
+                }
 
                 if (waitForExit)
                 {
@@ -94,7 +109,7 @@ public class ProcessExecutor
 
                     if (!exited)
                     {
-                        MicLog.Error($"Stopped {ExePath} after {Timeout.TotalMinutes:0.#} minutes, arguments: {arguments}");
+                        MicLog.Error($"Stopped {ExePath} after {Timeout.TotalMinutes:0.#} minutes, arguments: {arguments} {input}");
                         return -1;
                     }
                     return process.ExitCode;
@@ -107,7 +122,7 @@ public class ProcessExecutor
             }
         } catch 
         {
-            MicLog.Error($"Error executing {ExePath} with arguments: {arguments}");
+            MicLog.Error($"Error executing {ExePath} with arguments: {arguments} {input}");
             return -1;
         }
     }

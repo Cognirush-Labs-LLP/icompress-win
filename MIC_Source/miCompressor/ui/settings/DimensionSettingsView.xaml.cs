@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -150,30 +151,29 @@ namespace miCompressor.ui
                 OnPropertyChanged(nameof(ShowResizeOverrideNote));
             };
 
-            _selectedPrintDim = CommonPrintDimensions.FirstOrDefault(pd => pd.CommonName == PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.LongEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch)) ?? CommonPrintDimensions[0];
+            _selectedPrintDim = FindCommonPrintDimension() ?? CustomPrintDimension;
         }
+
+        private PrintDimension CustomPrintDimension => CommonPrintDimensions[0];
+
+        /// <returns>Null if the print size in the settings isn't a common one.</returns>
+        private PrintDimension? FindCommonPrintDimension() =>
+            CommonPrintDimensions.FirstOrDefault(pd => pd.HasEdges(OutputSettings.PrintDimension.LongEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch));
 
         private void PrintDimension_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
                 if (e.PropertyName == nameof(PrintDimension.Margin)) // Don't want anything to be change if user changed margin.
                     return;
 
-                var commonPrintSizeName = PrintDimension.GetNameFromDimensions(OutputSettings.PrintDimension.LongEdgeInInch, OutputSettings.PrintDimension.ShortEdgeInInch);
-                if (SelectedPrintDim.CommonName == commonPrintSizeName)
+                if (FindCommonPrintDimension() == null) //we don't change back from custom to common name even if we find a match as WinUI 3 has a it wil trigger this even back again when combobox value change. We can gracefull handle everything but WinUI 3 cannot handle two way binding well on combobox and numberbox. 
                 {
-                    return; // already same is selected in combo box.
-                }
-
-                var printDimToSelect = CommonPrintDimensions.FirstOrDefault(pd => pd.CommonName == commonPrintSizeName);
-                if (printDimToSelect != null && printDimToSelect.ShortEdgeInInch == (double) 0) //we don't change back from custom to common name even if we find a match as WinUI 3 has a it wil trigger this even back again when combobox value change. We can gracefull handle everything but WinUI 3 cannot handle two way binding well on combobox and numberbox. 
-                {
-                    SelectedPrintDim = printDimToSelect;
+                    SelectedPrintDim = CustomPrintDimension;
                 }
         }
 
         protected ICommand SetPercentageCommand => new RelayCommand<object>(param =>
         {
-            if (param is string percentageValue && double.TryParse(percentageValue, out double percentage))
+            if (param is string percentageValue && double.TryParse(percentageValue, CultureInfo.InvariantCulture, out double percentage))
                 App.OutputSettingsInstance.PercentageOfLongEdge = percentage;
         });
 

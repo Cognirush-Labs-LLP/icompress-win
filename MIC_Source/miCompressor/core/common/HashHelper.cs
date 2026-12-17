@@ -34,7 +34,7 @@ namespace miCompressor.core.common
                 }
 
                 byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
-                return BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+                return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
             }
         }
     }

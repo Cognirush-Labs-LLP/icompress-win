@@ -248,7 +248,7 @@ namespace miCompressor.core
                 return;
 
             if (false && //IMP: REMOVED OPTION OF LOADING USING StorageFile due to performance issue
-                !CodeConsts.SupportedCameraExtensionsWithDot.Contains(Path.GetExtension(FileToCompress.FullName).ToLower()))
+                !CodeConsts.SupportedCameraExtensionsWithDot.Contains(Path.GetExtension(FileToCompress.FullName).ToLowerInvariant()))
             {
                 ImageMetadata? outputMeta = await LoadImageMetadataAsync(FileToCompress.FullName, loadFileSize: false);
                 Width = outputMeta?.Width ?? 0;
@@ -480,7 +480,7 @@ namespace miCompressor.core
             {
                 outputFile.Refresh();
                 CompressedFileSize = (ulong)outputFile.Length;
-                LastCompressedFileExt = Path.GetExtension(outputPath).Replace(".","").ToUpper();
+                LastCompressedFileExt = Path.GetExtension(outputPath).Replace(".","").ToUpperInvariant();
             }
             catch
             {

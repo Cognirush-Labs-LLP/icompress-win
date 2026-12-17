@@ -8,19 +8,28 @@ using System.Text;
 
 namespace miCompressor.ui.viewmodel
 {
+    public enum WarningKind { PreCompression, PostCompression, Error }
+
     public partial class WarningViewModel : INotifyPropertyChanged
     {
         private readonly WarningHelper warningHelper = WarningHelper.Instance;
         public ObservableCollection<WarningGroup> ErrorsOrWarnings { get; private set; } = new ObservableCollection<WarningGroup>();
 
-        private string _currentWarningType = "Post Compression ErrorsOrWarnings";
-        public string CurrentWarningType
+        public string Title => Kind switch
         {
-            get => _currentWarningType;
+            WarningKind.PreCompression => "Pre Compression Warnings",
+            WarningKind.PostCompression => "Post Compression Warnings",
+            _ => "Compression Errors",
+        };
+
+        private WarningKind _kind;
+        public WarningKind Kind
+        {
+            get => _kind;
             set
             {
-                _currentWarningType = value;
-                OnPropertyChanged(nameof(CurrentWarningType));
+                _kind = value;
+                OnPropertyChanged(nameof(Title));
                 RefreshWarnings();
             }
         }
@@ -58,12 +67,11 @@ namespace miCompressor.ui.viewmodel
         private void RefreshWarnings()
         {
             ErrorsOrWarnings.Clear();
-            Dictionary<Enum, List<MediaFileInfo>> source = CurrentWarningType switch
+            Dictionary<Enum, List<MediaFileInfo>> source = Kind switch
             {
-                "Pre Compression Warnings" => warningHelper.PreCompressionWarnings.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
-                "Post Compression Warnings" => warningHelper.PostCompressionWarnings.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
-                "Compression Errors" => warningHelper.CompressionErrors.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
-                _ => new Dictionary<Enum, List<MediaFileInfo>>()
+                WarningKind.PreCompression => warningHelper.PreCompressionWarnings.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
+                WarningKind.PostCompression => warningHelper.PostCompressionWarnings.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
+                _ => warningHelper.CompressionErrors.ToDictionary(kvp => (Enum)kvp.Key, kvp => kvp.Value),
             };
 
             foreach (var group in source)

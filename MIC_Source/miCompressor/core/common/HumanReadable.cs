@@ -55,7 +55,7 @@ namespace miCompressor.core
             }
 
             // Format size with at most 2 decimal places, ensuring clipping behavior
-            string formattedSize = size.ToString("0.##", CultureInfo.InvariantCulture);
+            string formattedSize = size.ToString("0.##", CultureInfo.CurrentCulture);
 
             return $"{formattedSize} {sizeUnits[unitIndex]}";
         }

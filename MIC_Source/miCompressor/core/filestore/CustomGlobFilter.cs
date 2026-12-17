@@ -25,14 +25,14 @@ public static class CustomGlobFilter
 
             if (TryConvertGlobToAnchoredRegex(glob, out var regexPattern))
             {
-                if (Regex.IsMatch(fileName, regexPattern, RegexOptions.IgnoreCase))
+                if (Regex.IsMatch(fileName, regexPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
                     return true;
             }
             else
             {
                 // If brace parsing failed (unbalanced), treat braces literally.
                 var literalPattern = ConvertLiteralToAnchoredRegex(glob);
-                if (Regex.IsMatch(fileName, literalPattern, RegexOptions.IgnoreCase))
+                if (Regex.IsMatch(fileName, literalPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
                     return true;
             }
         }

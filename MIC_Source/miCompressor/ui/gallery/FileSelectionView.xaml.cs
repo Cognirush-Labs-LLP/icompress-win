@@ -17,14 +17,6 @@ namespace miCompressor.ui
     public sealed partial class FileSelectionView : UserControl
     {
 
-        public const string c_ThumbSettingOption_Show = "Show Thumb";
-        public const string c_ThumbSettingOption_OnHover = "Thumb On Mouse";
-        public const string c_ThumbSettingOption_NoThumb = "No Thumbs";
-
-        public string ThumbSettingOption_Show => c_ThumbSettingOption_Show;
-        public string ThumbSettingOption_OnHover => c_ThumbSettingOption_OnHover;
-        public string ThumbSettingOption_NoThumb => c_ThumbSettingOption_NoThumb;
-
         public string ThumbSettingOptionIcon_Show => "\uf03a";
         public string ThumbSettingOptionIcon_OnHover => "\uf27a";
         public string ThumbSettingOptionIcon_NoThumb => "\uf0c9";
@@ -148,20 +140,19 @@ namespace miCompressor.ui
         {
             if (sender is MenuFlyoutItem menuItem)
             {
-                string selectedValue = menuItem.Text;
-                switch (selectedValue)
+                switch (menuItem.Tag)
                 {
-                    case c_ThumbSettingOption_Show:
+                    case "Show":
                         App.CurrentState.ShowImageIconInFileSelectionTreeView = true;
                         App.CurrentState.ShowImageIconInFileSelectionTreeViewWhenMouseHovers = false;
                         ThumbSettingOptionIcon_Selected = ThumbSettingOptionIcon_Show;
                         break;
-                    case c_ThumbSettingOption_OnHover:
+                    case "OnHover":
                         App.CurrentState.ShowImageIconInFileSelectionTreeView = false;
                         App.CurrentState.ShowImageIconInFileSelectionTreeViewWhenMouseHovers = true;
                         ThumbSettingOptionIcon_Selected = ThumbSettingOptionIcon_OnHover;
                         break;
-                    case c_ThumbSettingOption_NoThumb:
+                    case "NoThumb":
                         App.CurrentState.ShowImageIconInFileSelectionTreeView = false;
                         App.CurrentState.ShowImageIconInFileSelectionTreeViewWhenMouseHovers = false;
                         ThumbSettingOptionIcon_Selected = ThumbSettingOptionIcon_NoThumb;

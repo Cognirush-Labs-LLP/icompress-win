@@ -7,3 +7,7 @@ dotnet_analyzer_diagnostic.category-AOT.severity = error
 # WinRT types passed to WinUI must be partial (CsWinRT generates their AOT code) and need unsafe code allowed.
 dotnet_diagnostic.CsWinRT1028.severity = error
 dotnet_diagnostic.CsWinRT1030.severity = error
+
+# Casing follows the Windows region: on a Turkish PC ".GIF".ToLower() isn't ".gif". Use ToLowerInvariant and ToUpperInvariant.
+dotnet_diagnostic.CA1304.severity = error
+dotnet_diagnostic.CA1311.severity = error

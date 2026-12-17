@@ -27,7 +27,7 @@
             </AppBarButton>         
         </CommandBar>
         
-        <TextBlock Grid.Row="1" Text="{x:Bind vm.CurrentWarningType, Mode=OneWay}" FontSize="16" FontWeight="Bold" Margin="10" />
+        <TextBlock Grid.Row="1" Text="{x:Bind vm.Title, Mode=OneWay}" FontSize="16" FontWeight="Bold" Margin="10" />
 
         <ListView Grid.Row="2" ItemsSource="{x:Bind vm.ErrorsOrWarnings, Mode=OneWay}" Margin="10">
             <!-- Header Template -->

@@ -194,7 +194,7 @@ namespace miCompressor.ui
                         CompressedImageWidth = decoder.OrientedPixelWidth;
                     }
 
-                    if (MultiFrameSupportedFormats.Contains(Path.GetExtension(imagePath).ToLower()))
+                    if (MultiFrameSupportedFormats.Contains(Path.GetExtension(imagePath).ToLowerInvariant()))
                     {
                         return new BitmapImage(new Uri(imagePath));
                     }

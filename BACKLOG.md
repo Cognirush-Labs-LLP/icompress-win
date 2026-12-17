@@ -102,6 +102,34 @@ Magick's `Coalesce` leaves the first frame marked "draw the next frame over me",
 
 - Fix: after each coalesce, mark the frames as replacing the previous one (as `SetFramesToReplacePrevious` does).
 
+Items 15–18 were found while testing every screen under other Windows regions and with non-English file names on 2026-12-17. All existed before that work.
+
+### 15. "Show Thumb" shows no thumbnails in folders that are already open
+
+- Repro: add a folder, open it in the compression list, then choose Show Thumb. Rows stay without thumbnails. Choosing Show Thumb before opening the folder works.
+- Expected: open rows get their thumbnails at once, and lose them with No Thumbs.
+
+### 16. "Fixed in Frame (Print)" saves 72 DPI, and "Fixed Width" saves 300 DPI
+
+`MetadataCopyHelper.Copy` uses 300 DPI for `FitInFrame` and `FixedWidth`. The second was probably meant to be `FixedInFrame`, the other print option.
+
+- Repro: JPEG output with metadata copied, resize Fixed in Frame (Print). The file says 72 DPI, so it prints at the wrong size.
+- Expected: 300 DPI for both print options, 72 for the rest.
+
+### 17. A read-only GIF saved as GIF leaves an `_exiftool_tmp` file beside the output
+
+`ConvertFromGIFToGIF` copies the original with its read-only attribute. The tools then can't change the copy, so it isn't optimized, and ExifTool leaves its temporary file behind.
+
+- Repro: mark an animated GIF read-only and compress it to GIF without resize.
+- Fix: clear the read-only attribute on the copy.
+
+### 18. Replace Original writes a JPEG into a file still named `.TIF`
+
+TIFF isn't an output format, so Keep Same converts it to JPEG, and Replace Original keeps the old name. The pre-compression page does warn that the format changes.
+
+- Repro: compress `IMAGE.TIF` with Replace Original and a resize. The result is JPEG data in `IMAGE.TIF`.
+- Expected: not decided. Either skip such files or give them the new extension.
+
 ## Deferred unless it causes a problem or users ask for it
 
 - **JPEG XL from GIF or low-colour images can be much larger than the source.** The app tries lossless for low-colour images and keeps the smaller of lossy and lossless, which can still be bigger than the GIF. `eglite.gif` 15.5 KB → 98 KB. The app shows the "file size increased" warning.

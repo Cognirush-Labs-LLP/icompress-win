@@ -29,34 +29,24 @@ namespace miCompressor.ui
         WarningViewModel vm = new WarningViewModel();
 
         /// <summary>
-        /// Gets or sets the selected path.
+        /// Gets or sets which messages are listed.
         /// </summary>
-        public string Kind
+        public WarningKind Kind
         {
-            get => (string)GetValue(KindProperty);
+            get => (WarningKind)GetValue(KindProperty);
             set => SetValue(KindProperty, value);
         }
 
         private static void OnKindChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var control = (ErrorAndWarnings)d;
-            if (e.NewValue is string newKind)
-            {
-                if (newKind == null)
-                    return;
-                control.vm.CurrentWarningType = newKind;
-            }
+            ((ErrorAndWarnings)d).vm.Kind = (WarningKind)e.NewValue;
         }
 
         /// <summary>
         /// Identifies the <see cref="Kind"/> dependency property.
-        /// Possible Values: 
-        ///  - Pre Compression Warnings
-        ///  - Post Compression Warnings
-        ///  - Compression Errors
         /// </summary>
         public static readonly DependencyProperty KindProperty =
-            DependencyProperty.Register("Kind", typeof(string), typeof(ErrorAndWarnings), new PropertyMetadata(null, OnKindChanged));
+            DependencyProperty.Register("Kind", typeof(WarningKind), typeof(ErrorAndWarnings), new PropertyMetadata(WarningKind.PreCompression, OnKindChanged));
 
         public ErrorAndWarnings()
         {

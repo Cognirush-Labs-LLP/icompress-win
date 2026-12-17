@@ -42,7 +42,7 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `expand` | Expands the compression list down to file rows |
 | `preview` | Clicks the first Preview link |
 | `edit` | Clicks the first Edit link, which opens the Edit screen |
-| `click:<id or name>` | Clicks a control through UI Automation, by automation id or visible name, such as `click:EditDone` or `"click:Remove All"`. Doesn't use the mouse |
+| `click:<id or name>` | Clicks a control through UI Automation, by automation id or visible name, such as `click:EditDone` or `"click:Remove All"`. A link's name can end in `*`, such as `"click:Warnings (*"`. Doesn't use the mouse |
 | `add:<path>` | Adds a file or folder to the compression list through the input box |
 | `config:<key>` | Prints a saved setting's file, such as `config:Edit.LastCropRatio`. Settings are restored when the driver ends |
 | `key:<name>` | Presses `Left`, `Right`, `Up`, `Down`, `Enter` or `Esc`. Fails without sending anything unless the app is in front |
@@ -56,9 +56,14 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `move:<x>,<y>` | Moves the window. At `move:0,0` the Save at menu has room to open downward instead of past the window's top |
 | `value:<id>` | Prints a text box's content, such as `value:EditWidthBox` |
 | `slider:<id>:<value>` | Sets a slider, such as `slider:EditZoomSlider:769`. The Edit screen's zoom slider takes a position from 0 to 1000 spaced by ratio (769 is 100%), and the zoom shows in `text:EditZoomText` |
+| `number:<id>:<text>` | Types into a number box, leaves it so the value is applied, and prints what it then shows. Without `:<text>` it only prints. Ids: `PercentageBox`, `PrimaryEdgeBox`, `numboxShortEdge`, `numboxLongEdge`, `PrintMarginBox`, `FileSizeFilterBox`, `MinDimensionBox`, `MaxHeightPercentageBox` |
+| `checked:<name>` | Prints whether a checkbox is ticked and enabled |
+| `texts` | Prints every visible text on one line |
+| `counts` | Prints the compression list's counts and sizes, such as `2 of 5`, which show what a filter selected |
 | `size:<path>` | Prints an output image's width and height (formats Windows' GDI+ can read, such as PNG and JPEG) |
 | `menu` / `menu:<shot>` | Right-clicks the file's row, prints the menu, and optionally takes a screenshot of it |
 | `compress` | Clicks Compress All |
+| `finish` | Waits for the batch to end, accepting the warnings page if it appears |
 | `waitfile:<path>` | Waits up to 60 seconds for an output file |
 | `shot:<name>` | Screenshots the window's visible frame without bringing it forward. Misses popups |
 | `screen:<name>` | Screenshots the screen area of the window's visible frame, popups included. Brings it forward |
@@ -80,6 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-imag
 ```
 
 - `-CleanConfig`: start with default settings instead of the saved ones. They're restored afterwards as usual.
+- `-Region <code>`: run with another Windows regional format (decimal separator, dates, casing), such as `de-DE`, `ru-RU` or `tr-TR`. The display language stays the same. It changes the user's own Windows setting while the app runs, saves it first to `<OutDir>\region.backup.reg` and restores it afterwards. If a run is killed, the next run restores it.
 - `-Exe <path>`: run a different build.
 - `-OutDir <folder>`: use a different folder than `%TEMP%\mic-driver`.
 
@@ -91,7 +97,7 @@ The integration suite calls the compressor directly, without any UI. For changes
 dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTests.csproj -p:Platform=x64 --filter "Category!=Network"
 ```
 
-About a minute. All tests should pass. The filter leaves out the `Network` tests (`TestVersionChecker`), which read the live version page and fail when it's unreachable or names a newer release. The release build runs the suite with the same filter.
+About three minutes. All tests should pass. The filter leaves out the `Network` tests (`TestVersionChecker`), which read the live version page and fail when it's unreachable or names a newer release. The release build runs the suite with the same filter.
 
 Run one test class:
 
@@ -111,7 +117,7 @@ dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTes
 - **The first launch on a machine adds a Send To shortcut** pointing at whichever exe ran. If one already exists, it's left alone.
 - **The automation id `FoderPathTextBox` is spelled that way** in the app. Search for that spelling.
 - **Adding a file switches Save at to Specify Output Folder**, with `<input folder>\Compressed` filled in. The driver always adds its input, so pick `location:'Compressed' Folder In Selected Folder` to show the default.
-- **Several controls share the id `InputBox`** (Longest Edge, the print size boxes, the watermark dialog's number boxes). `type:InputBox:` takes the first one on screen, which is the dialog's when a dialog is open.
+- **The text part of every number box has the id `InputBox`**, so use `number:<id>:<text>` with the number box's own id instead of `type:InputBox:`.
 
 ## Troubleshooting
 

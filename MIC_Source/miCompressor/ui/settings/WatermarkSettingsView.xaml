@@ -114,6 +114,7 @@
             <TextBlock Text="Apply if image height &amp; width is" VerticalAlignment="Center"/>
             <NumberBox
                 x:Name="MinDimensionBox"
+                NumberFormatter="{x:Bind ui:RegionNumberFormatter.Thousands}"
                 Value="{x:Bind MinDimension, Mode=TwoWay}"
                 Minimum="0"
                 Width="70"
@@ -126,6 +127,7 @@
             <TextBlock Text="Take maximum" VerticalAlignment="Center"/>
             <NumberBox
                 x:Name="MaxHeightPercentageBox"
+                NumberFormatter="{x:Bind ui:RegionNumberFormatter.Decimals}"
                 Value="{x:Bind MaxHeightPercentage, Mode=TwoWay}"
                 Minimum="0"
                 Maximum="100"

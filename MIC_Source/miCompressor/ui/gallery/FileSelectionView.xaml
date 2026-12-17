@@ -55,23 +55,23 @@
             
             <AppBarElementContainer VerticalAlignment="Center" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}">
                 <StackPanel>
-                    <DropDownButton ToolTipService.ToolTip="Image thumbnails view settings" FontSize="{StaticResource TextSmall}">
+                    <DropDownButton AutomationProperties.AutomationId="ThumbnailModeButton" ToolTipService.ToolTip="Image thumbnails view settings" FontSize="{StaticResource TextSmall}">
                         <DropDownButton.Content>
                             <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_Selected, Mode=OneWay}" FontSize="{StaticResource TextMedium}"/>
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <MenuFlyout Placement="Bottom">
-                                <MenuFlyoutItem Text="{x:Bind ThumbSettingOption_Show}" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="Show" Text="Show Thumb" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_Show}"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
-                                <MenuFlyoutItem Text="{x:Bind ThumbSettingOption_OnHover}" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="OnHover" Text="Thumb On Mouse" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_OnHover}"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
-                                <MenuFlyoutItem Text="{x:Bind ThumbSettingOption_NoThumb}" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="NoThumb" Text="No Thumbs" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_NoThumb}"/>
                                     </MenuFlyoutItem.Icon>

@@ -94,7 +94,7 @@ public partial class Filter
                 _ => FileSizeUnit.ToString()
             };
 
-            string valueText = FileSizeValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            string valueText = FileSizeValue.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
             sizePart = $"File Size {cmp} {valueText} {unit}";
         }
 
@@ -283,7 +283,7 @@ public partial class Filter
                 return CustomGlobFilter.MatchesAnyGlob(fileName, filter);
 
             case MatchType.Regex:
-                try { return Regex.IsMatch(fileName, filter, RegexOptions.IgnoreCase); }
+                try { return Regex.IsMatch(fileName, filter, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant); }
                 catch (ArgumentException) { return false; }
 
             default:

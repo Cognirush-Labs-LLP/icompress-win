@@ -98,7 +98,7 @@ namespace miCompressor.ui
                     else if (File.Exists(path))
                     {
                         // Check if file is supported
-                        string extension = Path.GetExtension(path).ToLower();
+                        string extension = Path.GetExtension(path).ToLowerInvariant();
                         if (CodeConsts.SupportedInputExtensionsWithDot.Contains(extension))
                             FileStore.Enqueue(path);
                         else

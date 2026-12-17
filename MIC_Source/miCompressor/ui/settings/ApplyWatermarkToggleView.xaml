@@ -18,7 +18,7 @@
         <CheckBox Grid.Column="1" Content="Apply Watermark" VerticalContentAlignment="Center" IsChecked="{x:Bind ApplyWatermark, Mode=TwoWay}" Margin="10" />
         
         <!-- Settings icon to open watermark settings dialog -->
-        <Button Grid.Column="2"
+        <Button Grid.Column="2" AutomationProperties.AutomationId="WatermarkSettingsButton"
     ToolTipService.ToolTip="Configure watermark. Not support for GIF to PNG/GIF conversion."
     Click="OnSettingsButtonClick">
             <FontIcon Glyph="&#xE713;" />

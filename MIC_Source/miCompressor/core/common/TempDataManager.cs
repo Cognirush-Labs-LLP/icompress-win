@@ -133,12 +133,21 @@ namespace miCompressor.core
         }
 
         /// <summary>
-        /// Get a unique temporary file path with the specified extension.
+        /// Creates a new, empty temporary folder. The caller deletes it.
+        /// </summary>
+        public static string CreateTempDir()
+        {
+            return Directory.CreateDirectory(Path.Combine(tempAppDir, cacheDirName, Path.GetRandomFileName())).FullName;
+        }
+
+        /// <summary>
+        /// Get a unique temporary file path with the specified extension. Its folder exists, the file doesn't.
         /// </summary>
         /// <param name="extension">File extension including dot (e.g., ".jpg").</param>
         /// <returns>Path to a unique temporary file.</returns>
         public static string GetTempFile(string extension)
         {
+            Directory.CreateDirectory(Path.Combine(tempAppDir, cacheDirName));
             string tempFilePath;
             do
             {

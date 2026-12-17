@@ -245,7 +245,7 @@ public class ImageCompressor
         {
             bool multiFrameInput = false;
             bool outputSupportsMulti = false;
-            bool inputIsApng = Path.GetExtension(sourcePath).ToLower().EndsWith("png") && MetadataHelper.IsAnimatedPng(sourcePath);
+            bool inputIsApng = Path.GetExtension(sourcePath).ToLowerInvariant().EndsWith("png") && MetadataHelper.IsAnimatedPng(sourcePath);
 
 
             // Determine if input might have multiple frames (animation or multi-page)
@@ -522,7 +522,7 @@ public class ImageCompressor
     internal static async Task<MagickImage> LoadStillImageAsync(MediaFileInfo mediaInfo)
     {
         string sourcePath = mediaInfo.FilePath;
-        if (!new[] { ".dng", ".nef", ".cr2", ".cr3" }.Contains(Path.GetExtension(sourcePath).ToLower()))
+        if (!new[] { ".dng", ".nef", ".cr2", ".cr3" }.Contains(Path.GetExtension(sourcePath).ToLowerInvariant()))
             return new MagickImage(sourcePath);
 
         try

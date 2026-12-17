@@ -201,7 +201,7 @@ namespace miCompressor.core
             {
                 string basePath = Path;
                 if (File.Exists(basePath) &&
-                CodeConsts.SupportedInputExtensions.Contains(System.IO.Path.GetExtension(basePath).TrimStart('.').ToLower())) // if file, just at it as supported input file. 
+                CodeConsts.SupportedInputExtensions.Contains(System.IO.Path.GetExtension(basePath).TrimStart('.').ToLowerInvariant())) // if file, just at it as supported input file. 
                 {
                     using (_lockForFiles.WriteLock())
                     {
@@ -299,7 +299,7 @@ namespace miCompressor.core
             try
             {
                 var fiArr = di.GetFiles("*.*", SearchOption.TopDirectoryOnly)
-                             .Where(file => supportedInputExtensions.Contains(file.Extension.ToLower()));
+                             .Where(file => supportedInputExtensions.Contains(file.Extension.ToLowerInvariant()));
                                 
                 try
                 {
