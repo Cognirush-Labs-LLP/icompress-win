@@ -29,23 +29,35 @@ namespace miCompressor.core
         /// </summary>
         public static bool IsInfoEnabled { get; set; } = true;
 
+        /// <summary>
+        /// %LOCALAPPDATA%\miCompressor\logs. Not relative to the working folder: a Store app starts in C:\Windows\System32, where it can't write.
+        /// </summary>
+        private static readonly string LogDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "miCompressor", "logs");
+
         // Static constructor to initialize Serilog.
+        // Logging must never break the app. If setup fails, Serilog's default logger stays, which writes nothing; Serilog itself swallows failed writes.
         static MicLog()
         {
-            // Ensure the log folder exists.
-            Directory.CreateDirectory("logs");
+            try
+            {
+                // Ensure the log folder exists.
+                Directory.CreateDirectory(LogDir);
 
-            Log.Logger = new LoggerConfiguration()
-                .MinimumLevel.Debug()
-                .WriteTo.File(
-                    path: "logs/log-.txt",
-                    rollingInterval: RollingInterval.Day,
-                    fileSizeLimitBytes: 1_000_000, // ~1 MB
-                    retainedFileCountLimit: 7,
-                    rollOnFileSizeLimit: true,
-                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
-                .WriteTo.Debug(outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
-                .CreateLogger();
+                Log.Logger = new LoggerConfiguration()
+                    .MinimumLevel.Debug()
+                    .WriteTo.File(
+                        path: Path.Combine(LogDir, "log-.txt"),
+                        rollingInterval: RollingInterval.Day,
+                        fileSizeLimitBytes: 1_000_000, // ~1 MB
+                        retainedFileCountLimit: 7,
+                        rollOnFileSizeLimit: true,
+                        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+                    .WriteTo.Debug(outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+                    .CreateLogger();
+            }
+            catch (Exception)
+            {
+            }
         }
 
         /// <summary>
@@ -133,8 +145,7 @@ namespace miCompressor.core
         {
             Log.CloseAndFlush();
 
-            string logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
-            if (!Directory.Exists(logDir))
+            if (!Directory.Exists(LogDir))
             {
                 return null;
             }
@@ -145,7 +156,7 @@ namespace miCompressor.core
             // Run the zip creation in a background thread to avoid blocking.
             await Task.Run(() =>
             {
-                ZipFile.CreateFromDirectory(logDir, zipFilePath);
+                ZipFile.CreateFromDirectory(LogDir, zipFilePath);
             });
 
             return zipFilePath;

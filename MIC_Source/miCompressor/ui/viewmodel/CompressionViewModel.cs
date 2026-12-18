@@ -1,5 +1,6 @@
 ﻿using miCompressor.core;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -150,12 +151,33 @@ namespace miCompressor.ui.viewmodel
 
             if (!WarningHelper.Instance.PreCompressionWarnings.Any() || overridePreCompressionWarnings)
             {
-                _ = compressor.CompressImagesAsync(imagesToCompress.AsEnumerable(), store.SelectedPaths.Count > 1, settings, false);
+                _ = CompressAsync(imagesToCompress);
                 WarningHelper.Instance.ClearPreCompressionWarning();
                 overridePreCompressionWarnings = false;
             }
 
             return (false, false);
+        }
+
+        /// <summary>
+        /// Runs the batch without making the caller wait. If the batch stops with an error, it ends and every image without a result counts as failed, so the progress screen doesn't wait forever.
+        /// </summary>
+        private async Task CompressAsync(List<MediaFileInfo> images)
+        {
+            try
+            {
+                await compressor.CompressImagesAsync(images, store.SelectedPaths.Count > 1, settings, false);
+            }
+            catch (Exception ex)
+            {
+                lock (lockObj)
+                {
+                    TotalFilesFailedToCompress = TotalFilesToCompress - TotalFilesCompressed - TotalFilesSkipped - TotalFilesCancelled;
+                    CompressionInProgress = false;
+                    StopTimer();
+                }
+                MicLog.Exception(ex);
+            }
         }
 
         /// <summary>
