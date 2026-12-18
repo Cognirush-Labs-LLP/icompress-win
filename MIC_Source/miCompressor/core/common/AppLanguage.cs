@@ -29,8 +29,12 @@ public static class AppLanguage
     public static void Apply()
     {
         string language = Saved;
-        // WinUI's own texts, such as Copy and Paste. Windows remembers the last value for Store installs, and refuses an empty one for others, where it is already empty.
-        if (ApplicationLanguages.PrimaryLanguageOverride != language)
+        // WinUI's own texts, such as Copy and Paste.
+        // A Store install: Windows keeps the last value across launches, so set it every time, empty included. The Windows App SDK's own version can't clear it.
+        // Other installs: the value starts empty in each process and an empty one is refused.
+        if (AppSettingsManager.LocalSettingsAccessible)
+            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
+        else if (language != "")
             ApplicationLanguages.PrimaryLanguageOverride = language;
         if (language != "")
             CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo(language);
