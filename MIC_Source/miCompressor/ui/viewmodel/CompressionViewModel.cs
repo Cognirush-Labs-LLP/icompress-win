@@ -100,10 +100,10 @@ namespace miCompressor.ui.viewmodel
         public (bool good, string error) CheckSettingsCondition()
         {
             if (settings.OutputLocationSettings == OutputLocationSetting.UserSpecificFolder && string.IsNullOrWhiteSpace(settings.OutputFolder))
-                return (false, "Output Folder Not Specified.");
+                return (false, Texts.OutputFolderNotSpecified);
 
             if (settings.OutputLocationSettings == OutputLocationSetting.SameFolderWithFileNameSuffix && string.IsNullOrWhiteSpace(settings.Prefix) && string.IsNullOrWhiteSpace(settings.Suffix))
-                return (false, "You must provide Prefix or Suffix for current output folder setting: " + OutputLocationSetting.SameFolderWithFileNameSuffix.GetDescription());
+                return (false, string.Format(Texts.PrefixOrSuffixRequired, OutputLocationSetting.SameFolderWithFileNameSuffix.GetDescription()));
 
             return (true, "");
         }
@@ -254,7 +254,7 @@ namespace miCompressor.ui.viewmodel
         private string GetElapsedTimeFormatted()
         {
             TimeSpan ts = _stopwatch.Elapsed;
-            return ts.TotalMinutes >= 1 ? $"{ts.Minutes:D2}:{ts.Seconds:D2}" : $"{ts.Seconds} sec";
+            return ts.TotalMinutes >= 1 ? $"{ts.Minutes:D2}:{ts.Seconds:D2}" : string.Format(Texts.Seconds, ts.Seconds);
         }
         #endregion
     }

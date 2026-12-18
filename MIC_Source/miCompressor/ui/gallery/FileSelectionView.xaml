@@ -44,7 +44,7 @@
         
         <CommandBar Grid.Row="2" IsOpen="False" DefaultLabelPosition="Right">
             
-            <AppBarButton Name="ShowFilterButton" Label="Hide Filters" Click="ShowFilterButton_Click">
+            <AppBarButton Name="ShowFilterButton" Click="ShowFilterButton_Click">
                 <AppBarButton.Icon>
                     <FontIcon Glyph="&#xE71C;"/>
                 </AppBarButton.Icon>
@@ -55,23 +55,23 @@
             
             <AppBarElementContainer VerticalAlignment="Center" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}">
                 <StackPanel>
-                    <DropDownButton AutomationProperties.AutomationId="ThumbnailModeButton" ToolTipService.ToolTip="Image thumbnails view settings" FontSize="{StaticResource TextSmall}">
+                    <DropDownButton AutomationProperties.AutomationId="ThumbnailModeButton" ToolTipService.ToolTip="{x:Bind core:Texts.ThumbnailOptions}" FontSize="{StaticResource TextSmall}">
                         <DropDownButton.Content>
                             <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_Selected, Mode=OneWay}" FontSize="{StaticResource TextMedium}"/>
                         </DropDownButton.Content>
                         <DropDownButton.Flyout>
                             <MenuFlyout Placement="Bottom">
-                                <MenuFlyoutItem Tag="Show" Text="Show Thumb" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="Show" Text="{x:Bind core:Texts.ThumbnailsShow}" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_Show}"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
-                                <MenuFlyoutItem Tag="OnHover" Text="Thumb On Mouse" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="OnHover" Text="{x:Bind core:Texts.ThumbnailsOnMouse}" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_OnHover}"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
-                                <MenuFlyoutItem Tag="NoThumb" Text="No Thumbs" Click="OnThumbSettingSelected">
+                                <MenuFlyoutItem Tag="NoThumb" Text="{x:Bind core:Texts.ThumbnailsNone}" Click="OnThumbSettingSelected">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon FontFamily="{StaticResource FontAwesomeSolid}" Glyph="{x:Bind ThumbSettingOptionIcon_NoThumb}"/>
                                     </MenuFlyoutItem.Icon>
@@ -81,7 +81,7 @@
                     </DropDownButton>
                 </StackPanel>
             </AppBarElementContainer>
-            <AppBarButton Name="AddFilesButton" Label="Add Image(s)" Click="AddFilesButton_Click">
+            <AppBarButton Name="AddFilesButton" Label="{x:Bind core:Texts.AddImages}" Click="AddFilesButton_Click">
                 <AppBarButton.Icon>
                     <FontIcon Glyph="&#xEB9F;" />
                 </AppBarButton.Icon>
@@ -89,7 +89,7 @@
                     <KeyboardAccelerator Key="O" Modifiers="Control,Shift" Invoked="AddFileKeyboardAccelerator_Invoked"/>
                 </AppBarButton.KeyboardAccelerators>
             </AppBarButton>
-            <AppBarButton Name="AddFolderButton" Label="Add Folder" Click="AddFolderButton_Click">
+            <AppBarButton Name="AddFolderButton" Label="{x:Bind core:Texts.AddFolder}" Click="AddFolderButton_Click">
                 <AppBarButton.Icon>
                     <FontIcon Glyph="&#xED43;"/>
                 </AppBarButton.Icon>
@@ -97,7 +97,7 @@
                     <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="AddFolderKeyboardAccelerator_Invoked"/>
                 </AppBarButton.KeyboardAccelerators>
             </AppBarButton>
-            <AppBarButton Label="Remove All" Click="Remove_All_Click" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" >
+            <AppBarButton Label="{x:Bind core:Texts.RemoveAll}" Click="Remove_All_Click" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" >
                 <AppBarButton.Icon>
                     <FontIcon Glyph="&#xECC9;"/>
                 </AppBarButton.Icon>
@@ -105,7 +105,7 @@
             
         </CommandBar>
 
-        <TextBlock Grid.Row="3" VerticalAlignment="Center" Margin="5,0,0,5" Style="{StaticResource SettingsHeading}">COMPRESSION LIST</TextBlock>
+        <TextBlock Grid.Row="3" VerticalAlignment="Center" Margin="5,0,0,5" Style="{StaticResource SettingsHeading}" Text="{x:Bind core:Texts.CompressionList}" />
 
         <local:FiltersView x:Name="FilterOptions" Grid.Row="4" IsOpen="{x:Bind CurrentState.ShowFilterOptions, Mode=OneWay}" />
         

@@ -78,9 +78,10 @@ namespace miCompressor.ui
         {
             var dialog = new ContentDialog
             {
-                Title = "Watermark Settings",
+                Title = Texts.WatermarkSettings,
                 Content = new WatermarkSettingsView(),
-                CloseButtonText = "Close",
+                CloseButtonText = Texts.Close,
+                Language = AppLanguage.Shown,
                 XamlRoot = this.XamlRoot,
                 MinHeight = 500,
                 MinWidth = 300

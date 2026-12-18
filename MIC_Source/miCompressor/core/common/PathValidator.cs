@@ -29,21 +29,21 @@ namespace miCompressor.core
 
             if (string.IsNullOrWhiteSpace(folderPath))
             {
-                errorMessage = "Path is empty or only contains whitespace.";
+                errorMessage = Texts.PathEmpty;
                 return false;
             }
 
             // Check for invalid path characters
             if (folderPath.IndexOfAny(Path.GetInvalidPathChars()) != -1)
             {
-                errorMessage = "Path contains invalid characters.";
+                errorMessage = Texts.PathInvalidCharacters;
                 return false;
             }
 
             // Ensure it's a valid absolute path
             if (!Path.IsPathRooted(folderPath))
             {
-                errorMessage = "Path must be an absolute path (e.g., C:\\folder_path).";
+                errorMessage = Texts.PathNotAbsolute;
                 return false;
             }
 
@@ -53,14 +53,14 @@ namespace miCompressor.core
             // Check for invalid characters in the folder name, this is to filter some characters that are not allowed in folder names but GetInvalidPathChars doesn't catch. We have to have both checks (unfortunately).
             if (directoryName.IndexOfAny(Path.GetInvalidFileNameChars()) != -1)
             {
-                errorMessage = "Folder name contains invalid characters.";
+                errorMessage = Texts.FolderNameInvalidCharacters;
                 return false;
             }
 
             // Check against reserved names (case insensitive)
             if (ReservedNames.Any(rn => rn.Equals(directoryName, StringComparison.OrdinalIgnoreCase)))
             {
-                errorMessage = $"'{directoryName}' is a reserved system name and cannot be used as a folder name.";
+                errorMessage = string.Format(Texts.FolderNameReserved, directoryName);
                 return false;
             }
 

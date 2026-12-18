@@ -450,6 +450,22 @@
     </ItemGroup>
   </Target>
 
+  <!-- The app's texts: lang\meta.csv (English) and lang\<Language>_<code>.csv (translations). build-texts.ps1 writes Texts.cs, updates the language files
+       and writes the .resx files embedded here. It runs only when a file in lang\ changed, in about a second. -->
+  <ItemGroup>
+    <TextsSource Include="lang\*.csv;lang\build-texts.ps1" />
+  </ItemGroup>
+  <Target Name="BuildTexts" BeforeTargets="PrepareForBuild" Inputs="@(TextsSource)" Outputs="$(IntermediateOutputPath)texts\Texts.resx">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\lang\build-texts.ps1&quot; -Out &quot;$(MSBuildProjectDirectory)\$(IntermediateOutputPath)texts&quot;" />
+    <Touch Files="$(IntermediateOutputPath)texts\Texts.resx" />
+  </Target>
+  <Target Name="EmbedTexts" AfterTargets="BuildTexts">
+    <ItemGroup>
+      <_TextsResx Include="$(IntermediateOutputPath)texts\*.resx" />
+      <EmbeddedResource Include="@(_TextsResx)" LogicalName="miCompressor.core.%(_TextsResx.Filename).resources" />
+    </ItemGroup>
+  </Target>
+
   <!-- <ItemGroup>
     <PRIResource Remove="Assets - Copy\**" />
   </ItemGroup> -->

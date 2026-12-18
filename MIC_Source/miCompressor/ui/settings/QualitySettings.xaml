@@ -3,6 +3,7 @@
     x:Class="miCompressor.ui.QualitySettings"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:miCompressor.core"
     xmlns:local="using:miCompressor.ui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -20,17 +21,17 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-            <TextBlock Grid.Column="0" Grid.Row="0" Text="QUALITY" Style="{StaticResource SettingsHeading}"/>
+            <TextBlock Grid.Column="0" Grid.Row="0" Text="{x:Bind core:Texts.Quality}" Style="{StaticResource SettingsHeading}"/>
         <Slider Grid.Column="1" Grid.Row="0"  Minimum="1" Maximum="100" StepFrequency="1" HorizontalAlignment="Stretch" Margin="5,0,0,0"
                 SmallChange="1" Value="{x:Bind CurrentState.OutputSettings.Quality, Mode=TwoWay}" />
         <TextBlock Grid.Column="3" Grid.Row="0" Text="{x:Bind CurrentState.OutputSettings.Quality, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,5,0" HorizontalAlignment="Stretch" Foreground="{StaticResource Primary_50}" />
         
         <StackPanel  Grid.Column="1" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-            <HyperlinkButton Content="Low" Command="{x:Bind SetQualityCommand}" CommandParameter="40" FontSize="{StaticResource TextXSmall}" />
-            <HyperlinkButton Content="Medium" Command="{x:Bind SetQualityCommand}" CommandParameter="60" FontSize="{StaticResource TextXSmall}"/>
-            <HyperlinkButton Content="High" Command="{x:Bind SetQualityCommand}" CommandParameter="80" FontSize="{StaticResource TextXSmall}"/>
+            <HyperlinkButton Content="{x:Bind core:Texts.QualityLow}" Command="{x:Bind SetQualityCommand}" CommandParameter="40" FontSize="{StaticResource TextXSmall}" />
+            <HyperlinkButton Content="{x:Bind core:Texts.QualityMedium}" Command="{x:Bind SetQualityCommand}" CommandParameter="60" FontSize="{StaticResource TextXSmall}"/>
+            <HyperlinkButton Content="{x:Bind core:Texts.QualityHigh}" Command="{x:Bind SetQualityCommand}" CommandParameter="80" FontSize="{StaticResource TextXSmall}"/>
         </StackPanel>
 
-        <CheckBox Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="2" Content="Allow Quality Loss in PNG" VerticalContentAlignment="Center" IsEnabled="{x:Bind CurrentState.MayOutputPng, Mode=OneWay}" IsChecked="{x:Bind CurrentState.OutputSettings.AllowLossyPNG, Mode=TwoWay}" />
+        <CheckBox Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="2" Content="{x:Bind core:Texts.AllowPngQualityLoss}" VerticalContentAlignment="Center" IsEnabled="{x:Bind CurrentState.MayOutputPng, Mode=OneWay}" IsChecked="{x:Bind CurrentState.OutputSettings.AllowLossyPNG, Mode=TwoWay}" />
     </Grid>
 </UserControl>

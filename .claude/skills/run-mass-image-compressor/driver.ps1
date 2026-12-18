@@ -15,6 +15,7 @@ param(
     [int]$SavedFormat = -1,
     [switch]$CleanConfig,
     [string]$Region,
+    [string]$Language,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Steps
 )
 $ErrorActionPreference = 'Stop'
@@ -84,7 +85,21 @@ $ToggleP = [System.Windows.Automation.TogglePattern]::Pattern
 function Cond($prop, $value) { [System.Windows.Automation.PropertyCondition]::new($prop, $value) }
 function ById($id) { $w.FindFirst($TS::Descendants, (Cond $UI::AutomationIdProperty $id)) }
 function NeedById($id) { $e = ById $id; if (-not $e) { throw "No element with id '$id'" }; $e }
-function AllByName($name) { @($w.FindAll($TS::Descendants, (Cond $UI::NameProperty $name)) | Where-Object { -not $_.Current.IsOffscreen }) }
+
+# Steps name controls by their English text. In another language, its translation is looked for instead.
+$translations = @{}
+$lang = Join-Path $repo 'MIC_Source\miCompressor\lang'
+$english = @{}
+foreach ($t in Import-Csv (Join-Path $lang 'meta.csv') -Encoding UTF8) { $english[$t.Key] = $t.English }
+foreach ($file in Get-ChildItem $lang -Filter '*_*.csv') {
+    foreach ($t in Import-Csv $file.FullName -Encoding UTF8 | Where-Object { $_.Translation }) {
+        # A text with a value in it, such as "Warnings ({0})", is known by the part before the value.
+        $translations[$english[$t.Key].Split('{')[0]] += @($t.Translation.Split('{')[0])
+    }
+}
+function Names($text) { @($text) + @($translations[$text] | Where-Object { $_ }) }
+
+function AllByName($name) { @(foreach ($n in Names $name) { $w.FindAll($TS::Descendants, (Cond $UI::NameProperty $n)) | Where-Object { -not $_.Current.IsOffscreen } }) }
 function IsShown($name) { (AllByName $name).Count -gt 0 }
 function Label($item) {
     $t = $item.FindFirst($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text))
@@ -107,6 +122,19 @@ function MenuItems() {
         }
     }
     $names
+}
+
+function Connect-Window() {
+    $script:w = $null
+    $deadline = (Get-Date).AddSeconds(30)
+    while (-not $script:w -and (Get-Date) -lt $deadline) {
+        if ($app.HasExited) { throw "App exited during startup with code $($app.ExitCode)" }
+        $script:w = $UI::RootElement.FindFirst($TS::Children, (Cond $UI::ProcessIdProperty $app.Id))
+        if (-not $script:w) { Start-Sleep -Milliseconds 500 }
+    }
+    if (-not $script:w) { throw 'No window within 30s' }
+    Start-Sleep -Seconds 5 # the window appears before its content
+    $script:hwnd = [IntPtr]$script:w.Current.NativeWindowHandle
 }
 
 function Run-Step($step) {
@@ -141,7 +169,7 @@ function Run-Step($step) {
             $combo = NeedById 'OutputFormatCombobox'
             if (-not $combo.Current.IsEnabled) { throw 'Format dropdown is disabled (Replace Original is selected)' }
             $combo.GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
-            $item = FormatItems | Where-Object { (Label $_) -eq $arg } | Select-Object -First 1
+            $item = FormatItems | Where-Object { (Names $arg) -contains (Label $_) } | Select-Object -First 1
             if (-not $item) { throw "No format named '$arg'" }
             $item.GetCurrentPattern($SelectItemP).Select(); Start-Sleep -Milliseconds 500
             try { $combo.GetCurrentPattern($ExpandP).Collapse() } catch { }
@@ -160,11 +188,12 @@ function Run-Step($step) {
             $combo.GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
             if ($combo.Current.ControlType -ne $CT::ComboBox) {
                 $items = MenuItems
-                if (-not $items.Contains($idAndLabel[1])) { throw "No item '$($idAndLabel[1])' in $($idAndLabel[0]). Found: $(@($items.Keys) -join ' | ')" }
-                $items[$idAndLabel[1]].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1
+                $name = Names $idAndLabel[1] | Where-Object { $items.Contains($_) } | Select-Object -First 1
+                if (-not $name) { throw "No item '$($idAndLabel[1])' in $($idAndLabel[0]). Found: $(@($items.Keys) -join ' | ')" }
+                $items[$name].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1
                 return "picked $($idAndLabel[1]) in $($idAndLabel[0])"
             }
-            $item = @(FormatItems) | Where-Object { (Label $_) -eq $idAndLabel[1] } | Select-Object -First 1
+            $item = @(FormatItems) | Where-Object { (Names $idAndLabel[1]) -contains (Label $_) } | Select-Object -First 1
             if (-not $item) { throw "No item '$($idAndLabel[1])' in $($idAndLabel[0]). Found: $(@(FormatItems | ForEach-Object { Label $_ } | Select-Object -Unique) -join ' | ')" }
             $item.GetCurrentPattern($SelectItemP).Select(); Start-Sleep -Milliseconds 500
             try { $combo.GetCurrentPattern($ExpandP).Collapse() } catch { }
@@ -174,8 +203,9 @@ function Run-Step($step) {
         'location' {
             (NeedById 'OutputLocationSettingsDropDownButton').GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
             $items = MenuItems
-            if (-not $items.Contains($arg)) { throw "No location named '$arg'. Found: $(@($items.Keys) -join ' | ')" }
-            $items[$arg].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1
+            $name = Names $arg | Where-Object { $items.Contains($_) } | Select-Object -First 1
+            if (-not $name) { throw "No location named '$arg'. Found: $(@($items.Keys) -join ' | ')" }
+            $items[$name].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1
             "format dropdown enabled=$((NeedById 'OutputFormatCombobox').Current.IsEnabled), format=$(CurrentFormat)"
         }
         'folder' {
@@ -207,7 +237,7 @@ function Run-Step($step) {
             if (-not $e) { $e = @(AllByName $arg) | Select-Object -First 1 }
             if (-not $e -and $arg.EndsWith('*')) {
                 # For a name that holds a number, such as "click:Warnings (*".
-                $e = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Hyperlink)) | Where-Object { $_.Current.Name.StartsWith($arg.TrimEnd('*')) }) | Select-Object -First 1
+                $e = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Hyperlink)) | Where-Object { $link = $_; Names $arg.TrimEnd('*') | Where-Object { $link.Current.Name.StartsWith($_) } }) | Select-Object -First 1
             }
             if (-not $e) { throw "No control with id or name '$arg'" }
             $pattern = $null
@@ -322,6 +352,26 @@ function Run-Step($step) {
             $found[$found.Count - 1].GetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView(); Start-Sleep -Seconds 1
             "scrolled to $arg"
         }
+        'language' {
+            # language:<menu item>, such as language:English. The app restarts in that language, with an empty list.
+            $old = $app
+            $button = NeedById 'LanguageButton'
+            $button.GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
+            $items = MenuItems
+            $name = Names $arg | Where-Object { $items.Contains($_) } | Select-Object -First 1
+            if (-not $name) { throw "No language '$arg'. Found: $(@($items.Keys) -join ' | ')" }
+            try { $items[$name].GetCurrentPattern($ToggleP).Toggle() } catch { } # the app closes before it can answer
+            if (-not $old.WaitForExit(10000)) { throw 'The app did not restart' }
+            $deadline = (Get-Date).AddSeconds(15)
+            do {
+                Start-Sleep -Milliseconds 300
+                $new = Get-Process | Where-Object { $_.Path -eq $Exe -and $_.StartTime -gt $old.StartTime } | Select-Object -First 1
+            } until ($new -or (Get-Date) -gt $deadline)
+            if (-not $new) { throw 'The app closed but did not open again' }
+            $script:app = $new
+            Connect-Window
+            "restarted in $((NeedById 'LanguageButton').FindFirst($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text)).Current.Name), pid $($app.Id)"
+        }
         'compress' {
             # The folder box only shows for Specify Output Folder, and leaves the screen as soon as compression starts.
             $box = ById 'FoderPathTextBox'
@@ -350,7 +400,7 @@ function Run-Step($step) {
         }
         'counts' {
             # The compression list's "selected of total" counts and sizes, per folder.
-            (@($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text)) | Where-Object { $_.Current.Name -match '^\d+( of \d+)?$| of .*B$' } | ForEach-Object { $_.Current.Name })) -join ' | '
+            (@($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Text)) | Where-Object { $_.Current.Name -match '^\d+(( of |/)\d+)?$|( of |/).*B$' } | ForEach-Object { $_.Current.Name })) -join ' | '
         }
         'checked' {
             $e = @(AllByName $arg) | Where-Object { $_.Current.ControlType -eq $CT::CheckBox } | Select-Object -First 1
@@ -408,6 +458,13 @@ try {
         [IO.File]::WriteAllText($file, $changed, (New-Object Text.UTF8Encoding($false)))
     }
 
+    if ($Language) {
+        # An empty -Language can't be told from a missing one, so 'windows' stands for the Windows language.
+        New-Item -ItemType Directory -Force $config | Out-Null
+        $value = if ($Language -eq 'windows') { '' } else { $Language }
+        [IO.File]::WriteAllText((Join-Path $config 'Language.json'), "{`"Type`":`"System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e`",`"Value`":`"$value`"}")
+    }
+
     if ($Region) {
         Run-Reg 'export' "`"HKCU\Control Panel\International`" `"$regionBackup`" /y"
         Set-Culture $Region
@@ -415,16 +472,7 @@ try {
     }
 
     $app = Start-Process $Exe -ArgumentList "`"$ImagePath`"" -WorkingDirectory (Split-Path $Exe) -PassThru
-    $w = $null
-    $deadline = (Get-Date).AddSeconds(30)
-    while (-not $w -and (Get-Date) -lt $deadline) {
-        if ($app.HasExited) { throw "App exited during startup with code $($app.ExitCode)" }
-        $w = $UI::RootElement.FindFirst($TS::Children, (Cond $UI::ProcessIdProperty $app.Id))
-        if (-not $w) { Start-Sleep -Milliseconds 500 }
-    }
-    if (-not $w) { throw 'No window within 30s' }
-    Start-Sleep -Seconds 5 # the window appears before its content
-    $hwnd = [IntPtr]$w.Current.NativeWindowHandle
+    Connect-Window
     Write-Output "App running, pid $($app.Id). Input: $ImagePath"
 
     foreach ($step in $Steps) { Run-Step $step }

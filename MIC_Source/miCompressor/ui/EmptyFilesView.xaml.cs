@@ -50,6 +50,8 @@ namespace miCompressor.ui
             });
         }
 
+        private void Language_Click(object sender, RoutedEventArgs e) => AppLanguage.Change((string)((FrameworkElement)sender).Tag ?? ""); // XAML turns an empty Tag into null
+
         public string GetAppVersion()
         {
             try

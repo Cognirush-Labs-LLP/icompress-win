@@ -17,9 +17,9 @@ namespace miCompressor.ui.viewmodel
 
         public string Title => Kind switch
         {
-            WarningKind.PreCompression => "Pre Compression Warnings",
-            WarningKind.PostCompression => "Post Compression Warnings",
-            _ => "Compression Errors",
+            WarningKind.PreCompression => Texts.WarningsPreCompression,
+            WarningKind.PostCompression => Texts.WarningsPostCompression,
+            _ => Texts.CompressionErrors,
         };
 
         private WarningKind _kind;
@@ -47,7 +47,7 @@ namespace miCompressor.ui.viewmodel
 
             foreach (var group in ErrorsOrWarnings)
             {
-                text.AppendLine($"** {group.GroupName} ({group.Items.Count} files) **");
+                text.AppendLine(string.Format(Texts.WarningsCopiedGroup, group.GroupName, group.Items.Count));
                 foreach (var file in group.Items)
                     text.AppendLine($"    - {file.FilePath}");
             }

@@ -20,7 +20,7 @@
         </Grid.RowDefinitions>
 
         <CommandBar Grid.Row="0" IsOpen="False" HorizontalAlignment="Left" DefaultLabelPosition="Right" >
-            <AppBarButton Name="CopyToClipboardButton" Label="Copy To Clipboard"  FontSize="{StaticResource TextSmall}" Click="CopyToClipboardButton_Click" >
+            <AppBarButton Name="CopyToClipboardButton" Label="{x:Bind core:Texts.CopyToClipboard}"  FontSize="{StaticResource TextSmall}" Click="CopyToClipboardButton_Click" >
                 <AppBarButton.Icon>
                     <FontIcon Name="CopyToClipboardIcon" Glyph="&#xE8C8;" />
                 </AppBarButton.Icon>

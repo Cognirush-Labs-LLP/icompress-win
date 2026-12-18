@@ -31,16 +31,17 @@ internal static class FreeVersionRemover
         string? uninstaller = FindUninstaller();
         if (uninstaller == null) return;
 
-        string message = "You now have the Microsoft Store version, so you no longer need the free one. Uninstall it?\n\nYour images won't be touched. Settings saved in the free version will be removed.";
+        string message = Texts.FreeVersionOffer;
         while (true)
         {
             ContentDialog offer = new()
             {
-                Title = "Free Version Found",
+                Title = Texts.FreeVersionFound,
                 Content = message,
-                PrimaryButtonText = "Uninstall",
-                SecondaryButtonText = "Keep Both",
+                PrimaryButtonText = Texts.FreeVersionUninstall,
+                SecondaryButtonText = Texts.FreeVersionKeepBoth,
                 DefaultButton = ContentDialogButton.Primary,
+                Language = AppLanguage.Shown,
                 XamlRoot = xamlRoot
             };
             ContentDialogResult choice = await offer.ShowAsync();
@@ -50,7 +51,7 @@ internal static class FreeVersionRemover
             if (choice != ContentDialogResult.Primary) return; // Esc: ask again at the next start
 
             if (!IsOpen(uninstaller)) break;
-            message = "The free version is still open. Close it, then click Uninstall.";
+            message = Texts.FreeVersionStillOpen;
         }
 
         if (await UninstallAsync(uninstaller))
@@ -62,11 +63,12 @@ internal static class FreeVersionRemover
 
         ContentDialog failed = new()
         {
-            Title = "Couldn't Uninstall the Free Version",
-            Content = "You can remove it in Windows Settings, in the list of installed apps. It is the Mass Image Compressor with a version number in its name.",
-            PrimaryButtonText = "Open Installed Apps",
-            CloseButtonText = "Close",
+            Title = Texts.FreeVersionFailed,
+            Content = Texts.FreeVersionFailedMessage,
+            PrimaryButtonText = Texts.FreeVersionOpenInstalledApps,
+            CloseButtonText = Texts.Close,
             DefaultButton = ContentDialogButton.Primary,
+            Language = AppLanguage.Shown,
             XamlRoot = xamlRoot
         };
         if (await failed.ShowAsync() == ContentDialogResult.Primary)

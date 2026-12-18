@@ -65,15 +65,15 @@ public partial class Filter
         string? namePart = null;
 
         if (applyNameContainsFilter && !string.IsNullOrWhiteSpace(nameContains))
-            namePart = $"File Name Contains {nameContains}";
+            namePart = string.Format(Texts.FilterSummaryContains, nameContains);
         else if (applyNameStartsWithFilter && !string.IsNullOrWhiteSpace(nameStartsWith))
-            namePart = $"File Name Starts With {nameStartsWith}";
+            namePart = string.Format(Texts.FilterSummaryStartsWith, nameStartsWith);
         else if (applyNameEndsWithFilter && !string.IsNullOrWhiteSpace(nameEndsWith))
-            namePart = $"File Name Ends With {nameEndsWith}";
+            namePart = string.Format(Texts.FilterSummaryEndsWith, nameEndsWith);
         else if (applyNameGlobFilter && !string.IsNullOrWhiteSpace(nameGlob))
-            namePart = $"File Name matches Glob \"{nameGlob}\"";
+            namePart = string.Format(Texts.FilterSummaryGlob, nameGlob);
         else if (applyNameRegexFilter && !string.IsNullOrWhiteSpace(nameRegex))
-            namePart = $"File Name matches Regex \"{nameRegex}\"";
+            namePart = string.Format(Texts.FilterSummaryRegex, nameRegex);
 
         // Size part (optional)
         string? sizePart = null;
@@ -95,16 +95,16 @@ public partial class Filter
             };
 
             string valueText = FileSizeValue.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
-            sizePart = $"File Size {cmp} {valueText} {unit}";
+            sizePart = string.Format(Texts.FilterSummarySize, cmp, valueText, unit);
         }
 
         if (string.IsNullOrWhiteSpace(namePart) && string.IsNullOrWhiteSpace(sizePart))
-            return "No filters applied.";
+            return Texts.FilterSummaryNone;
 
         if (!string.IsNullOrWhiteSpace(namePart) && !string.IsNullOrWhiteSpace(sizePart))
-            return $"Selected only (see Filters): {namePart} and {sizePart}.";
+            return string.Format(Texts.FilterSummaryNameAndSize, namePart, sizePart);
 
-        return "Selected only (see Filters): " + (namePart ?? sizePart) + ".";
+        return string.Format(Texts.FilterSummaryOne, namePart ?? sizePart);
     }
 
 
@@ -316,7 +316,7 @@ public static class FileSizeUnitExtensions
     {
         return unit switch
         {
-            FileSizeUnit.B => "Bytes",
+            FileSizeUnit.B => Texts.FilterBytes,
             FileSizeUnit.KB => "KB",
             FileSizeUnit.MB => "MB",
             _ => unit.ToString() // Fallback (should never happen)
@@ -347,8 +347,8 @@ public static class FileSizeComparatorExtensions
     {
         return comparator switch
         {
-            FileSizeComparator.GreaterThan => "Bigger Than",
-            FileSizeComparator.LessThan => "Smaller Than",
+            FileSizeComparator.GreaterThan => Texts.FilterBiggerThan,
+            FileSizeComparator.LessThan => Texts.FilterSmallerThan,
             _ => comparator.ToString() // Fallback (should never happen)
         };
     }

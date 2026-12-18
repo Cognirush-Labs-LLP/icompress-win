@@ -79,9 +79,10 @@ namespace miCompressor.viewmodel
 
                 ContentDialog dialog = new()
                 {
-                    Title = "This image can't be edited",
-                    Content = "GIF, SVG, animated and multi-page images can't be edited.",
-                    CloseButtonText = "OK",
+                    Title = Texts.EditNotPossible,
+                    Content = Texts.EditNotPossibleMessage,
+                    CloseButtonText = Texts.Ok,
+                    Language = AppLanguage.Shown,
                     XamlRoot = App.MainWindow!.Content.XamlRoot
                 };
                 await dialog.ShowAsync();

@@ -61,7 +61,7 @@ namespace miCompressor.core
         /// <summary>
         /// Only for Deserialization purpose. 
         /// </summary>
-        public PrintDimension() : this("Wallet - Mini Photo", 3.5, 2.5, 0.08)
+        public PrintDimension() : this(Texts.PrintWallet, 3.5, 2.5, 0.08)
         {           
         }
 
@@ -126,45 +126,45 @@ namespace miCompressor.core
         public static PrintDimension[] GetCommonPrintDimensions() =>
         [
 
-            new("Custom Size",0,0,0),
+            new(Texts.PrintCustom,0,0,0),
             
             // Small Prints
-            new("Wallet - Mini Photo", 3.5, 2.5, 0.08),
-            new("3R - Small Print", 5, 3.5, 0.08),
+            new(Texts.PrintWallet, 3.5, 2.5, 0.08),
+            new(Texts.Print3R, 5, 3.5, 0.08),
 
             // Standard Prints
-            new("4R - Postcard Size", 6, 4, 0.12),
-            new("5R - Phone Size", 7, 5, 0.12),
-            new("6R - Desk Photo", 8, 6, 0.15),
-            new("8R - Medium Frame Print", 10, 8, 0.2),
-            new("10R - Large Frame Print", 12, 10, 0.25),
-            new("11R - Art Print", 14, 11, 0.25),
-            new("12R - Gallery Print", 16, 12, 0.25),
-            new("14R - Small Poster", 17, 14, 0.25),
-            new("16R - Medium Poster", 20, 16, 0.25),
-            new("20R - Large Poster", 24, 20, 0.25),
-            new("24R - Movie Poster", 30, 24, 0.25),
+            new(Texts.Print4R, 6, 4, 0.12),
+            new(Texts.Print5R, 7, 5, 0.12),
+            new(Texts.Print6R, 8, 6, 0.15),
+            new(Texts.Print8R, 10, 8, 0.2),
+            new(Texts.Print10R, 12, 10, 0.25),
+            new(Texts.Print11R, 14, 11, 0.25),
+            new(Texts.Print12R, 16, 12, 0.25),
+            new(Texts.Print14R, 17, 14, 0.25),
+            new(Texts.Print16R, 20, 16, 0.25),
+            new(Texts.Print20R, 24, 20, 0.25),
+            new(Texts.Print24R, 30, 24, 0.25),
 
             // A-Series (ISO 216)
-            new("A4 - Standard Document", 11.69, 8.27),
-            new("A3 - Large Document", 16.54, 11.69),
-            new("A2 - Small Poster", 23.39, 16.54),
-            new("A1 - Medium Poster", 33.11, 23.39),
-            new("A0 - Large Poster", 46.81, 33.11),
+            new(Texts.PrintA4, 11.69, 8.27),
+            new(Texts.PrintA3, 16.54, 11.69),
+            new(Texts.PrintA2, 23.39, 16.54),
+            new(Texts.PrintA1, 33.11, 23.39),
+            new(Texts.PrintA0, 46.81, 33.11),
 
             // US Standard Paper Sizes
-            new("Letter - US Standard", 11, 8.5),
-            new("Legal - US Legal Size", 14, 8.5),
-            new("Tabloid - Large US Print", 17, 11),
+            new(Texts.PrintLetter, 11, 8.5),
+            new(Texts.PrintLegal, 14, 8.5),
+            new(Texts.PrintTabloid, 17, 11),
 
             // Passport & Visa Photos
-            new("Passport US (2x2 in)", 2, 2, 0.08),
-            new("Visa US (2x2 in)", 2, 2, 0.08),
-            new("Passport UK (35x45 mm)", 1.77, 1.38, 0.08),
-            new("Passport EU (35x45 mm)", 1.77, 1.38, 0.08),
-            new("Passport India (51x51 mm)", 2, 2, 0.08),
-            new("Passport China (33x48 mm)", 1.89, 1.3, 0.08),
-            new("Passport Canada (50x70 mm)", 2.76, 1.97, 0.08)
+            new(Texts.PrintPassportUS, 2, 2, 0.08),
+            new(Texts.PrintVisaUS, 2, 2, 0.08),
+            new(Texts.PrintPassportUK, 1.77, 1.38, 0.08),
+            new(Texts.PrintPassportEU, 1.77, 1.38, 0.08),
+            new(Texts.PrintPassportIndia, 2, 2, 0.08),
+            new(Texts.PrintPassportChina, 1.89, 1.3, 0.08),
+            new(Texts.PrintPassportCanada, 2.76, 1.97, 0.08)
         ];
 
         /// <summary>
@@ -185,7 +185,7 @@ namespace miCompressor.core
         {
             var match = GetCommonPrintDimensions().FirstOrDefault(p => p.HasEdges(longEdge, shortEdge));
 
-            return match?.commonName ?? "Custom Size";
+            return match?.commonName ?? Texts.PrintCustom;
         }
 
     }

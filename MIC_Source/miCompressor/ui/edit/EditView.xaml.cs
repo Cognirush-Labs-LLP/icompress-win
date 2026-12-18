@@ -467,7 +467,7 @@ public sealed partial class EditView : UserControl
 
         if (!uint.TryParse(WidthBox.Text, out uint width) || !uint.TryParse(HeightBox.Text, out uint height))
         {
-            ShowSizeError("Enter both a width and a height.");
+            ShowSizeError(Texts.EditSizeIncomplete);
             return false;
         }
 
@@ -475,12 +475,12 @@ public sealed partial class EditView : UserControl
         if (geometry.IsTooLarge(width, height))
         {
             (double maxWidth, double maxHeight) = geometry.LargestAllowedSize;
-            ShowSizeError($"This crop size is too large for this image. The largest allowed is {maxWidth} x {maxHeight}.");
+            ShowSizeError(string.Format(Texts.EditSizeTooLarge, maxWidth, maxHeight));
             return false;
         }
         if (geometry.IsTooSmall(width, height))
         {
-            ShowSizeError($"This crop size is too small. The smallest allowed is {geometry.MinCropWidth} x {geometry.MinCropHeight}.");
+            ShowSizeError(string.Format(Texts.EditSizeTooSmall, geometry.MinCropWidth, geometry.MinCropHeight));
             return false;
         }
 

@@ -28,7 +28,7 @@
 
                 <!-- Enable/disable File Name filter -->
                 <CheckBox Grid.Column="0" Grid.Row="0"
-                  Content="File Name"
+                  Content="{x:Bind core:Texts.FilterFileName}"
                   IsChecked="{x:Bind ApplyNameFileSelectionFilter, Mode=TwoWay}" />
 
                 <!-- Dropdown to choose filter type (using DropDownButton) -->
@@ -56,7 +56,7 @@
                     <TextBox Grid.Column="0"
                         x:Name="FileNameFilterTextBox"
                         IsEnabled="{x:Bind ApplyNameFileSelectionFilter, Mode=OneWay}"
-                        PlaceholderText="Enter file name filter"
+                        PlaceholderText="{x:Bind core:Texts.FilterFileNameHint}"
                         TextChanged="FileNameFilterTextBox_TextChanged"
                         VerticalAlignment="Center"
                         Margin="0,0,5,0"/>
@@ -71,7 +71,7 @@
 
                 <!-- Enable/disable File Size filter -->
                 <CheckBox Grid.Column="0" Grid.Row="1"
-                  Content="File Size"
+                  Content="{x:Bind core:Texts.FilterFileSize}"
                   IsChecked="{x:Bind SelectionFilter.ApplySizeFilter, Mode=TwoWay}" />
 
                 <!-- Dropdown for file size comparator -->
@@ -91,7 +91,7 @@
 
                     <!-- TextBox for file size value -->
                     <NumberBox AutomationProperties.AutomationId="FileSizeFilterBox" NumberFormatter="{x:Bind local:RegionNumberFormatter.Thousands}" Width="100" HorizontalContentAlignment="Right" Minimum="0"
-                 PlaceholderText="Size Value" IsEnabled="{x:Bind SelectionFilter.ApplySizeFilter , Mode=OneWay}"
+                 PlaceholderText="{x:Bind core:Texts.FilterFileSizeHint}" IsEnabled="{x:Bind SelectionFilter.ApplySizeFilter , Mode=OneWay}"
                  Value="{x:Bind SelectionFilter.FileSizeValue, Mode=TwoWay}"/>
 
                     <!-- Dropdown for file size unit -->
@@ -119,7 +119,7 @@
             </Grid>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" >
                 <TextBlock AutomationProperties.AutomationId="FilterSummary" Text="{x:Bind FilterText, Mode=OneWay}" Foreground="{StaticResource Primary_70}" FontSize="{StaticResource TextSmall}"  VerticalAlignment="Center" />
-                <HyperlinkButton NavigateUri="https://mic.cognirush.com/docs/windows/file-selection-filters-quick-guide/" FontSize="{StaticResource TextXSmall}"  VerticalAlignment="Center">Need help setting filters?</HyperlinkButton>
+                <HyperlinkButton NavigateUri="https://mic.cognirush.com/docs/windows/file-selection-filters-quick-guide/" FontSize="{StaticResource TextXSmall}"  VerticalAlignment="Center" Content="{x:Bind core:Texts.FilterHelp}" />
             </StackPanel>
         </StackPanel>
     </ScrollView>

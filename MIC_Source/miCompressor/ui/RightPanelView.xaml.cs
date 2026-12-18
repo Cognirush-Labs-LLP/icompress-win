@@ -1,4 +1,5 @@
 using miCompressor.viewmodel;
+using miCompressor.core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
@@ -25,11 +26,12 @@ public sealed partial class RightPanelView : UserControl
             {
                 var dialog = new ContentDialog
                 {
-                    Title = "Select Output Folder",
-                    Content = "You need to select output folder to store compressed images.",
-                    PrimaryButtonText = "Select Output Folder",
-                    CloseButtonText = "Cancel",
+                    Title = Texts.SelectOutputFolder,
+                    Content = Texts.SelectOutputFolderMessage,
+                    PrimaryButtonText = Texts.SelectOutputFolder,
+                    CloseButtonText = Texts.Cancel,
                     DefaultButton = ContentDialogButton.Primary,
+                    Language = AppLanguage.Shown,
                     XamlRoot = ((FrameworkElement)this.Content).XamlRoot
                 };
 
@@ -68,9 +70,10 @@ public sealed partial class RightPanelView : UserControl
     {
         ContentDialog dialog = new()
         {
-            Title = "Nothing to Compress.",
-            Content = "You have not selected any image for compression. Happens if you, \n 1. Unchecked all selected Images. \n 2. Forget to add Images for compression. \n 3. Forgot to check Sub-Folders option.",
-            CloseButtonText = "OK",
+            Title = Texts.NothingToCompress,
+            Content = Texts.NothingToCompressMessage,
+            CloseButtonText = Texts.Ok,
+            Language = AppLanguage.Shown,
             XamlRoot = App.MainWindow!.Content.XamlRoot
         };
 
@@ -81,9 +84,10 @@ public sealed partial class RightPanelView : UserControl
     {
         ContentDialog dialog = new()
         {
-            Title = "Output Setting Needs a Relook",
+            Title = Texts.OutputSettingError,
             Content = ErrorText,
-            CloseButtonText = "OK",
+            CloseButtonText = Texts.Ok,
+            Language = AppLanguage.Shown,
             XamlRoot = App.MainWindow!.Content.XamlRoot
         };
 

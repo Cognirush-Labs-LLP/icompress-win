@@ -434,7 +434,7 @@ namespace miCompressor.ui.viewmodel
                 if (FileInfo != null)
                     return FileInfo.FileSizeToShow;
                 if (FileSizeInBytes != SelectedFileSizeInBytes)
-                    return $"{HumanReadable.FileSize(fileSize: SelectedFileSizeInBytes)} of {HumanReadable.FileSize(fileSize: FileSizeInBytes)}";
+                    return string.Format(Texts.CountOfTotal, HumanReadable.FileSize(fileSize: SelectedFileSizeInBytes), HumanReadable.FileSize(fileSize: FileSizeInBytes));
                 else
                     return $"{HumanReadable.FileSize(fileSize: FileSizeInBytes)}";
             }
@@ -512,7 +512,7 @@ namespace miCompressor.ui.viewmodel
             get
             {
                 if (ImageFileCount != SelectedFileCount)
-                    return $"{SelectedFileCount} of {ImageFileCount}";
+                    return string.Format(Texts.CountOfTotal, SelectedFileCount, ImageFileCount);
                 return $"{ImageFileCount}";
             }
         }

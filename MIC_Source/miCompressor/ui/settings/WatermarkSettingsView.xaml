@@ -3,6 +3,7 @@
     x:Class="miCompressor.ui.WatermarkSettingsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:miCompressor.core"
     xmlns:ui="using:miCompressor.ui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -29,7 +30,7 @@
 
         <!-- Watermark image selection -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0" VerticalAlignment="Center">
-            <TextBlock Text="Watermark Image:" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkImage}" VerticalAlignment="Center"/>
             <TextBox
                 x:Name="WatermarkPathBox"
                 Text="{x:Bind WatermarkPath, Mode=TwoWay}"
@@ -41,7 +42,7 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="0,10,0,0" Padding="10" Background="#11444444" >
-            <TextBlock Margin="0,0,0,10" FontStyle="Italic">Preview</TextBlock>
+            <TextBlock Margin="0,0,0,10" FontStyle="Italic" Text="{x:Bind core:Texts.Preview}" />
             <!-- Preview area: colored rectangle with watermark overlay -->
             <Border
             x:Name="PreviewBorder"
@@ -60,7 +61,7 @@
                     MaxWidth="{Binding ElementName=PreviewBorder, Path=ActualWidth, Converter={StaticResource PercentageConverter}, ConverterParameter=0.7}"/>
                     <TextBlock
                     x:Name="ErrorText"
-                    Text="Error: watermark image not found"
+                    Text="{x:Bind core:Texts.WatermarkNotFound}"
                     Foreground="Red"
                     Visibility="Collapsed"
                     HorizontalAlignment="Center"
@@ -71,7 +72,7 @@
 
             <!-- Color selection bar -->
             <StackPanel Orientation="Horizontal" Margin="0,10,0,0" >
-                <TextBlock Text="Test with Image Color" VerticalAlignment="Center"/>
+                <TextBlock Text="{x:Bind core:Texts.WatermarkTestColor}" VerticalAlignment="Center"/>
                 <ItemsControl ItemsSource="{x:Bind AvailableBackgroundBrushes}" Margin="10,0,0,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -95,7 +96,7 @@
         </StackPanel>
         <!-- Opacity slider -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
-            <TextBlock Text="Opacity" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkOpacity}" VerticalAlignment="Center"/>
             <Slider
                 x:Name="OpacitySlider"
                 Minimum="0"
@@ -111,7 +112,7 @@
         
         <!-- MinDimension -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
-            <TextBlock Text="Apply if image height &amp; width is" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkMinSizeBefore}" VerticalAlignment="Center"/>
             <NumberBox
                 x:Name="MinDimensionBox"
                 NumberFormatter="{x:Bind ui:RegionNumberFormatter.Thousands}"
@@ -119,12 +120,12 @@
                 Minimum="0"
                 Width="70"
                 Margin="8,0"/>
-            <TextBlock Text="pixels or more" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkMinSizeAfter}" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
 
         <!-- MaxHeightPercentage -->
         <StackPanel Grid.Row="5 " Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
-            <TextBlock Text="Take maximum" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkMaxHeightBefore}" VerticalAlignment="Center"/>
             <NumberBox
                 x:Name="MaxHeightPercentageBox"
                 NumberFormatter="{x:Bind ui:RegionNumberFormatter.Decimals}"
@@ -133,9 +134,9 @@
                 Maximum="100"
                 Width="70"
                 Margin="8,0"/>
-            <TextBlock Text="% height" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <TextBlock Text="{x:Bind core:Texts.WatermarkMaxHeightAfter}" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
-        <TextBlock  Margin="0,10,0,0" FontSize="12" Grid.Row="6" Opacity="0.5">NOTE: GIF🡒GIF or GIF🡒PNG doesn't support watermark on it.</TextBlock>
+        <TextBlock  Margin="0,10,0,0" FontSize="12" Grid.Row="6" Opacity="0.5" Text="{x:Bind core:Texts.WatermarkGifNote}" />
     </Grid>
     </ScrollViewer>
 </UserControl>

@@ -43,7 +43,13 @@ namespace miCompressor
         /// <summary>
         /// Holds shared state information between views. 
         /// </summary>
-        public static MasterState CurrentState = new();
+        public static MasterState CurrentState;
+
+        static App()
+        {
+            AppLanguage.Apply();
+            CurrentState = new();
+        }
 
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code

@@ -21,7 +21,7 @@ namespace miCompressor
             this.Title = $"Mass Image Compressor {CodeConsts.ShortVersion}";
             this.AppWindow.SetIcon("Assets/mic_win_4.ico");
 
-            this.Content = new MasterView();
+            this.Content = new MasterView { Language = AppLanguage.Shown };
          
             this.SizeChanged += (sender, args) => PersistentSettings.SaveWindowSize(this);
             this.Closed += MainWindow_Closed;

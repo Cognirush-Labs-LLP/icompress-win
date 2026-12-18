@@ -64,6 +64,7 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `menu` / `menu:<shot>` | Right-clicks the file's row, prints the menu, and optionally takes a screenshot of it |
 | `hover:<text>` | Moves the real mouse over a visible text, such as `hover:photo.jpg` with Thumb On Mouse. Use `screen:` afterwards, as `shot:` misses the popup |
 | `scroll:<file name>` | Scrolls the compression list to a file's row. Rows far outside the view don't exist yet, so go in steps |
+| `language:<menu item>` | Picks a language on the start screen, such as `language:简体中文` or `language:Use Windows language`, and follows the app through its restart. The list must be empty (`"click:Remove All"` first) |
 | `compress` | Clicks Compress All |
 | `finish` | Waits for the batch to end, accepting the warnings page if it appears |
 | `waitfile:<path>` | Waits up to 60 seconds for an output file |
@@ -88,6 +89,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-imag
 
 - `-CleanConfig`: start with default settings instead of the saved ones. They're restored afterwards as usual.
 - `-Region <code>`: run with another Windows regional format (decimal separator, dates, casing), such as `de-DE`, `ru-RU` or `tr-TR`. The display language stays the same. It changes the user's own Windows setting while the app runs, saves it first to `<OutDir>\region.backup.reg` and restores it afterwards. If a run is killed, the next run restores it.
+- `-Language <code>`: start in that language, such as `en` or `zh-Hans`, or `windows` for the Windows language. Keep writing steps in English, such as `"format:Keep Same"`: the driver looks up the translation in `lang`. Text that the driver prints is as shown in the app.
 - `-Exe <path>`: run a different build.
 - `-OutDir <folder>`: use a different folder than `%TEMP%\mic-driver`.
 
@@ -106,6 +108,14 @@ Run one test class:
 ```powershell
 dotnet test MIC_Source\miCompressor.IntegrationTests\miCompressor.IntegrationTests.csproj -p:Platform=x64 --filter "FullyQualifiedName~IcoOutputTests"
 ```
+
+## Texts and translations
+
+Every text the app shows is in `MIC_Source\miCompressor\lang`: `meta.csv` holds the English and notes for translators, and each language has `<Language>_<code>.csv`, such as `Chinese-Simplified_zh-Hans.csv`. The build runs `lang\build-texts.ps1`, which writes `core\texts\Texts.cs`, adds new texts to each language's file, and embeds the texts in the app. How to add a text is in `lang\practice.md`.
+
+Use a text as `{x:Bind core:Texts.Name}` in XAML or `Texts.Name` in code, with `string.Format` if it has a `{0}`. `TextsTests` checks the translations. Don't bind a text that code also sets in a constructor, as the binding runs later and overwrites it. A `ContentDialog` needs `Language = AppLanguage.Shown`, or Chinese characters in it come from mixed fonts.
+
+To add a language: add `<Language>_<code>.csv` to `lang` with the header `"Key","English","Translation","Verified by human","Notes"` (the build fills in the rows), a menu item in `EmptyFilesView.xaml`, a `<Resource>` in `Package.appxmanifest`, the language in `TextsTests.Languages`, and a link in `lang\README.md`.
 
 ## Gotchas
 

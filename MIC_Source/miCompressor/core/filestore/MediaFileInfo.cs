@@ -127,7 +127,7 @@ namespace miCompressor.core
                 if (FileSize == 0)
                     return " -- ";
                 if (CompressedFileSize == 0)
-                    return "Click \"Compressed\" (Ctrl + T) To Estimate/Toggle";
+                    return Texts.PreviewClickCompressed;
                 
                 var reducedPercentage = 100.0 - (100.0 * (double)CompressedFileSize / (double)FileSize);
 
@@ -514,7 +514,7 @@ namespace miCompressor.core
 
             if (outputMeta == null)
             {
-                CompressedFileDimensionToShow = $" - Compression Failed - ";
+                CompressedFileDimensionToShow = Texts.PreviewCompressionFailed;
 
                 // The output file might be corrupt
                 if (ShouldCopyOriginal(expectedWidth, expectedHeight, outputPath))

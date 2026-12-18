@@ -75,7 +75,7 @@ namespace miCompressor.ui
                 return;
             }
             e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
-            e.DragUIOverride.Caption = "Add to Selection";
+            e.DragUIOverride.Caption = Texts.DropToAdd;
         }
 
         private async void MasterView_Drop(object sender, DragEventArgs e)
@@ -109,7 +109,7 @@ namespace miCompressor.ui
                 // Show warning message if unsupported files were ignored
                 if (unsupportedFiles.Any())
                 {
-                    ShowWarning($"Files with extensions {string.Join(", ", unsupportedFiles.Select(f => Path.GetExtension(f)))} were ignored as they are unsupported.");
+                    ShowWarning(string.Format(Texts.UnsupportedExtensionsIgnored, string.Join(", ", unsupportedFiles.Select(f => Path.GetExtension(f)))));
                 }
             } 
             catch

@@ -109,7 +109,7 @@ namespace miCompressor.ui
             get
             {
                 int count = ImageEditStore.ResizeOverrideCount;
-                return count == 1 ? "1 cropped image is excluded from resize." : $"{count} cropped images are excluded from resize.";
+                return count == 1 ? Texts.ResizeExcludesOneCropped : string.Format(Texts.ResizeExcludesCropped, count);
             }
         }
 

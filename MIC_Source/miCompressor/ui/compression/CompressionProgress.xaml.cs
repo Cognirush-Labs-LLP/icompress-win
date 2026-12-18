@@ -61,8 +61,8 @@ namespace miCompressor.ui
 
         public bool ShowErrorOrWarningView => ShowErrorView || ShowWarningView || warningAndError.HasPreCompressionWarnings;
 
-        private string ErrorText => $"Errors ({warningAndError.ErrorCount})";
-        private string WarningText => $"Warnings ({warningAndError.WarningCount})";
+        private string ErrorText => string.Format(Texts.Errors, warningAndError.ErrorCount);
+        private string WarningText => string.Format(Texts.Warnings, warningAndError.WarningCount);
 
 
         private bool ShowBackButton => _showErrorView || _showWarningView || !vm.CompressionInProgress;
@@ -126,10 +126,10 @@ namespace miCompressor.ui
 
                 CompressionProgressVisuals = new()
                 {
-                    new() { Label="Remaining", Value=remaining, Color = Color.FromArgb(255, 217, 217, 92) },
-                    new() { Label="Processed", Value=vm.TotalFilesCompressed, Color = Color.FromArgb(255, 92, 184, 92) },
-                    new() { Label="Failed", Value=vm.TotalFilesFailedToCompress, Color = Color.FromArgb(255,  217, 92, 108) },
-                    new() { Label="Cancelled", Value= vm.TotalFilesCancelled, Color = Color.FromArgb(255,  92, 128, 217) },
+                    new() { Label=Texts.Remaining, Value=remaining, Color = Color.FromArgb(255, 217, 217, 92) },
+                    new() { Label=Texts.Processed, Value=vm.TotalFilesCompressed, Color = Color.FromArgb(255, 92, 184, 92) },
+                    new() { Label=Texts.Failed, Value=vm.TotalFilesFailedToCompress, Color = Color.FromArgb(255,  217, 92, 108) },
+                    new() { Label=Texts.Cancelled, Value= vm.TotalFilesCancelled, Color = Color.FromArgb(255,  92, 128, 217) },
                 };
 
                 OnPropertyChanged(nameof(ShowOutputFolderLink));
@@ -145,7 +145,7 @@ namespace miCompressor.ui
 
         private async void CancelButton_Click(object sender, RoutedEventArgs e)
         {
-            CancelButton.Label = "Canceling, please wait...";
+            CancelButton.Label = Texts.Canceling;
             if (ShowErrorView)
                 ShowErrorView = false;
             else if (ShowWarningView)
@@ -164,7 +164,7 @@ namespace miCompressor.ui
             else
             {
                 App.CurrentState.ShowCompressionProgress = false;
-                CancelButton.Label = "Cancel";
+                CancelButton.Label = Texts.Cancel;
             }
         }
 

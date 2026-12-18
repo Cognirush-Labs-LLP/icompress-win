@@ -90,28 +90,28 @@
                             <TextBlock Text="{x:Bind Dimensions, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource TextBlockSmall}" Margin="10,0,10,0" Foreground="{StaticResource Acccent_70}" />
 
                             <TextBlock Text="{x:Bind FileSize, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource TextBlockSmall}" Foreground="{StaticResource Acccent_70}" Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            <TextBlock Text="Edited" VerticalAlignment="Center" Style="{StaticResource TextBlockSmall}" Margin="10,0,0,0" Foreground="{StaticResource Acccent_100}" Visibility="{x:Bind IsEdited, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            <TextBlock Text="{x:Bind core:Texts.Edited}" VerticalAlignment="Center" Style="{StaticResource TextBlockSmall}" Margin="10,0,0,0" Foreground="{StaticResource Acccent_100}" Visibility="{x:Bind IsEdited, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <!-- "Preview" Link (Only for Files) -->
                             <!--<HyperlinkButton Content="Preview" FontSize="12" Padding="4"
                                      Margin="20,-4,0,-4" Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding Data.ShowPreviewCommand, Source={StaticResource ThisObj}}" CommandParameter="{x:Bind FileInfo}" />-->
 
-                            <HyperlinkButton Content="Preview" FontSize="12" Padding="4"
+                            <HyperlinkButton Content="{x:Bind core:Texts.Preview}" FontSize="12" Padding="4"
          Margin="20,-4,0,-4" Command="{Binding Data.ShowAnyPreviewCommand, Source={StaticResource ThisObj}, x:SuppressXamlTrimWarnings=True}" CommandParameter="{Binding}"
          Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" />
 
-                            <HyperlinkButton Content="Edit" FontSize="12" Padding="4"
+                            <HyperlinkButton Content="{x:Bind core:Texts.Edit}" FontSize="12" Padding="4"
          Margin="4,-4,0,-4" Command="{Binding Data.ShowEditCommand, Source={StaticResource ThisObj}, x:SuppressXamlTrimWarnings=True}" CommandParameter="{x:Bind ImageToEdit}"
          Visibility="{x:Bind CanOfferEdit, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                             <StackPanel.ContextFlyout>
                                 <MenuFlyout>
-                                    <MenuFlyoutItem Text="Open File Location"
+                                    <MenuFlyoutItem Text="{x:Bind core:Texts.OpenFileLocation}"
                                         Click="OpenFile_Click"
                                         Visibility="{x:Bind IsImage, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                    <MenuFlyoutItem Text="Open in Explorer"
+                                    <MenuFlyoutItem Text="{x:Bind core:Texts.OpenInExplorer}"
                                         Click="OpenFolderInExplorer_Click"
                                         Visibility="{x:Bind IsFolder, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                    <MenuFlyoutItem Text="Show Compression Preview"
+                                    <MenuFlyoutItem Text="{x:Bind core:Texts.ShowCompressionPreview}"
                                         Click="OpenCompressionPreview"
                                         Visibility="{Binding Data.IsIconOutput, Source={StaticResource CurrentState}, x:SuppressXamlTrimWarnings=True, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
                                 </MenuFlyout>

@@ -3,6 +3,7 @@
     x:Class="miCompressor.ui.OutputFileSettingsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:miCompressor.core"
     xmlns:local="using:miCompressor.ui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -25,9 +26,9 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="OUTPUT IMAGE SETTINGS" Margin="10, 10, 10, 0" Style="{StaticResource SettingsHeading}"/>
+        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="{x:Bind core:Texts.OutputImageSettings}" Margin="10, 10, 10, 0" Style="{StaticResource SettingsHeading}"/>
 
-        <TextBlock Name="OutputFormatTextblock" VerticalAlignment="Center" Grid.Column="0" Grid.Row="1" Text="Format" Margin="0, 10, 0, 5"/>
+        <TextBlock Name="OutputFormatTextblock" VerticalAlignment="Center" Grid.Column="0" Grid.Row="1" Text="{x:Bind core:Texts.Format}" Margin="0, 10, 0, 5"/>
         <!-- DisplayMemberPath items (OutputFormatItem) carry [GeneratedBindableCustomProperty] for native AOT. -->
         <ComboBox Name="OutputFormatCombobox" x:SuppressXamlTrimWarnings="True" Grid.Column="1" Grid.Row="1" SelectedItem="{x:Bind SelectedOutputFormatItem, Mode=TwoWay}"
                   ItemsSource="{x:Bind OutputFormats}" 
@@ -35,26 +36,26 @@
                   HorizontalAlignment="Stretch" 
                   Margin="0,10,0,5"/>
 
-        <CheckBox Grid.Column="1" Grid.Row="2" Content="Keep Created/Modified Time" MinWidth="80" FontSize="12" VerticalContentAlignment="Center" IsChecked="{x:Bind OutputSettings.RetainDateTime, Mode=TwoWay}" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" />
+        <CheckBox Grid.Column="1" Grid.Row="2" Content="{x:Bind core:Texts.KeepTime}" MinWidth="80" FontSize="12" VerticalContentAlignment="Center" IsChecked="{x:Bind OutputSettings.RetainDateTime, Mode=TwoWay}" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" />
 
-        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="3" Text="Metadata" Margin="0, 0, 10,0" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
-        <ToggleSwitch AutomationProperties.AutomationId="MetadataSwitch" Grid.Column="1" Grid.Row="3" IsOn="{x:Bind OutputSettings.CopyMetadata, Mode=TwoWay}" OnContent="Copy" OffContent="Do Not Copy" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
+        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="3" Text="{x:Bind core:Texts.Metadata}" Margin="0, 0, 10,0" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
+        <ToggleSwitch AutomationProperties.AutomationId="MetadataSwitch" Grid.Column="1" Grid.Row="3" IsOn="{x:Bind OutputSettings.CopyMetadata, Mode=TwoWay}" OnContent="{x:Bind core:Texts.MetadataCopy}" OffContent="{x:Bind core:Texts.MetadataDoNotCopy}" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}"/>
 
 
         <Border Grid.Column="1" Grid.Row="4" Visibility="{x:Bind CurrentState.IsIconOutput, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}">
             <StackPanel Visibility="{x:Bind OutputSettings.CopyMetadata, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <CheckBox Content="Skip Sensitive Metadata" MinWidth="80" FontSize="12" VerticalContentAlignment="Center" IsChecked="{x:Bind OutputSettings.SkipSensitiveMetadata, Mode=TwoWay}"  />
+                <CheckBox Content="{x:Bind core:Texts.SkipSensitiveMetadata}" MinWidth="80" FontSize="12" VerticalContentAlignment="Center" IsChecked="{x:Bind OutputSettings.SkipSensitiveMetadata, Mode=TwoWay}"  />
 
-                <TextBlock Text="Copying XMP/IPTC not supported when skipping sensitive metadata" FontSize="{StaticResource TextSmall}" TextWrapping="Wrap" Foreground="{StaticResource Primary_50}" Visibility="{x:Bind XMP_IPTC_CopySupported, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" MinHeight="34" />
+                <TextBlock Text="{x:Bind core:Texts.XmpIptcNotCopied}" FontSize="{StaticResource TextSmall}" TextWrapping="Wrap" Foreground="{StaticResource Primary_50}" Visibility="{x:Bind XMP_IPTC_CopySupported, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" MinHeight="34" />
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" MinHeight="34" Visibility="{x:Bind XMP_IPTC_CopySupported, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <CheckBox Content="Copy XMP" MinWidth="100" IsChecked="{x:Bind OutputSettings.CopyXMP, Mode=TwoWay}" VerticalContentAlignment="Center" FontSize="12" />
-                    <CheckBox Content="Copy IPTC" IsChecked="{x:Bind OutputSettings.CopyIPTC, Mode=TwoWay}" VerticalContentAlignment="Center" FontSize="12" />
+                    <CheckBox Content="{x:Bind core:Texts.CopyXmp}" MinWidth="100" IsChecked="{x:Bind OutputSettings.CopyXMP, Mode=TwoWay}" VerticalContentAlignment="Center" FontSize="12" />
+                    <CheckBox Content="{x:Bind core:Texts.CopyIptc}" IsChecked="{x:Bind OutputSettings.CopyIPTC, Mode=TwoWay}" VerticalContentAlignment="Center" FontSize="12" />
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="6" Text="RENAME OUTPUT IMAGE" Margin="10, 10, 10, 10" Style="{StaticResource SettingsHeading}"/>
+        <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="6" Text="{x:Bind core:Texts.RenameOutputImage}" Margin="10, 10, 10, 10" Style="{StaticResource SettingsHeading}"/>
 
 
         <Grid Name="FileNameOperationsUI" Grid.Column="0" Grid.Row="7" Grid.ColumnSpan="2" ColumnSpacing="6" RowSpacing="6">
@@ -73,16 +74,16 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="0" Text="Suffix"/>
-            <TextBox AutomationProperties.AutomationId="SuffixBox" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="0" PlaceholderText="- none -"  Text="{x:Bind OutputSettings.Suffix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
+            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="0" Text="{x:Bind core:Texts.Suffix}"/>
+            <TextBox AutomationProperties.AutomationId="SuffixBox" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="0" PlaceholderText="{x:Bind core:Texts.RenameNone}"  Text="{x:Bind OutputSettings.Suffix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
 
-            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="1" Text="Prefix" />
-            <TextBox AutomationProperties.AutomationId="PrefixBox" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" PlaceholderText="- none -"  Text="{x:Bind OutputSettings.Prefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
+            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="1" Text="{x:Bind core:Texts.Prefix}" />
+            <TextBox AutomationProperties.AutomationId="PrefixBox" Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" PlaceholderText="{x:Bind core:Texts.RenameNone}"  Text="{x:Bind OutputSettings.Prefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
 
-            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="3" Text="Replace" />
-            <TextBox AutomationProperties.AutomationId="ReplaceFromBox" Grid.Column="1" Grid.Row="3" PlaceholderText="- none -"  Text="{x:Bind OutputSettings.ReplaceFrom, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
-            <TextBlock VerticalAlignment="Center" Grid.Column="2" Grid.Row="3" Text="To" />
-            <TextBox AutomationProperties.AutomationId="ReplaceToBox" Grid.Column="3" Grid.Row="3" PlaceholderText="- none -"  Text="{x:Bind OutputSettings.ReplaceTo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
+            <TextBlock VerticalAlignment="Center" Grid.Column="0" Grid.Row="3" Text="{x:Bind core:Texts.Replace}" />
+            <TextBox AutomationProperties.AutomationId="ReplaceFromBox" Grid.Column="1" Grid.Row="3" PlaceholderText="{x:Bind core:Texts.RenameNone}"  Text="{x:Bind OutputSettings.ReplaceFrom, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
+            <TextBlock VerticalAlignment="Center" Grid.Column="2" Grid.Row="3" Text="{x:Bind core:Texts.ReplaceTo}" />
+            <TextBox AutomationProperties.AutomationId="ReplaceToBox" Grid.Column="3" Grid.Row="3" PlaceholderText="{x:Bind core:Texts.RenameNone}"  Text="{x:Bind OutputSettings.ReplaceTo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  VerticalAlignment="Center" />
         </Grid>
     </Grid>
 </UserControl>

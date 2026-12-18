@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:miCompressor.ui"
+    xmlns:core="using:miCompressor.core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
@@ -20,12 +21,12 @@
 
         <Border BorderThickness="2" BorderBrush="Gray" CornerRadius="10" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="0"  Opacity="0.7">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="10">
-                <TextBlock Text="Compress, Convert &amp; Resize Images/Photos in Bulk"
+                <TextBlock Text="{x:Bind core:Texts.StartTitle}"
                     FontSize="{StaticResource TextMedium}"
                     TextWrapping="WrapWholeWords"
                     Foreground="{StaticResource Primary_50}"
                     TextAlignment="Center"/>
-                <TextBlock Text="Drag &amp; Drop Images or Folders"
+                <TextBlock Text="{x:Bind core:Texts.StartDrop}"
                     FontSize="{StaticResource TextXLarge}"
                     FontWeight="Thin"
                            HorizontalAlignment="Center"
@@ -35,21 +36,35 @@
             </StackPanel>
         </Border>
         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Grid.Row="1" Margin="10" Spacing="5">
-            <TextBlock HorizontalAlignment="Center" FontWeight="Light" FontSize="{StaticResource TextLarge}" Opacity="0.3">PURE SOFTWARE! NO BLOAT, NO TELEMETRY, NO LIMITS.</TextBlock>
-            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Opacity="0.5">Supported Input Images</TextBlock>
+            <TextBlock HorizontalAlignment="Center" FontWeight="Light" FontSize="{StaticResource TextLarge}" Opacity="0.3" Text="{x:Bind core:Texts.StartSlogan}" />
+            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Opacity="0.5" Text="{x:Bind core:Texts.StartSupportedImages}" />
             <TextBlock Text="{x:Bind SupportedExtensionsInCaps}" HorizontalAlignment="Center" TextAlignment="Center" FontWeight="Normal" Opacity="0.8" TextWrapping="Wrap" />
         </StackPanel>
         <Border Grid.Row="2" Style="{StaticResource LineSeparatorStyle}" />
         <StackPanel  Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
-            <TextBlock Text="Need Help?" VerticalAlignment="Center" />
-            <HyperlinkButton NavigateUri="https://mic.cognirush.com/contact-us/?operating-system=Windows">🖂 Contact Us</HyperlinkButton>
+            <TextBlock Text="{x:Bind core:Texts.NeedHelp}" VerticalAlignment="Center" />
+            <HyperlinkButton NavigateUri="https://mic.cognirush.com/contact-us/?operating-system=Windows" Content="{x:Bind core:Texts.ContactUsWithIcon}" />
+            <DropDownButton AutomationProperties.AutomationId="LanguageButton" AutomationProperties.Name="{x:Bind core:Texts.Language}" ToolTipService.ToolTip="{x:Bind core:Texts.Language}" Background="Transparent" BorderThickness="0" Margin="20,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE774;" FontSize="{StaticResource TextMedium}" />
+                    <TextBlock Text="{x:Bind core:Texts.LanguageName}" />
+                </StackPanel>
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="Top">
+                        <RadioMenuFlyoutItem Tag="" Text="{x:Bind core:Texts.UseWindowsLanguage}" IsChecked="{x:Bind core:AppLanguage.IsSaved('')}" Click="Language_Click" />
+                        <MenuFlyoutSeparator />
+                        <RadioMenuFlyoutItem Tag="en" Text="English" IsChecked="{x:Bind core:AppLanguage.IsSaved('en')}" Click="Language_Click" />
+                        <RadioMenuFlyoutItem Tag="zh-Hans" Text="简体中文" IsChecked="{x:Bind core:AppLanguage.IsSaved('zh-Hans')}" Click="Language_Click" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
         </StackPanel>
         <StackPanel  Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center">
-            <TextBlock Text="Software Version: " VerticalAlignment="Center" FontSize="{StaticResource TextSmall}" Foreground="{StaticResource Primary_50}" />            
+            <TextBlock Text="{x:Bind core:Texts.SoftwareVersion}" VerticalAlignment="Center" FontSize="{StaticResource TextSmall}" Foreground="{StaticResource Primary_50}" />            
             <TextBlock Text="{x:Bind AppVersion}" VerticalAlignment="Center" Margin="5,0,20,0" FontSize="{StaticResource TextSmall}" Foreground="{StaticResource Primary_50}"/>
-            <HyperlinkButton NavigateUri="https://sourceforge.net/projects/icompress/" Visibility="{x:Bind UpdateAvailable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" Background="{StaticResource Red_20}" >Update Now!</HyperlinkButton>
-            <HyperlinkButton NavigateUri="https://mic.cognirush.com/terms-and-condition-for-windows-version/" FontSize="{StaticResource TextXSmall}" Opacity="0.5">T&amp;C</HyperlinkButton>
-            <HyperlinkButton NavigateUri="https://mic.cognirush.com/privacy-policy-mic-windows-os/" FontSize="{StaticResource TextXSmall}" Opacity="0.5">Privacy</HyperlinkButton>
+            <HyperlinkButton NavigateUri="https://sourceforge.net/projects/icompress/" Visibility="{x:Bind UpdateAvailable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" Background="{StaticResource Red_20}" Content="{x:Bind core:Texts.UpdateNow}" />
+            <HyperlinkButton NavigateUri="https://mic.cognirush.com/terms-and-condition-for-windows-version/" FontSize="{StaticResource TextXSmall}" Opacity="0.5" Content="{x:Bind core:Texts.TermsAndConditions}" />
+            <HyperlinkButton NavigateUri="https://mic.cognirush.com/privacy-policy-mic-windows-os/" FontSize="{StaticResource TextXSmall}" Opacity="0.5" Content="{x:Bind core:Texts.Privacy}" />
             <!--<HyperlinkButton NavigateUri="https://github.com/Cognirush-Labs-LLP/icompress-win" FontSize="{StaticResource TextXSmall}" Opacity="0.5">Code</HyperlinkButton>-->
         </StackPanel>
     </Grid>

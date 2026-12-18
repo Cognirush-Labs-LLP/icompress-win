@@ -102,11 +102,11 @@ namespace miCompressor.ui
             switch (OutputSettings.OutputLocationSettings)
             {
                 case OutputLocationSetting.ReplaceOriginal:
-                    SuggestionTextBlock.Text = "Original files will be lost. Keep backup.";
+                    SuggestionTextBlock.Text = Texts.OriginalsWillBeLost;
                     break;
                 case OutputLocationSetting.SameFolderWithFileNameSuffix:
                     if (string.IsNullOrWhiteSpace(OutputSettings.Prefix) && string.IsNullOrWhiteSpace(OutputSettings.Suffix))
-                        SuggestionTextBlock.Text = "Provide Prefix/Suffix in settings panel 🡒 ";
+                        SuggestionTextBlock.Text = Texts.ProvidePrefixOrSuffix;
                     else
                         SuggestionTextBlock.Text = "";
                     break;
@@ -178,7 +178,7 @@ namespace miCompressor.ui
             if (String.IsNullOrWhiteSpace(FoderPathTextBox.Text))
             {
                 OutputSettings.OutputFolder = String.Empty;
-                FolderPathError = "Provide output folder path.";
+                FolderPathError = Texts.ProvideOutputFolder;
                 OnPropertyChanged(nameof(FolderPathError));
                 return;
             }

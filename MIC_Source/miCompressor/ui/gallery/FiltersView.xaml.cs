@@ -105,11 +105,11 @@ namespace miCompressor.ui
         public string KB => FileSizeUnit.KB.GetDescription();
         public string MB => FileSizeUnit.MB.GetDescription();
 
-        public string Contains = "Contains";
-        public string StartsWith = "Starts With";
-        public string EndsWith = "Ends With";
-        public string NameGlob = "Glob";
-        public string NameRegex = "Regex";
+        public string Contains = Texts.FilterContains;
+        public string StartsWith = Texts.FilterStartsWith;
+        public string EndsWith = Texts.FilterEndsWith;
+        public string NameGlob = Texts.FilterGlob;
+        public string NameRegex = Texts.FilterRegex;
 
         public string FilterText = "";
 

@@ -29,11 +29,6 @@ public enum PostCompressionWarningType
     FileFormatChanged,
 
     /// <summary>
-    /// Some file already existed which is overwritten. If user selected to replace original file, this warning will not be shown as it is expected.
-    /// </summary>
-    FileOverwritten,
-
-    /// <summary>
     /// Animation might be lost if we try to convert animated images into format that doesn't support animation (such as JPEG, TIFF).
     /// </summary>
     AnimationLost,
@@ -138,11 +133,10 @@ public static class EnumDescriptionProvider<T> where T : Enum
         {
             var map = new Dictionary<PostCompressionWarningType, string>
                 {
-                    { PostCompressionWarningType.FileSizeIncreased, "File size increased after compression. Cannot use original file as dimension or output format is changed." },
-                    { PostCompressionWarningType.UsedOriginalFile, "Used original file because the compressed file was larger than the original." },
-                    { PostCompressionWarningType.FileFormatChanged, "File format changed as the selected original format is not supported in output." },
-                    { PostCompressionWarningType.FileOverwritten, "Existing file was overwritten, looks unintentional." },
-                    { PostCompressionWarningType.AnimationLost, "Animation lost when converting an animated image to a format that does not support animation." }
+                    { PostCompressionWarningType.FileSizeIncreased, Texts.WarningSizeIncreased },
+                    { PostCompressionWarningType.UsedOriginalFile, Texts.WarningUsedOriginal },
+                    { PostCompressionWarningType.FileFormatChanged, Texts.WarningFormatChanged },
+                    { PostCompressionWarningType.AnimationLost, Texts.WarningAnimationLost }
                 };
 
             foreach (var kvp in map)
@@ -152,9 +146,9 @@ public static class EnumDescriptionProvider<T> where T : Enum
         {
             var map = new Dictionary<PreCompressionWarningType, string>
                 {
-                    { PreCompressionWarningType.FileAlreadyExists, "Destination file already exists. You may choose to overwrite or cancel." },
-                    { PreCompressionWarningType.FileFormatChanged, "File format will changed as the selected original format is not supported in output." },
-                    { PreCompressionWarningType.LoosingOriginalImage, "Output location matches input, risking loss of the original file - looks unintentional" }
+                    { PreCompressionWarningType.FileAlreadyExists, Texts.WarningAlreadyExists },
+                    { PreCompressionWarningType.FileFormatChanged, Texts.WarningFormatWillChange },
+                    { PreCompressionWarningType.LoosingOriginalImage, Texts.WarningLosingOriginal }
                 };
 
             foreach (var kvp in map)
@@ -164,10 +158,10 @@ public static class EnumDescriptionProvider<T> where T : Enum
         {
             var map = new Dictionary<CompressionErrorType, string>
                 {
-                    { CompressionErrorType.None, "No error occurred during compression." },
-                    { CompressionErrorType.FailedToCompress, "Compression failed due to unsupported format features or file corruption." },
-                    { CompressionErrorType.AccessDenied, "Cannot write to the output location. Check folder permissions or Windows Security's Controlled Folder Access." },
-                    { CompressionErrorType.Cancelled, "Compression was canceled." }
+                    { CompressionErrorType.None, Texts.ErrorNone },
+                    { CompressionErrorType.FailedToCompress, Texts.ErrorFailedToCompress },
+                    { CompressionErrorType.AccessDenied, Texts.ErrorAccessDenied },
+                    { CompressionErrorType.Cancelled, Texts.ErrorCancelled }
                 };
 
             foreach (var kvp in map)

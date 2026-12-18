@@ -112,7 +112,7 @@ namespace miCompressor.core
         {
             return format switch
             {
-                OutputFormat.KeepSame => "Keep Same",
+                OutputFormat.KeepSame => Texts.FormatKeepSame,
                 OutputFormat.Jpg => "JPEG",
                 OutputFormat.Png => "PNG",
                 //OutputFormat.Tiff => "TIFF", // Not a good format anymore
@@ -121,7 +121,7 @@ namespace miCompressor.core
                 OutputFormat.avif => "AVIF",
                 OutputFormat.Gif => "GIF",
                 OutputFormat.Jxl => "JPEG XL",
-                OutputFormat.Ico => "Icon"
+                OutputFormat.Ico => Texts.FormatIcon
             };
         }
 
@@ -213,15 +213,15 @@ namespace miCompressor.core
         {
             return strategy switch
             {
-                DimensionReductionStrategy.KeepSame => "Keep Same",
-                DimensionReductionStrategy.Percentage => "Reduce by Percentage",
-                DimensionReductionStrategy.LongEdge => "Max Longest Edge",
-                DimensionReductionStrategy.MaxHeight => "Max Height",
-                DimensionReductionStrategy.MaxWidth => "Max Width",
-                DimensionReductionStrategy.FixedHeight => "Fixed Height",
-                DimensionReductionStrategy.FixedWidth => "Fixed Width",
-                DimensionReductionStrategy.FitInFrame => "Fit in Frame (Print)",
-                DimensionReductionStrategy.FixedInFrame => "Fixed in Frame (Print)",
+                DimensionReductionStrategy.KeepSame => Texts.ResizeKeepSame,
+                DimensionReductionStrategy.Percentage => Texts.ResizePercentage,
+                DimensionReductionStrategy.LongEdge => Texts.ResizeMaxLongestEdge,
+                DimensionReductionStrategy.MaxHeight => Texts.ResizeMaxHeight,
+                DimensionReductionStrategy.MaxWidth => Texts.ResizeMaxWidth,
+                DimensionReductionStrategy.FixedHeight => Texts.ResizeFixedHeight,
+                DimensionReductionStrategy.FixedWidth => Texts.ResizeFixedWidth,
+                DimensionReductionStrategy.FitInFrame => Texts.ResizeFitInFrame,
+                DimensionReductionStrategy.FixedInFrame => Texts.ResizeFixedInFrame,
                 _ => strategy.ToString() // Fallback (should never happen)
             };
         }
@@ -260,10 +260,10 @@ namespace miCompressor.core
         {
             return outputLocationSettings switch
             {
-                OutputLocationSetting.InCompressedFolder => "'Compressed' Folder In Selected Folder",
-                OutputLocationSetting.SameFolderWithFileNameSuffix => "Create Next To Original (with Suffix/Prefix)",
-                OutputLocationSetting.ReplaceOriginal => "Replace Original (Lose Original)",
-                OutputLocationSetting.UserSpecificFolder => "Specify Output Folder"
+                OutputLocationSetting.InCompressedFolder => Texts.LocationCompressedFolder,
+                OutputLocationSetting.SameFolderWithFileNameSuffix => Texts.LocationNextToOriginal,
+                OutputLocationSetting.ReplaceOriginal => Texts.LocationReplaceOriginal,
+                OutputLocationSetting.UserSpecificFolder => Texts.LocationSpecificFolder
             };
         }
     }

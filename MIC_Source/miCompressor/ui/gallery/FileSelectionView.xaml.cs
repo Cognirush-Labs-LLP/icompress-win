@@ -41,7 +41,7 @@ namespace miCompressor.ui
             IsEmptyViewVisible = !App.FileStoreInstance.SelectedPaths.Any();
             App.FileStoreInstance.PropertyChanged += FileStore_PropertyChanged;
 
-            ShowFilterButton.Label = CurrentState.ShowFilterOptions ? "Hide Filters" : "Show Filters";
+            ShowFilterButton.Label = CurrentState.ShowFilterOptions ? Texts.HideFilters : Texts.ShowFilters;
         }
 
         private void FileStore_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -115,7 +115,7 @@ namespace miCompressor.ui
         {
             CurrentState.ShowFilterOptions = !CurrentState.ShowFilterOptions;
 
-            ShowFilterButton.Label = !CurrentState.ShowFilterOptions ? "Show Filters" : "Hide Filters"; // reverse as we just toggled visibility value. 
+            ShowFilterButton.Label = !CurrentState.ShowFilterOptions ? Texts.ShowFilters : Texts.HideFilters; // reverse as we just toggled visibility value. 
         }
 
         private async void AddFolderKeyboardAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
