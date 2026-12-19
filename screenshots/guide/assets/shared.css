@@ -11,6 +11,11 @@
   --font: "Segoe UI Variable Display", "Segoe UI", sans-serif;
 }
 
+/* Chinese pages (<html lang="zh-Hans">): Segoe UI for Latin text and numbers, Microsoft YaHei UI for Chinese.
+   Chinese characters need no tightening, so the headline's negative letter spacing is dropped. */
+html:lang(zh-Hans) { --font: "Segoe UI Variable Display", "Microsoft YaHei UI", sans-serif; }
+html:lang(zh-Hans) .headline { letter-spacing: 0; }
+
 html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
 
 body {

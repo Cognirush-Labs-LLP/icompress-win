@@ -1,6 +1,7 @@
 # Builds the Store trailer from a screen recording and the segments in trailer.psd1 (see ../guide/trailer.md).
 #   powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\compose.ps1
 # Writes out\trailer.mp4 (1920x1080, H.264 + silent AAC, the Store's encoding), out\thumbnail.png and out\hero.png.
+# Another language's trailer: -Config screenshots\trailer\zh-Hans\trailer.psd1, whose Language writes to out\<Language>.
 # Needs ffmpeg on PATH (winget install Gyan.FFmpeg) or -FFmpeg <path to ffmpeg.exe>, and Microsoft Edge.
 param(
     [string]$Config = (Join-Path $PSScriptRoot 'trailer.psd1'),
@@ -18,7 +19,8 @@ $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$en
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $edge) { throw 'Microsoft Edge not found' }
 
-$out = Join-Path $PSScriptRoot 'out'
+$out = if ($cfg.Language) { Join-Path $PSScriptRoot "out\$($cfg.Language)" } else { Join-Path $PSScriptRoot 'out' }
+$lang = if ($cfg.Language) { $cfg.Language } else { 'en' }
 $frames = Join-Path $out 'frames'
 New-Item -ItemType Directory -Force $frames | Out-Null
 $edgeProfile = Join-Path $env:TEMP 'mic-store-render'
@@ -84,7 +86,7 @@ for ($k = 0; $k -lt $cfg.Segments.Count; $k++) {
         $x = $area.X + [math]::Round(($area.W - $w) / 2); $y = $area.Y + [math]::Round(($area.H - $h) / 2)
 
         $png = Join-Path $frames "frame$k.png"
-        Render-Page 'frame.html' $png (@{ step = $s.Step; caption = $s.Caption; x = $x; y = $y; w = $w; h = $h } | ConvertTo-Json -Compress)
+        Render-Page 'frame.html' $png (@{ lang = $lang; step = $s.Step; caption = $s.Caption; x = $x; y = $y; w = $w; h = $h } | ConvertTo-Json -Compress)
 
         $view = "crop=${cw}:${ch}:${cx}:${cy}"
         if ($s.CropFrom) {

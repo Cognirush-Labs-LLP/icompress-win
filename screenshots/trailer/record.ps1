@@ -7,15 +7,30 @@ It takes over the screen for about a minute: don't touch the mouse or keyboard. 
 Writes <Output> and <Output>.events.json: when and where each action happened, which trailer.psd1 refers to by name.
 Run with Windows PowerShell 5.1 (UI Automation comes from .NET Framework):
   powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe
+-Language zh-Hans runs the app in that language and records to D:\Photos\trailer\zh-Hans\recording.mp4 unless -Output is given.
 #>
 param(
     [string]$Folder = 'D:\Photos\Trip\Holiday 2026',   # made by ../guide/make-sample-data.ps1
-    [string]$Output = 'D:\Photos\trailer\recording.mp4',
+    [string]$Output,
     [string]$FFmpeg = 'ffmpeg',
-    [string]$Exe
+    [string]$Exe,
+    [string]$Language   # such as zh-Hans; left out, the app starts in the Windows language
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+if (-not $Output) { $Output = if ($Language) { "D:\Photos\trailer\$Language\recording.mp4" } else { 'D:\Photos\trailer\recording.mp4' } }
+
+# Controls are found by their English text, or by its translation when the app runs in another language.
+$texts = @{}
+if ($Language -and $Language -ne 'en') {
+    $lang = Join-Path $repo 'MIC_Source\miCompressor\lang'
+    $file = Get-ChildItem $lang -Filter "*_$Language.csv" | Select-Object -First 1
+    if (-not $file) { throw "No translation file for '$Language' in $lang" }
+    $english = @{}
+    foreach ($t in Import-Csv (Join-Path $lang 'meta.csv') -Encoding UTF8) { $english[$t.Key] = $t.English }
+    foreach ($t in Import-Csv $file.FullName -Encoding UTF8 | Where-Object Translation) { $texts[$english[$t.Key]] = $t.Translation }
+}
+function T($text) { if ($texts[$text]) { $texts[$text] } else { $text } }
 if (-not $Exe) { $Exe = Join-Path $repo 'MIC_Source\miCompressor\bin\x64\Release\net10.0-windows10.0.19041.0\win-x64\Mass Image Compressor.exe' }
 New-Item -ItemType Directory -Force (Split-Path $Output) | Out-Null
 
@@ -32,6 +47,22 @@ public static class Mouse {
   [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr w, IntPtr after, int x, int y, int cx, int cy, uint flags);
+  // Puts a window above all others without activating it. A program started in the background may not take the
+  // foreground, so the app would otherwise open behind the window that ran this script.
+  public static void Raise(IntPtr w) {
+    SetWindowPos(w, new IntPtr(-1), 0, 0, 0, 0, 0x13);   // topmost; no move, size or activation
+    SetWindowPos(w, new IntPtr(-2), 0, 0, 0, 0, 0x13);   // not topmost again, staying in front
+  }
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr w, uint flags);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w, out uint pid);
+  // The process that owns the top-level window at a point, which is what a press there would reach.
+  public static int ProcessAt(int x, int y) {
+    var p = new POINT { X = x, Y = y }; uint pid;
+    GetWindowThreadProcessId(GetAncestor(WindowFromPoint(p), 2), out pid);
+    return (int)pid;
+  }
   static void Put(int x, int y) {   // absolute move as real input, so drag and drop sees it
     var s = Screen.PrimaryScreen.Bounds;
     mouse_event(0x8001, (x * 65535 + s.Width / 2) / (s.Width - 1), (y * 65535 + s.Height / 2) / (s.Height - 1), 0, UIntPtr.Zero);
@@ -100,8 +131,18 @@ function Log($name, $x, $y) {
     '{0,6:N2}s  {1}' -f $t, $name
 }
 $ring = New-Object Ring
+# A press must reach Explorer or the app. Another window that came forward, such as an editor, would get the press
+# and the drag instead, and dropping into an editor's file list can move files: stop before that happens.
+function Assert-Target($x, $y) {
+    $owner = [Mouse]::ProcessAt($x, $y)
+    if ($owner -ne $app.Id -and $owner -ne $explorer.Current.ProcessId) {
+        $name = try { (Get-Process -Id $owner).ProcessName } catch { "process $owner" }
+        throw "Stopped before pressing at $x, $y : $name is in front there, not Explorer or the app"
+    }
+}
 function Click($name, $x, $y) {
     [Mouse]::Glide($x, $y, 700); Start-Sleep -Milliseconds 250
+    Assert-Target $x $y
     Log $name $x $y
     $ring.At($x, $y); [Mouse]::Down(); Start-Sleep -Milliseconds 90; [Mouse]::Up()
     Start-Sleep -Milliseconds 150; $ring.FadeOut()
@@ -113,9 +154,17 @@ $backup = Join-Path $env:TEMP 'mic-trailer-user_config.backup'
 if (Test-Path $backup) { Remove-Item $backup -Recurse -Force }
 $hadConfig = Test-Path $config
 if ($hadConfig) { Copy-Item $config $backup -Recurse; Remove-Item $config -Recurse -Force }
+if ($Language) {
+    New-Item -ItemType Directory -Force $config | Out-Null
+    [IO.File]::WriteAllText((Join-Path $config 'Language.json'), "{`"Type`":`"System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e`",`"Value`":`"$Language`"}")
+}
 
 $app = $null; $explorer = $null; $rec = $null
+# Other windows, such as the editor or terminal that started this script, or another Explorer window, can come to the
+# front during the take and get its clicks and drag: minimize all windows first (as Win+M does), restore them at the end.
+$shell = New-Object -ComObject Shell.Application
 try {
+    $shell.MinimizeAll(); Start-Sleep -Seconds 1
     # Explorer opens on the folder that holds the photo folder, so only that one folder shows.
     $before = @($UI::RootElement.FindAll($TS::Children, (Cond $UI::ClassNameProperty 'CabinetWClass')) | ForEach-Object { $_.Current.NativeWindowHandle })
     Start-Process explorer.exe "`"$(Split-Path $Folder)`""
@@ -133,20 +182,23 @@ try {
     Start-Sleep -Seconds 4   # the window appears before its content
     Place $w $appRect
     Place $explorer $explorerRect
+    [Mouse]::Raise([IntPtr]$explorer.Current.NativeWindowHandle)
+    [Mouse]::Raise([IntPtr]$w.Current.NativeWindowHandle)
     Start-Sleep -Seconds 1
 
     # Large icons in Explorer, then the app in front of it, before recording starts.
-    [Mouse]::Glide(400, 12, 300); [Mouse]::Down(); [Mouse]::Up(); Start-Sleep -Milliseconds 500
+    [Mouse]::Glide(400, 12, 300); Assert-Target 400 12; [Mouse]::Down(); [Mouse]::Up(); Start-Sleep -Milliseconds 500
     [Mouse]::Keys(0x11, 0x10, 0x32); Start-Sleep -Seconds 1   # Ctrl+Shift+2
     $folderItem = ByName $explorer (Split-Path $Folder -Leaf)   # found after the view change, which moves it
-    [Mouse]::Glide($appRect.X + 600, 12, 300); [Mouse]::Down(); [Mouse]::Up()
+    [Mouse]::Glide($appRect.X + 600, 12, 300); Assert-Target ($appRect.X + 600) 12; [Mouse]::Down(); [Mouse]::Up()
     [Mouse]::Glide(1300, 500, 300); Start-Sleep -Seconds 1
 
     # Record. ffmpeg's -progress file says when the first frame is in, which is time 0 for the events.
     $progress = Join-Path $env:TEMP 'mic-trailer-progress.txt'
     if (Test-Path $progress) { Remove-Item $progress }
     $psi = New-Object System.Diagnostics.ProcessStartInfo $FFmpeg
-    $psi.Arguments = "-hide_banner -loglevel error -y -f gdigrab -framerate 30 -offset_x 0 -offset_y 0 -video_size $($area.W)x$($area.H) -draw_mouse 1 -i desktop " +
+    # ddagrab (Desktop Duplication), not gdigrab: while gdigrab records, Explorer ignores the script's clicks.
+    $psi.Arguments = "-hide_banner -loglevel error -y -f lavfi -i ddagrab=framerate=30:offset_x=0:offset_y=0:video_size=$($area.W)x$($area.H):draw_mouse=1,hwdownload,format=bgra " +
                      "-c:v libx264 -preset ultrafast -crf 8 -pix_fmt yuv444p -progress `"$progress`" -stats_period 0.1 `"$Output`""
     $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.CreateNoWindow = $true
     $rec = [System.Diagnostics.Process]::Start($psi)
@@ -163,17 +215,19 @@ try {
     # 1. Drag the photo folder from Explorer into the app's empty list.
     $x, $y = Center $folderItem
     [Mouse]::Glide($x, $y, 800); Start-Sleep -Milliseconds 300
+    Assert-Target $x $y
     Log 'drag' $x $y
     $ring.At($x, $y); [Mouse]::Down(); Start-Sleep -Milliseconds 200; $ring.FadeOut()
     [Mouse]::Glide($x + 20, $y + 10, 150)
     $dropX = $appRect.X + 380; $dropY = 470
     [Mouse]::Glide($dropX, $dropY, 1400); Start-Sleep -Milliseconds 400
+    if ([Mouse]::ProcessAt($dropX, $dropY) -ne $app.Id) { [Mouse]::Keys(0x1B); [Mouse]::Up(); throw 'Drag cancelled: the app is not under the drop point' }   # Esc cancels the drag
     [Mouse]::Up()
     Log 'drop' $dropX $dropY
     Start-Sleep -Milliseconds 900
 
     # 2. Include sub-folders and open the folder in the list.
-    $sub = ByName $w 'Sub-Folders'
+    $sub = ByName $w (T 'Sub-Folders')
     $r = $sub.Current.BoundingRectangle
     Click 'subfolders' ([int]$r.X + 11) ([int]($r.Y + $r.Height / 2))
     Start-Sleep -Milliseconds 700
@@ -183,7 +237,7 @@ try {
     Start-Sleep -Milliseconds 1000
 
     # 3. Size and format: open each dropdown and click the item.
-    foreach ($pick in @(@('DimensionStrategyComboBox', 'Max Longest Edge', 'resize'), @('OutputFormatCombobox', 'JPEG', 'format'))) {
+    foreach ($pick in @(@('DimensionStrategyComboBox', (T 'Max Longest Edge'), 'resize'), @('OutputFormatCombobox', 'JPEG', 'format'))) {
         $x, $y = Center (ById $pick[0])
         Click "$($pick[2])-open" $x $y
         Start-Sleep -Milliseconds 700
@@ -196,10 +250,10 @@ try {
     }
 
     # 4. Preview the first photo and drag the Quality slider: down, wait for the new size, then back up a little.
-    $x, $y = Center (ByName $w 'Preview')
+    $x, $y = Center (ByName $w (T 'Preview'))
     Click 'preview' $x $y
     Start-Sleep -Milliseconds 2500
-    $quality = ByName $w 'QUALITY'
+    $quality = ByName $w (T 'QUALITY')
     $qy = $quality.Current.BoundingRectangle.Y
     $slider = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Slider)) | Where-Object { -not $_.Current.IsOffscreen -and [math]::Abs($_.Current.BoundingRectangle.Y - $qy) -lt 30 }) | Select-Object -First 1
     if (-not $slider) { throw 'No Quality slider' }
@@ -209,6 +263,7 @@ try {
     function ThumbX($v) { [int]($r.X + $pad + ($v - $range.Minimum) / ($range.Maximum - $range.Minimum) * ($r.Width - 2 * $pad)) }
     $sy = [int]($r.Y + $r.Height / 2)
     [Mouse]::Glide((ThumbX $range.Value), $sy, 700); Start-Sleep -Milliseconds 250
+    Assert-Target (ThumbX $range.Value) $sy
     Log 'slider' (ThumbX $range.Value) $sy
     $ring.At((ThumbX $range.Value), $sy); [Mouse]::Down(); Start-Sleep -Milliseconds 150; $ring.FadeOut()
     [Mouse]::Glide((ThumbX 55), $sy, 1200)
@@ -225,7 +280,7 @@ try {
     $x, $y = Center (ById 'CompressAllButton')
     Click 'compress' $x $y
     [Mouse]::Glide($x - 300, $y + 300, 800)
-    [void](Find $w $UI::NameProperty 'Done!' 300)
+    [void](Find $w $UI::NameProperty (T 'Done!') 300)
     Log 'done' 0 0
     Start-Sleep -Seconds 3
     Log 'end' 0 0
@@ -233,6 +288,7 @@ try {
 finally {
     if ($rec -and -not $rec.HasExited) { $rec.StandardInput.Write('q'); $rec.StandardInput.Close(); [void]$rec.WaitForExit(15000) }
     $ring.Close()
+    $shell.UndoMinimizeALL()
     if ($app -and -not $app.HasExited) { $app.Kill(); [void]$app.WaitForExit(5000) }
     if ($explorer) { try { $explorer.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { } }
     if (Test-Path $config) { Remove-Item $config -Recurse -Force }

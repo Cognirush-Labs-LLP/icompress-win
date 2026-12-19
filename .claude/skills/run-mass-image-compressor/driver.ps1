@@ -201,8 +201,10 @@ function Run-Step($step) {
             "picked $($idAndLabel[1]) in $($idAndLabel[0])"
         }
         'location' {
-            (NeedById 'OutputLocationSettingsDropDownButton').GetCurrentPattern($ExpandP).Expand(); Start-Sleep -Milliseconds 800
-            $items = MenuItems
+            (NeedById 'OutputLocationSettingsDropDownButton').GetCurrentPattern($ExpandP).Expand()
+            # The first menu after a start can take over a second to show, longer in Chinese.
+            $deadline = (Get-Date).AddSeconds(5)
+            do { Start-Sleep -Milliseconds 400; $items = MenuItems } while ($items.Count -eq 0 -and (Get-Date) -lt $deadline)
             $name = Names $arg | Where-Object { $items.Contains($_) } | Select-Object -First 1
             if (-not $name) { throw "No location named '$arg'. Found: $(@($items.Keys) -join ' | ')" }
             $items[$name].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 1

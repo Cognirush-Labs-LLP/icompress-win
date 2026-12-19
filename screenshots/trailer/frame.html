@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Background of one trailer segment: the step number and caption on the left, and a shadowed box where compose.ps1 lays
-     the recording. compose.ps1 passes {"step":, "caption": "...", "x":, "y":, "w":, "h":} as JSON in the URL's #hash.
+     the recording. compose.ps1 passes {"lang": "en", "step":, "caption": "...", "x":, "y":, "w":, "h":} as JSON in the URL's #hash.
      See ../guide/trailer.md. -->
 <link rel="stylesheet" href="../guide/assets/shared.css">
 <style>
@@ -12,6 +12,7 @@
              font-size: 52px; font-weight: 700; line-height: 84px; text-align: center; }
   .step:empty { display: none; }
   .caption { margin: 0; font-size: 64px; font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; }
+  html:lang(zh-Hans) .caption { letter-spacing: 0; }
   .video   { position: absolute; background: #fff; }
 </style>
 </head>
@@ -20,6 +21,7 @@
   <div class="shot video" id="video"></div>
   <script>
     const p = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    document.documentElement.lang = p.lang || 'en';   // shared.css picks the font by language
     document.getElementById('step').textContent = p.step || '';
     document.getElementById('caption').innerHTML = p.caption;
     Object.assign(document.getElementById('video').style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });

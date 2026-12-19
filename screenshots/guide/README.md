@@ -8,8 +8,10 @@ How to make the Microsoft Store screenshots for Mass Image Compressor: what each
 |---|---|---|
 | `screenshots/guide/` | This guide, shared art (`assets/`) and `make-sample-data.ps1` | Yes |
 | `screenshots/<version>/` (e.g. `4.3.0/`) | Real captures of the app window, or part of it, and nothing else: no text, arrows or backgrounds. The GitHub README can use them too | Yes |
+| `screenshots/<version>/<language>/` (e.g. `4.3.0/zh-Hans/`) | The same captures with the app in another language (see [Other languages](#other-languages)) | Yes |
 | `screenshots/store/` | One HTML page per Store image and `render.ps1`, which turns the pages into PNGs | Yes |
-| `screenshots/store/out/` | The rendered Store PNGs | No (generated) |
+| `screenshots/store/<language>/` | The pages for another language's Store listing | Yes |
+| `screenshots/store/out/` | The rendered Store PNGs, with each language in its own folder | No (generated) |
 | `screenshots/trailer/` | The Store trailer: `record.ps1` (screen recording), `trailer.psd1` (segments), `compose.ps1` and its HTML cards; see [trailer.md](trailer.md) | Yes (`out/` is generated) |
 
 The HTML pages place the captures on a background and add headlines, arrows and badges, so changing an image means editing HTML rather than using an image editor.
@@ -111,7 +113,7 @@ A 6th image would mostly repeat these. Add one only for a major new feature.
 
 ### Sample data
 
-Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it.
+Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it. It also makes the watermarks next to it: `watermark.png` ("© Your Name") and `watermark-zh-Hans.png` ("© 您的名字").
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\guide\make-sample-data.ps1
@@ -200,6 +202,26 @@ The PNGs go to `screenshots/store/out/`, which git ignores. Upload them in Partn
 - `badges/`: the SourceForge award badges, as downloaded from the project's SourceForge page. `oss-open-source-excellence-white.svg` is here. "Users Love Us" is not yet: until it is added, image 1 shows only the one badge.
 - The app icon is not copied: pages use `../../Art/Icon/mic_256.png` directly.
 
+## Other languages
+
+The app's languages each get their own Store listing images: English, and Simplified Chinese (`zh-Hans`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
+
+- **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` after `-CleanConfig` and the language's watermark (`D:\Photos\watermark-zh-Hans.png`). Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
+- **Pages:** copy the English pages to `screenshots/store/<language>/`, set `<html lang="zh-Hans">` and `<base href="../../<version>/<language>/">`, and add `../../` to the paths of `shared.css` and the badge. `shared.css` picks Microsoft YaHei UI for Chinese on `lang="zh-Hans"` pages.
+- **Positions:** translated menus and buttons have other widths, so measure crops and rings on the new captures rather than copying the English ones. A menu's 1 px edge is see-through, so crop a menu 2 px inside its border. Chinese pills are wider: on image 1 they're ordered so they fit in two rows.
+- **Words:** use the app's own terms from `MIC_Source/miCompressor/lang/<Language>_<code>.csv` (for example 尺寸调整 for Resize and 添加水印 for Apply Watermark), and address the reader the way the app does (你). The facts and numbers are the English set's: check each number against the capture next to it.
+- **Check:** have someone who reads the language check the overlay text and captions before upload.
+
+`render.ps1` renders the language folders too, to `out/<language>/`. In Partner Center, upload each language's PNGs and captions to that language's listing.
+
+### Simplified Chinese captions
+
+1. 照片最多缩小 96%，适合邮件发送、上传和分享，画质几乎无损。批量压缩、调整尺寸和转换格式。离线使用，无广告，始于 2008 年。
+2. 所有设置尽在一屏：按尺寸、百分比或打印画框调整尺寸，转换为 JPEG、PNG、WebP、AVIF 或 JPEG XL，保留或去除元数据，并选择保存位置。
+3. 添加整个文件夹（含子文件夹），按文件名或大小筛选，一次压缩数百张照片。照片始终留在你的电脑上。
+4. 将 iPhone HEIC、相机 RAW、PNG 等格式转换为 JPEG、PNG、WebP、AVIF 或 JPEG XL，一张或数千张都可以。
+5. 用你自己的水印图片保护照片，并在压缩前裁剪或旋转。
+
 ## Review checklist
 
 Check each rendered PNG before uploading:
@@ -219,5 +241,5 @@ Check each rendered PNG before uploading:
 1. Check [Store requirements](#store-requirements) against Microsoft's page and update the "Checked on" date.
 2. Update [Facts to use in the text](#facts-to-use-in-the-text): years, formats, new features.
 3. Create `screenshots/<new version>/` and recapture every screen the UI change touched. Reuse the sample data.
-4. Change `<base href>` in each page to the new folder, update numbers in the overlay text to match the new captures, check the ring and crop positions (they're in capture pixels, so they move if the UI moved), render and run the checklist.
+4. Change `<base href>` in each page to the new folder, in the language folders too, update numbers in the overlay text to match the new captures, check the ring and crop positions (they're in capture pixels, so they move if the UI moved), render and run the checklist.
 5. Optionally, point the GitHub README's screenshots at the new folder.

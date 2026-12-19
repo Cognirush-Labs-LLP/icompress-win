@@ -41,14 +41,21 @@ foreach ($set in @(@($Target, $plan), @($TrailerTarget, $trailerPlan))) {
   }
 }
 
-# The watermark for image 5, next to the sample folder: white text with a soft shadow on transparent.
+# The watermarks for image 5, next to the sample folder: white text with a soft shadow on transparent.
+# One per Store language. Chinese is written as code points, because Windows PowerShell reads this file as ANSI.
 Add-Type -AssemblyName System.Drawing
-$mark = Join-Path (Split-Path $Target) 'watermark.png'
-$bmp = New-Object System.Drawing.Bitmap 1100, 220
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.TextRenderingHint = 'AntiAliasGridFit'
-$font = New-Object System.Drawing.Font 'Segoe UI Semibold', 110, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
-$g.DrawString([char]0xA9 + ' Your Name', $font, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(110, 0, 0, 0))), 14, 24)
-$g.DrawString([char]0xA9 + ' Your Name', $font, [System.Drawing.Brushes]::White, 8, 18)
-$bmp.Save($mark, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
-"watermark                  $mark"
+$marks = @(
+  @{ File = 'watermark.png';         Text = 'Your Name';                                    Font = 'Segoe UI Semibold' }
+  @{ File = 'watermark-zh-Hans.png'; Text = -join [char[]](0x60A8, 0x7684, 0x540D, 0x5B57); Font = 'Microsoft YaHei UI' } # 您的名字
+)
+foreach ($m in $marks) {
+  $mark = Join-Path (Split-Path $Target) $m.File
+  $bmp = New-Object System.Drawing.Bitmap 1100, 220
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.TextRenderingHint = 'AntiAliasGridFit'
+  $font = New-Object System.Drawing.Font $m.Font, 110, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
+  $g.DrawString([char]0xA9 + ' ' + $m.Text, $font, (New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(110, 0, 0, 0))), 14, 24)
+  $g.DrawString([char]0xA9 + ' ' + $m.Text, $font, [System.Drawing.Brushes]::White, 8, 18)
+  $bmp.Save($mark, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
+  '{0,-26} {1}' -f 'watermark', $mark
+}

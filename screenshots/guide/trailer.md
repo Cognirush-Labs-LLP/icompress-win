@@ -10,8 +10,9 @@ How to make the Microsoft Store trailer for Mass Image Compressor: a short tutor
 | `screenshots/trailer/trailer.psd1` | The trailer's segments: which part of the recording, which crop or zoom, which step and caption | Yes |
 | `screenshots/trailer/compose.ps1` | Builds the trailer from the recording and `trailer.psd1` | Yes |
 | `screenshots/trailer/frame.html`, `end.html`, `hero.html` | The background, step and caption of each segment, the end card, and the Super hero art | Yes |
-| `screenshots/trailer/out/` | `trailer.mp4`, `thumbnail.png`, `hero.png` and the rendered frames and segments | No (generated) |
-| `D:\Photos\trailer\recording.mp4` and `recording.mp4.events.json` | The recording and its action log, kept outside the repo because the video is large | No |
+| `screenshots/trailer/<language>/` (e.g. `zh-Hans/`) | Another language's `trailer.psd1` and end card (see [Other languages](#other-languages)) | Yes |
+| `screenshots/trailer/out/` | `trailer.mp4`, `thumbnail.png`, `hero.png` and the rendered frames and segments; other languages in `out/<language>/` | No (generated) |
+| `D:\Photos\trailer\recording.mp4` and `recording.mp4.events.json` | The recording and its action log, kept outside the repo because the video is large; other languages in `D:\Photos\trailer\<language>\` | No |
 
 Local paths in this guide, `record.ps1` and `trailer.psd1` are examples from the machine that made 4.3.0. Any folder works: pass another path or change it in `trailer.psd1`.
 
@@ -61,13 +62,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.p
 
 It takes over the screen for about 80 seconds: **don't touch the mouse or keyboard**. It:
 
-1. Starts the app with default settings (yours are backed up and restored at the end, as the driver does) and opens File Explorer on `D:\Photos\Trip`, set to Large icons.
-2. Places Explorer at the left (0, 0, 660×800) and the app over its right edge (620, 0, 1200×800), with the app in front.
-3. Records the area 1820×792 from the screen's top-left corner with ffmpeg, at 30 fps with the pointer.
-4. Does the story with the real mouse, moving on eased paths like a hand: drags the folder onto the app, ticks Sub-Folders, opens the folder, picks Max Longest Edge and JPEG, opens Preview, drags the Quality slider to 55 and then 70, goes back, clicks Compress All and waits for Done!.
-5. Stops, closes the app and the Explorer window it opened, deletes the `Compressed` output folder and restores your settings.
+1. Minimizes all windows, as Win+M does, and restores them at the end. Otherwise the window that started the script (a terminal, or VS Code when an agent runs it) or another Explorer window can come to the front and get the clicks.
+2. Starts the app with default settings (yours are backed up and restored at the end, as the driver does) and opens File Explorer on `D:\Photos\Trip`, set to Large icons.
+3. Places Explorer at the left (0, 0, 660×800) and the app over its right edge (620, 0, 1200×800), with the app in front.
+4. Records the area 1820×792 from the screen's top-left corner with ffmpeg's `ddagrab` (Desktop Duplication), at 30 fps with the pointer. Not `gdigrab`: while it records, Explorer ignores the script's clicks.
+5. Does the story with the real mouse, moving on eased paths like a hand: drags the folder onto the app, ticks Sub-Folders, opens the folder, picks Max Longest Edge and JPEG, opens Preview, drags the Quality slider to 55 and then 70, goes back, clicks Compress All and waits for Done!.
+6. Stops, closes the app and the Explorer window it opened, deletes the `Compressed` output folder and restores your settings.
 
 Besides the video it writes `recording.mp4.events.json`, the time and place of each action: `drag`, `drop`, `subfolders`, `expand`, `resize-open`, `resize`, `format-open`, `format`, `preview`, `slider`, `slider-low`, `slider-set`, `back`, `compress`, `done`. Because `trailer.psd1` gives its times by these names, a new recording usually needs no edits there.
+
+Before every press it checks that Explorer or the app is under the pointer, and before the drop that the app is, and stops otherwise, so a click or drag never lands in another program.
 
 Look at the recording before composing: Explorer's side pane shows pinned folders, which is why the drag view starts to the right of it.
 
@@ -96,6 +100,20 @@ ffmpeg -ss 12 -i D:\Photos\trailer\recording.mp4 -frames:v 1 D:\Photos\trailer\f
 ```
 
 Watch `out/trailer.mp4` full screen, then in a small window about 640 px wide, the size a buyer sees in the listing.
+
+## Other languages
+
+Each app language gets its own trailer for that language's Store listing: English, and Simplified Chinese (`zh-Hans`) since 4.3.0. It is the same story with the app in that language, the language's captions and end card, and that language's Store image 1 as the title card and thumbnail, so make the [screenshots](README.md#other-languages) first.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Language zh-Hans
+powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\compose.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Config screenshots\trailer\zh-Hans\trailer.psd1
+```
+
+- `record.ps1 -Language` starts the app in that language, finds its controls by their translations in `MIC_Source/miCompressor/lang`, and records to `D:\Photos\trailer\<language>\recording.mp4`. File Explorer stays in the Windows language.
+- `<language>/trailer.psd1` copies the English segments with translated captions, and its `Language` writes the trailer to `out/<language>/` and gives the captions the language's font. Save it as UTF-8 with BOM: Windows PowerShell reads a file without one as ANSI. The crops are the English ones, as the layout is the same.
+- `<language>/end.html` is the end card with the tagline translated. The app's name stays in English.
+- Have someone who reads the language check the captions and the end card before upload.
 
 ## Upload
 
