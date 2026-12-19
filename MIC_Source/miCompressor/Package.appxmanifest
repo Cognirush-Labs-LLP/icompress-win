@@ -27,6 +27,7 @@
     <!-- The languages in core\texts, the default first. Windows offers a Store app only these, and the Store page lists them. -->
     <Resource Language="en-US"/>
     <Resource Language="zh-Hans"/>
+    <Resource Language="ja"/>
   </Resources>
 
   <Applications>
