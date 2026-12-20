@@ -336,17 +336,6 @@ namespace miCompressor.ui
             e.Cancel = true;
         }
 
-        private void SelectedPathTreeView_DragOver(object sender, DragEventArgs e)
-        {
-            e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.None;
-            e.Handled = true;
-        }
-
-        private void SelectedPathTreeView_Drop(object sender, DragEventArgs e)
-        {
-            e.Handled = true;
-        }
-
 
         private void OnCheckBoxClicked(object sender, RoutedEventArgs e)
         {

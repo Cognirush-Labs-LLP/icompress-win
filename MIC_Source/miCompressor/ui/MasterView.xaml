@@ -12,10 +12,9 @@
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
     <Grid
+        x:Name="DropArea"
         Padding="0"
         AllowDrop="True"
-        DragOver="MasterView_DragOver"
-        Drop="MasterView_Drop"
         Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
         <Grid.ColumnDefinitions>

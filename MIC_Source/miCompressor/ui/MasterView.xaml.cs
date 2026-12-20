@@ -37,6 +37,9 @@ namespace miCompressor.ui
         {
             this.InitializeComponent();
             isEmptyViewVisible = !FileStore.SelectedPaths.Any();
+            // Also when a control inside has handled the drag, such as a folder's file list: a file or folder can be dropped anywhere.
+            DropArea.AddHandler(DragOverEvent, new DragEventHandler(MasterView_DragOver), handledEventsToo: true);
+            DropArea.AddHandler(DropEvent, new DragEventHandler(MasterView_Drop), handledEventsToo: true);
 
             FileStore.PropertyChanged += masterState_PropertyChanged;
             this.ProcessKeyboardAccelerators += MasterView_ProcessKeyboardAccelerators;
