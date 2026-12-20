@@ -59,6 +59,7 @@
                         <RadioMenuFlyoutItem Tag="de" Text="Deutsch" IsChecked="{x:Bind core:AppLanguage.IsSaved('de')}" Click="Language_Click" />
                         <RadioMenuFlyoutItem Tag="fr" Text="Français" IsChecked="{x:Bind core:AppLanguage.IsSaved('fr')}" Click="Language_Click" />
                         <RadioMenuFlyoutItem Tag="ru" Text="Русский" IsChecked="{x:Bind core:AppLanguage.IsSaved('ru')}" Click="Language_Click" />
+                        <RadioMenuFlyoutItem Tag="pt-BR" Text="Português (Brasil)" IsChecked="{x:Bind core:AppLanguage.IsSaved('pt-BR')}" Click="Language_Click" />
                     </MenuFlyout>
                 </DropDownButton.Flyout>
             </DropDownButton>

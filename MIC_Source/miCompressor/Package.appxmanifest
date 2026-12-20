@@ -30,6 +30,8 @@
     <Resource Language="ja"/>
     <Resource Language="de"/>
     <Resource Language="fr"/>
+    <Resource Language="ru"/>
+    <Resource Language="pt-BR"/>
   </Resources>
 
   <Applications>
