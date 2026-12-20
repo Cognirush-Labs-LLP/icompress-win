@@ -420,6 +420,15 @@ function Run-Step($step) {
         }
         'shot' { $p = Join-Path $shots "$arg.png"; [MicNative]::PrintShot($hwnd, $p); "screenshot: $p" }
         'screen' { $p = Join-Path $shots "$arg.png"; [MicNative]::ScreenShot($hwnd, $p); "screenshot: $p" }
+        'fit' {
+            # The app checks its texts every half second and logs one only when two checks in a row find it cut off.
+            Start-Sleep -Milliseconds 1500
+            if (-not (Test-Path $fitLog)) { throw 'The app is not checking its texts: build it again, as this build is older than the check' }
+            $lines = @(Get-Content $fitLog -Encoding UTF8 | Where-Object { $_ })
+            $new = @($lines | Select-Object -Skip $script:fitRead)
+            $script:fitRead = $lines.Count
+            if ($new.Count -eq 0) { 'all texts fit' } else { $new | ForEach-Object { 'CUT OFF: ' + ($_ -replace "`t", ' | ') } }
+        }
         'sleep' { Start-Sleep -Seconds ([int]$arg) }
         default { throw "Unknown step '$name'" }
     }
@@ -473,6 +482,11 @@ try {
         Write-Output "Regional format is $Region."
     }
 
+    # The app logs every text that doesn't fit where it's shown, for the fit step.
+    $fitLog = Join-Path $OutDir 'text-fit.log'
+    if (Test-Path $fitLog) { Remove-Item $fitLog }
+    $script:fitRead = 0
+    $env:MIC_TEXT_FIT_LOG = $fitLog
     $app = Start-Process $Exe -ArgumentList "`"$ImagePath`"" -WorkingDirectory (Split-Path $Exe) -PassThru
     Connect-Window
     Write-Output "App running, pid $($app.Id). Input: $ImagePath"

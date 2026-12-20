@@ -70,6 +70,7 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `waitfile:<path>` | Waits up to 60 seconds for an output file |
 | `shot:<name>` | Screenshots the window's visible frame without bringing it forward. Misses popups |
 | `screen:<name>` | Screenshots the screen area of the window's visible frame, popups included. Brings it forward |
+| `fit` | Prints every text the app found cut off since the last `fit` (a text set to end with "..." when too long, such as in the closed print size dropdown, is left out), as `CUT OFF: key \| text \| problem \| control`, or `all texts fit`. Waits 1.5 seconds first: the app checks every half second and reports a text only when two checks in a row find it |
 | `sleep:<seconds>` | Waits |
 
 Compress the bundled sample to Icon and check the result screen:
@@ -117,6 +118,18 @@ Use a text as `{x:Bind core:Texts.Name}` in XAML or `Texts.Name` in code, with `
 
 To add a language: add `<Language>_<code>.csv` to `lang` with the header `"Key","English","Translation","Verified by human","Notes"` (the build fills in the rows), a menu item in `EmptyFilesView.xaml`, a `<Resource>` in `Package.appxmanifest`, the language in `TextsTests.Languages`, and a link in `lang\README.md`.
 
+### Checking that a language's texts fit
+
+After adding or changing translations, run the text check for that language on the native AOT publish (see Gotchas for the publish command):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-image-compressor\lang-check.ps1 -Language de -Exe <publish folder>\Mass Image Compressor.exe
+```
+
+About ten minutes. It drives the app through the same list of states every time: every choice of every dropdown, every menu and dropdown list open, the dialogs, notes and errors it can reach, Preview, Edit, the watermark dialog, and a batch from start to done. In every state the app itself (`ui\common\TextFitCheck.cs`, on only when the driver sets `MIC_TEXT_FIT_LOG`) compares each text from `meta.csv` with the space it's shown in. The report lists each cut-off text with its key, the width it needs and has, and the state it was found in; it's also written to `%TEMP%\mic-driver\lang-check-<language>.txt`. Screenshots of the main states go to `%TEMP%\mic-driver\shots\<language>-*.png`: look through them as well, for text that fits but reads badly. Not covered: tooltips, the Store version's dialogs, and dragging.
+
+Run it for `en` too: a text cut off in English as well is a layout problem, not the translation's. Looking at screenshots alone misses these: a closed dropdown with its longest choice selected, or a check box cut by the panel's edge, are easy to pass over, and UI Automation can't see a closed dropdown's text at all.
+
 ## Gotchas
 
 - **The published app is native AOT, and this build isn't.** WinUI casts and `{Binding}` can fail only there. Before calling a UI change done, publish with `-r win-x64 --self-contained true -p:WindowsPackageType=None -p:GenerateAppxPackageOnBuild=false -o <folder>` and pass that exe with `-Exe`. Linking needs `vswhere.exe` on the PATH (`C:\Program Files (x86)\Microsoft Visual Studio\Installer`).
@@ -130,6 +143,8 @@ To add a language: add `<Language>_<code>.csv` to `lang` with the header `"Key",
 - **The first launch on a machine adds a Send To shortcut** pointing at whichever exe ran. If one already exists, it's left alone.
 - **`move:` or `resize:` as the first step can fail with "Unsupported Pattern"** while the window is still settling. Start with `sleep:3`.
 - **Don't cut the driver's output short** (`| Select-Object -First n`): that stops the driver before it closes the app and restores the saved settings. Filter with `Select-String` instead.
+- **A dialog's buttons aren't in the window's UI Automation tree**, so `click:` can't reach them. `key:Esc` closes a dialog, except the watermark dialog, whose focused path box takes the key. Never use `click:Close`: it finds the window's own Close button.
+- **`click:` by name skips controls scrolled out of view**, by id it doesn't. The watermark check box is `click:ApplyWatermarkCheckBox`, as at the default window size it's below the settings panel's fold.
 - **The automation id `FoderPathTextBox` is spelled that way** in the app. Search for that spelling.
 - **Adding a file switches Save at to Specify Output Folder**, with `<input folder>\Compressed` filled in. The driver always adds its input, so pick `location:'Compressed' Folder In Selected Folder` to show the default.
 - **The text part of every number box has the id `InputBox`**, so use `number:<id>:<text>` with the number box's own id instead of `type:InputBox:`.

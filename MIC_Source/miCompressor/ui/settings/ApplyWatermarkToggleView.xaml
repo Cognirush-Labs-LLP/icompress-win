@@ -16,7 +16,7 @@
             <ColumnDefinition Width="Auto"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         
-        <CheckBox Grid.Column="1" Content="{x:Bind core:Texts.ApplyWatermark}" VerticalContentAlignment="Center" IsChecked="{x:Bind ApplyWatermark, Mode=TwoWay}" Margin="10" />
+        <CheckBox x:Name="ApplyWatermarkCheckBox" Grid.Column="1" Content="{x:Bind core:Texts.ApplyWatermark}" VerticalContentAlignment="Center" IsChecked="{x:Bind ApplyWatermark, Mode=TwoWay}" Margin="10" />
         
         <!-- Settings icon to open watermark settings dialog -->
         <Button Grid.Column="2" AutomationProperties.AutomationId="WatermarkSettingsButton"

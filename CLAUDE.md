@@ -1,6 +1,7 @@
 # Instructions for AI assistants
 
 - Before adding, changing or deleting any text the app shows, read `MIC_Source/miCompressor/lang/practice.md`.
+- After adding or changing translations, run the text check for that language (`lang-check.ps1`, in the `run-mass-image-compressor` skill) and fix every text it reports.
 - Prefer simple, predictable code to clever behavior. Guard against what can really happen, but don't add checks for states the UI or input rules already prevent: before adding a guard, name the path that reaches it.
 - Use US English in code, comments and the UI ("color", not "colour").
 - Before changing code, read the "Native AOT" section of `MIC_Source/miCompressor/README.md`: some code patterns build in Debug but break the release build.

@@ -22,7 +22,8 @@ namespace miCompressor
             this.AppWindow.SetIcon("Assets/mic_win_4.ico");
 
             this.Content = new MasterView { Language = AppLanguage.Shown };
-         
+            TextFitCheck.StartIfAsked(this);
+
             this.SizeChanged += (sender, args) => PersistentSettings.SaveWindowSize(this);
             this.Closed += MainWindow_Closed;
 

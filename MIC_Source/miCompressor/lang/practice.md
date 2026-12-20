@@ -14,6 +14,8 @@ To add or change a text:
 4. Changing the English of an existing text: if the meaning changes, add a new key and delete the old one, so that translations of the old meaning aren't kept.
 5. Deleting a text: delete its row in `meta.csv`. The build removes it from every language's file.
 
+A longer text, or a new translation, can stop fitting where it's shown. Check with `lang-check.ps1` in the `run-mass-image-compressor` skill, for English and each translated language.
+
 A text without a translation is shown in English. Don't write translations unless asked to. A translation you write or change gets `no` in `Verified by human`; only a person sets `yes`.
 
 Commit `meta.csv`, the language files and `Texts.cs` together.

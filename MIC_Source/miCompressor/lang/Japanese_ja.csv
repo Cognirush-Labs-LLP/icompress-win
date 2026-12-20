@@ -92,7 +92,7 @@
 "ResizeFixedHeight","Fixed Height","高さを指定","no","Settings panel on the right. Resize choice, and the label of its number box."
 "ResizeFixedWidth","Fixed Width","幅を指定","no","Settings panel on the right. Resize choice, and the label of its number box."
 "ResizeFitInFrame","Fit in Frame (Print)","フレームに収める (印刷)","no","Settings panel on the right. Resize choice: shrink the image to fit inside a print size, keeping its shape. A smaller image keeps its size. Nothing is cut off."
-"ResizeFixedInFrame","Fixed in Frame (Print)","フレームに合わせて拡大・縮小 (印刷)","no","Settings panel on the right. Resize choice: make the image larger or smaller so that it just fits inside a print size, keeping its shape. Nothing is cut off."
+"ResizeFixedInFrame","Fixed in Frame (Print)","フレームに合わせる (印刷)","no","Settings panel on the right. Resize choice: make the image larger or smaller so that it just fits inside a print size, keeping its shape. Nothing is cut off."
 "MaxHeight","Max Height","高さの上限","no","Settings panel on the right. Label of the number box for ""Max Height""."
 "MaxWidth","Max Width","幅の上限","no","Settings panel on the right. Label of the number box for ""Max Width""."
 "LongestEdge","Longest Edge","長辺","no","Settings panel on the right. Label of the number box for ""Max Longest Edge""."

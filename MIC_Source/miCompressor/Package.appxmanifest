@@ -28,6 +28,7 @@
     <Resource Language="en-US"/>
     <Resource Language="zh-Hans"/>
     <Resource Language="ja"/>
+    <Resource Language="de"/>
   </Resources>
 
   <Applications>

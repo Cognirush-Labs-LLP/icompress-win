@@ -86,14 +86,21 @@
         <!-- Reduce by print size -->
 
         <TextBlock Grid.Column="0" Grid.Row="1" Text="{x:Bind core:Texts.PrintSize}" VerticalAlignment="Center" Visibility="{x:Bind SetPrintSize, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-        <ComboBox Grid.Column="1" Grid.Row="1" x:Name="PrintDimensionComboBox" x:SuppressXamlTrimWarnings="True"
+        <ComboBox Grid.Column="1" Grid.Row="1" x:Name="PrintDimensionComboBox"
                   SelectedItem="{x:Bind SelectedPrintDim, Mode=TwoWay}"
                   ItemsSource="{x:Bind CommonPrintDimensions}"
-                  DisplayMemberPath="CommonName"
                   HorizontalAlignment="Stretch"
                   Margin="10,10,0,10"
                           Visibility="{x:Bind SetPrintSize, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
-                  />
+                  >
+            <!-- A long name ends with "..." in the closed box, which is narrow in most languages. The open list is as wide as its longest name,
+                 and the chosen size shows in the boxes below. -->
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="core:PrintDimension">
+                    <TextBlock Text="{x:Bind CommonName}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
 
         <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="2" Visibility="{x:Bind SetPrintSize, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" HorizontalAlignment="Right">
             <StackPanel Orientation="Horizontal">
