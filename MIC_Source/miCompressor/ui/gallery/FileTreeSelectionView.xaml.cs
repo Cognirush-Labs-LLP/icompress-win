@@ -60,6 +60,7 @@ namespace miCompressor.ui
             this.InitializeComponent();
             this.DataContext = this;
 
+            _onTreeWheel = OnTreeWheel; // one instance, so RemoveHandler finds it
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
@@ -84,6 +85,9 @@ namespace miCompressor.ui
             _parentScroll = FindAncestorScrollViewer(this);
             if (_parentScroll != null)
                 _parentScroll.ViewChanged += OnParentScrollChanged;
+            // The tree's list handles the wheel even when it can't scroll further, so it never reaches the compression list.
+            _treeScroll = FindDescendantScrollViewer(SelectedPathTreeView);
+            SelectedPathTreeView.AddHandler(PointerWheelChangedEvent, _onTreeWheel, handledEventsToo: true);
 
             UpdateTreeMaxHeight();
         }
@@ -101,6 +105,29 @@ namespace miCompressor.ui
                 _parentScroll.ViewChanged -= OnParentScrollChanged;
                 _parentScroll = null;
             }
+            SelectedPathTreeView.RemoveHandler(PointerWheelChangedEvent, _onTreeWheel);
+            _treeScroll = null;
+        }
+
+        private ScrollViewer _treeScroll;
+        private readonly PointerEventHandler _onTreeWheel;
+
+        /// <summary>
+        /// Passes a wheel turn to the compression list once the tree's list is at the end it's turning toward,
+        /// as the list does itself for touch and touchpad. Without this the wheel stops at the tree's end.
+        /// </summary>
+        private void OnTreeWheel(object sender, PointerRoutedEventArgs e)
+        {
+            // Not handled means the tree's list didn't take it, and it goes on to the compression list by itself.
+            if (!e.Handled) return;
+            var wheel = e.GetCurrentPoint(SelectedPathTreeView).Properties;
+            if (wheel.IsHorizontalMouseWheel) return;
+
+            int delta = wheel.MouseWheelDelta; // positive: up
+            bool atTop = _treeScroll.VerticalOffset <= 0;
+            bool atBottom = _treeScroll.VerticalOffset >= _treeScroll.ScrollableHeight - 1;
+            if ((delta > 0 && atTop) || (delta < 0 && atBottom))
+                _parentScroll.ChangeView(null, _parentScroll.VerticalOffset - delta, null);
         }
 
         private void OnAnySizeChanged(object sender, SizeChangedEventArgs e) => UpdateTreeMaxHeight();
@@ -218,6 +245,18 @@ namespace miCompressor.ui
         {
             for (DependencyObject d = start; d != null; d = VisualTreeHelper.GetParent(d))
                 if (d is ScrollViewer sv) return sv;
+            return null;
+        }
+
+        [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(ScrollViewer))] // Native AOT drops the type otherwise, and the cast never matches.
+        private static ScrollViewer FindDescendantScrollViewer(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is ScrollViewer sv) return sv;
+                if (FindDescendantScrollViewer(child) is ScrollViewer found) return found;
+            }
             return null;
         }
 

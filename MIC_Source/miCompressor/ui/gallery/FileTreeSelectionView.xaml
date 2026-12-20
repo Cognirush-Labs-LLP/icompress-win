@@ -26,6 +26,10 @@
                   ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" 
                   ScrollViewer.IsVerticalScrollChainingEnabled="True"
                   >
+            <TreeView.Resources>
+                <!-- WinUI's default, as the compression list around it draws its own scroll bar thicker (see FileSelectionView.xaml). -->
+                <x:Double x:Key="ScrollBarThumbStrokeThickness">6</x:Double>
+            </TreeView.Resources>
             <TreeView.ItemContainerStyle>
                 <Style TargetType="TreeViewItem">
                     <Setter Property="Padding" Value="0,0,0,0"/>

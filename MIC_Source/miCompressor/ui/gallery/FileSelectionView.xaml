@@ -118,6 +118,12 @@
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                   ScrollViewer.IsVerticalScrollChainingEnabled="True"
                   Visibility="{x:Bind IsEmptyViewVisible, Mode=OneWay, Converter={StaticResource ReverseBoolToVisibilityConverter}}" >
+            <ListView.Resources>
+                <!-- The scroll bar's thumb is 8 px wide at rest and 12 px on hover, inside a clear border this thick on each side
+                     (WinUI's default 6: 3 px per side). 4 shows it 4 px wide at rest instead of 2, and 8 on hover instead of 6.
+                     FileTreeSelectionView sets it back to 6 for the folder trees inside. -->
+                <x:Double x:Key="ScrollBarThumbStrokeThickness">4</x:Double>
+            </ListView.Resources>
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="Padding" Value="0" />

@@ -67,6 +67,12 @@ public static class MicNative {
   }
   public static void RightClick(int x, int y) { SetCursorPos(x, y); Thread.Sleep(300); mouse_event(8, 0, 0, 0, UIntPtr.Zero); mouse_event(16, 0, 0, 0, UIntPtr.Zero); }
   public static void Hover(int x, int y) { SetCursorPos(x - 3, y); Thread.Sleep(200); mouse_event(1, 2, 0, 0, UIntPtr.Zero); Thread.Sleep(100); mouse_event(1, 1, 0, 0, UIntPtr.Zero); }
+  // Turns the wheel with the pointer at x, y: positive notches scroll up, negative down.
+  public static void Wheel(int x, int y, int notches) {
+    Hover(x, y); Thread.Sleep(200);
+    // The pointer is put back before every notch, in case the user's own mouse moved it.
+    for (int i = 0; i < Math.Abs(notches); i++) { SetCursorPos(x, y); mouse_event(0x800, 0, 0, (uint)(notches > 0 ? 120 : -120), UIntPtr.Zero); Thread.Sleep(60); }
+  }
   public static void Key(byte k) { keybd_event(k, 0, 0, UIntPtr.Zero); keybd_event(k, 0, 2, UIntPtr.Zero); }
   public static void Esc() { Key(0x1B); }
 }
@@ -349,6 +355,26 @@ function Run-Step($step) {
             $r = $found[$found.Count - 1].Current.BoundingRectangle
             [MicNative]::Hover([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); Start-Sleep -Seconds 1
             "pointer over $arg"
+        }
+        'wheel' {
+            # Turns the real mouse wheel: wheel:<text or x,y>:<notches>, negative scrolls down.
+            # x,y is a point in the window, as in a shot: rows move as they scroll, a point stays put.
+            $wheelParts = $arg -split ':'
+            $notches = [int]$wheelParts[-1]
+            $text = ($wheelParts[0..($wheelParts.Count - 2)]) -join ':'
+            [void][MicNative]::SetForegroundWindow($hwnd); Start-Sleep -Milliseconds 400
+            if ($text -match '^(\d+),(\d+)$') {
+                $win = $w.Current.BoundingRectangle
+                $x = [int]($win.X + [int]$Matches[1]); $y = [int]($win.Y + [int]$Matches[2])
+            }
+            else {
+                $found = AllByName $text
+                if ($found.Count -eq 0) { throw "No visible text '$text'" }
+                $r = $found[$found.Count - 1].Current.BoundingRectangle
+                $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+            }
+            [MicNative]::Wheel($x, $y, $notches); Start-Sleep -Milliseconds 800
+            "wheel $notches at $text"
         }
         'scroll' {
             # Scrolls the compression list until a file's row shows.

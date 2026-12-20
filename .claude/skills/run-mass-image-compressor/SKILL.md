@@ -63,6 +63,7 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `size:<path>` | Prints an output image's width and height (formats Windows' GDI+ can read, such as PNG and JPEG) |
 | `menu` / `menu:<shot>` | Right-clicks the file's row, prints the menu, and optionally takes a screenshot of it |
 | `hover:<text>` | Moves the real mouse over a visible text, such as `hover:photo.jpg` with Thumb On Mouse. Use `screen:` afterwards, as `shot:` misses the popup |
+| `wheel:<text or x,y>:<notches>` | Turns the real mouse wheel over a visible text, or a point in the window as measured on a `shot:` (rows move as they scroll, so a point is steadier). Negative notches scroll down, such as `wheel:400,600:-20`. Moving your own mouse during it sends the turns elsewhere |
 | `scroll:<file name>` | Scrolls the compression list to a file's row. Rows far outside the view don't exist yet, so go in steps |
 | `language:<menu item>` | Picks a language on the start screen, such as `language:简体中文` or `language:Use Windows language`, and follows the app through its restart. The list must be empty (`"click:Remove All"` first) |
 | `compress` | Clicks Compress All |
