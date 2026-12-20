@@ -105,17 +105,18 @@ Watch `out/trailer.mp4` full screen, then in a small window about 640 px wide, t
 
 ## Other languages
 
-Each app language gets its own trailer for that language's Store listing: English, Simplified Chinese (`zh-Hans`), Japanese (`ja`) and German (`de`) since 4.3.0. It is the same story with the app in that language, the language's captions and end card, and that language's Store image 1 as the title card and thumbnail, so make the [screenshots](README.md#other-languages) first.
+Each app language gets its own trailer for that language's Store listing: English, Simplified Chinese (`zh-Hans`), Japanese (`ja`), German (`de`) and French (`fr`) since 4.3.0. It is the same story with the app in that language, the language's captions and end card, and that language's Store image 1 as the title card and thumbnail, so make the [screenshots](README.md#other-languages) first.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Language zh-Hans   # or ja, or de -Region de-DE
+powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Language zh-Hans   # or ja, or de -Region de-DE, or fr -Region fr-FR
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\compose.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Config screenshots\trailer\zh-Hans\trailer.psd1
 ```
 
 - `record.ps1 -Language` starts the app in that language, finds its controls by their translations in `MIC_Source/miCompressor/lang`, and records to `D:\Photos\trailer\<language>\recording.mp4`. File Explorer stays in the Windows language.
 - `<language>/trailer.psd1` copies the English segments with translated captions, and its `Language` writes the trailer to `out/<language>/` and gives the captions the language's font. Save it as UTF-8 with BOM: Windows PowerShell reads a file without one as ANSI. The crops are the English ones, as the layout is the same.
 - Japanese can wrap between any two characters, and the caption column holds about 7 Japanese characters a line, so `ja/trailer.psd1` breaks each caption with `<br>` where a reader would. Check the captions in the finished trailer for a lone character on a line.
-- `record.ps1 -Region de-DE` switches the Windows regional format for the take, so the app's numbers read 9,64 MB as on a German PC, and restores it afterwards (also after a take that was stopped, at the next run). Use it for German, as for the screenshots.
+- `record.ps1 -Region de-DE` switches the Windows regional format for the take, so the app's numbers read 9,64 MB as on a German PC, and restores it afterwards (also after a take that was stopped, at the next run). Use it for German and French, as for the screenshots.
+- A caption can break at a hyphen, as "Incluez les sous- / dossiers" did in French. Break it with `<br>` where a reader would, as `fr/trailer.psd1` does.
 - `<language>/end.html` is the end card with the tagline translated. The app's name stays in English.
 - Have someone who reads the language check the captions and the end card before upload.
 
