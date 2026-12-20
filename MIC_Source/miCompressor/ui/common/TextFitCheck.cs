@@ -149,6 +149,17 @@ internal static class TextFitCheck
             left = Math.Max(left, bounds.Left);
             right = Math.Min(right, bounds.Right);
             if (ReferenceEquals(parent, root)) break;
+
+            // A box wider than the space its own parent gave it is cut to that space, such as a centered row of links
+            // wider than its grid column. The slot is in the parent's pixels.
+            Rect slot = LayoutInformation.GetLayoutSlot(box);
+            double given = Math.Max(0, slot.Width - box.Margin.Left - box.Margin.Right);
+            if (box.ActualWidth > given + Tolerance && VisualTreeHelper.GetParent(box) is UIElement outer)
+            {
+                Rect space = outer.TransformToVisual(root).TransformBounds(new Rect(slot.X + box.Margin.Left, slot.Y, given, slot.Height));
+                left = Math.Max(left, space.Left);
+                right = Math.Min(right, space.Right);
+            }
         }
         return Math.Max(0, right - left) * width / own.Width;
     }
