@@ -128,6 +128,8 @@ To add a language: add `<Language>_<code>.csv` to `lang` with the header `"Key",
 - **`IsShown` means on screen.** A collapsed control leaves the UI Automation tree, but a control scrolled out of the settings panel also reads as hidden. For example, turning Metadata copy on pushes Apply Watermark out of view, so `state` reports it as `False`. Confirm with a screenshot.
 - **The run takes over the desktop for a moment.** A window opens, `menu` moves the real mouse and right-clicks, and `screen` brings the app forward. A `screen` shot also captures anything showing around the window's edges.
 - **The first launch on a machine adds a Send To shortcut** pointing at whichever exe ran. If one already exists, it's left alone.
+- **`move:` or `resize:` as the first step can fail with "Unsupported Pattern"** while the window is still settling. Start with `sleep:3`.
+- **Don't cut the driver's output short** (`| Select-Object -First n`): that stops the driver before it closes the app and restores the saved settings. Filter with `Select-String` instead.
 - **The automation id `FoderPathTextBox` is spelled that way** in the app. Search for that spelling.
 - **Adding a file switches Save at to Specify Output Folder**, with `<input folder>\Compressed` filled in. The driver always adds its input, so pick `location:'Compressed' Folder In Selected Folder` to show the default.
 - **The text part of every number box has the id `InputBox`**, so use `number:<id>:<text>` with the number box's own id instead of `type:InputBox:`.

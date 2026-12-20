@@ -253,6 +253,14 @@ try {
     $x, $y = Center (ByName $w (T 'Preview'))
     Click 'preview' $x $y
     Start-Sleep -Milliseconds 2500
+    # The first click on the link sometimes doesn't open Preview, though the link shows it was pressed. Click once more,
+    # and keep only the click that worked in the log, so the trailer's step starts a second before it.
+    $back = $w.FindFirst($TS::Descendants, (Cond $UI::AutomationIdProperty 'BackButton'))
+    if (-not $back -or $back.Current.IsOffscreen) {
+        $events.RemoveAt($events.Count - 1)
+        Click 'preview' $x $y
+        Start-Sleep -Milliseconds 2500
+    }
     $quality = ByName $w (T 'QUALITY')
     $qy = $quality.Current.BoundingRectangle.Y
     $slider = @($w.FindAll($TS::Descendants, (Cond $UI::ControlTypeProperty $CT::Slider)) | Where-Object { -not $_.Current.IsOffscreen -and [math]::Abs($_.Current.BoundingRectangle.Y - $qy) -lt 30 }) | Select-Object -First 1

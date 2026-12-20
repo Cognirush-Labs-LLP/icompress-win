@@ -113,7 +113,7 @@ A 6th image would mostly repeat these. Add one only for a major new feature.
 
 ### Sample data
 
-Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it. It also makes the watermarks next to it: `watermark.png` ("© Your Name") and `watermark-zh-Hans.png` ("© 您的名字").
+Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it. It also makes the watermarks next to it: `watermark.png` ("© Your Name") `watermark-zh-Hans.png` ("© 您的名字") and `watermark-ja.png` ("© お名前").
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\guide\make-sample-data.ps1
@@ -204,11 +204,12 @@ The PNGs go to `screenshots/store/out/`, which git ignores. Upload them in Partn
 
 ## Other languages
 
-The app's languages each get their own Store listing images: English, and Simplified Chinese (`zh-Hans`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
+The app's languages each get their own Store listing images: English, Simplified Chinese (`zh-Hans`) and Japanese (`ja`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
 
-- **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` after `-CleanConfig` and the language's watermark (`D:\Photos\watermark-zh-Hans.png`). Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
-- **Pages:** copy the English pages to `screenshots/store/<language>/`, set `<html lang="zh-Hans">` and `<base href="../../<version>/<language>/">`, and add `../../` to the paths of `shared.css` and the badge. `shared.css` picks Microsoft YaHei UI for Chinese on `lang="zh-Hans"` pages.
-- **Positions:** translated menus and buttons have other widths, so measure crops and rings on the new captures rather than copying the English ones. A menu's 1 px edge is see-through, so crop a menu 2 px inside its border. Chinese pills are wider: on image 1 they're ordered so they fit in two rows.
+- **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` (or `ja`) after `-CleanConfig`, `sleep:3` as the first step, and the language's watermark (`D:\Photos\watermark-zh-Hans.png`, `watermark-ja.png`). Without the wait, `move:0,0` right after the start sometimes fails with "Unsupported Pattern". Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
+- **Pages:** copy the English pages to `screenshots/store/<language>/`, set `<html lang="zh-Hans">` and `<base href="../../<version>/<language>/">`, and add `../../` to the paths of `shared.css` and the badge. `shared.css` picks Microsoft YaHei UI for Chinese on `lang="zh-Hans"` pages and Yu Gothic UI on `lang="ja"` pages.
+- **Positions:** translated menus and buttons have other widths, so measure crops and rings on the new captures rather than copying the English ones. A menu's 1 px edge is see-through, so crop a menu 2 px inside its border. Chinese and Japanese pills are wider: on image 1 they're ordered so they fit in two rows.
+- **A menu wider than the window:** `screen:` captures only the window's area, so a menu that runs past the window's right edge is cut off. In Japanese the Resize menu does. Capture the screen wider while the menu is open, and keep only the menu (inside its border) as `landing-dropdown-resize.png`, because the rest of a wider capture shows other windows. Image 2 then crops it from (0, 0).
 - **Words:** use the app's own terms from `MIC_Source/miCompressor/lang/<Language>_<code>.csv` (for example 尺寸调整 for Resize and 添加水印 for Apply Watermark), and address the reader the way the app does (你). The facts and numbers are the English set's: check each number against the capture next to it.
 - **Check:** have someone who reads the language check the overlay text and captions before upload.
 
@@ -221,6 +222,14 @@ The app's languages each get their own Store listing images: English, and Simpli
 3. 添加整个文件夹（含子文件夹），按文件名或大小筛选，一次压缩数百张照片。照片始终留在你的电脑上。
 4. 将 iPhone HEIC、相机 RAW、PNG 等格式转换为 JPEG、PNG、WebP、AVIF 或 JPEG XL，一张或数千张都可以。
 5. 用你自己的水印图片保护照片，并在压缩前裁剪或旋转。
+
+### Japanese captions
+
+1. 写真の容量を最大 96% 削減。メール、アップロード、共有に。見た目の画質はほぼそのまま。圧縮、リサイズ、形式の変換を一括で。オフラインで使え、広告なし。2008 年から提供。
+2. すべての設定を 1 画面に：サイズ、パーセント、印刷サイズでリサイズ、JPEG、PNG、WebP、AVIF、JPEG XL に変換、メタデータの保持や削除、保存先の選択。
+3. サブフォルダーを含むフォルダーごと追加し、ファイル名やサイズで絞り込んで、数百枚の写真をまとめて圧縮。写真が PC の外に出ることはありません。
+4. iPhone の HEIC、カメラの RAW、PNG などを JPEG、PNG、WebP、AVIF、JPEG XL に変換。1 枚でも数千枚でも。
+5. 自分の透かし画像で写真を保護。圧縮前にトリミングや回転もできます。
 
 ## Review checklist
 

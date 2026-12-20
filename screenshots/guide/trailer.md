@@ -73,6 +73,8 @@ Besides the video it writes `recording.mp4.events.json`, the time and place of e
 
 Before every press it checks that Explorer or the app is under the pointer, and before the drop that the app is, and stops otherwise, so a click or drag never lands in another program.
 
+The first click on a Preview link sometimes doesn't open Preview, although the link shows it was pressed. If Preview isn't open 2.5 seconds later, the script clicks once more and logs only the second click.
+
 Look at the recording before composing: Explorer's side pane shows pinned folders, which is why the drag view starts to the right of it.
 
 Recording by hand is also possible (the Snipping Tool's Win+Shift+R, or OBS), but then every time in `trailer.psd1` must be given in seconds, and the click rings need PowerToys' Mouse Highlighter.
@@ -103,15 +105,16 @@ Watch `out/trailer.mp4` full screen, then in a small window about 640 px wide, t
 
 ## Other languages
 
-Each app language gets its own trailer for that language's Store listing: English, and Simplified Chinese (`zh-Hans`) since 4.3.0. It is the same story with the app in that language, the language's captions and end card, and that language's Store image 1 as the title card and thumbnail, so make the [screenshots](README.md#other-languages) first.
+Each app language gets its own trailer for that language's Store listing: English, Simplified Chinese (`zh-Hans`) and Japanese (`ja`) since 4.3.0. It is the same story with the app in that language, the language's captions and end card, and that language's Store image 1 as the title card and thumbnail, so make the [screenshots](README.md#other-languages) first.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Language zh-Hans
+powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Language zh-Hans   # or ja
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\compose.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe -Config screenshots\trailer\zh-Hans\trailer.psd1
 ```
 
 - `record.ps1 -Language` starts the app in that language, finds its controls by their translations in `MIC_Source/miCompressor/lang`, and records to `D:\Photos\trailer\<language>\recording.mp4`. File Explorer stays in the Windows language.
 - `<language>/trailer.psd1` copies the English segments with translated captions, and its `Language` writes the trailer to `out/<language>/` and gives the captions the language's font. Save it as UTF-8 with BOM: Windows PowerShell reads a file without one as ANSI. The crops are the English ones, as the layout is the same.
+- Japanese can wrap between any two characters, and the caption column holds about 7 Japanese characters a line, so `ja/trailer.psd1` breaks each caption with `<br>` where a reader would. Check the captions in the finished trailer for a lone character on a line.
 - `<language>/end.html` is the end card with the tagline translated. The app's name stays in English.
 - Have someone who reads the language check the captions and the end card before upload.
 
