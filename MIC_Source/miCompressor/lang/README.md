@@ -10,6 +10,7 @@ Thank you for helping! Every text in the app is in a spreadsheet file (CSV). You
 | French | [French_fr.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/French_fr.csv) |
 | German | [German_de.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/German_de.csv) |
 | Japanese | [Japanese_ja.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/Japanese_ja.csv) |
+| Russian | [Russian_ru.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/Russian_ru.csv) |
 | A new language | [meta.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/meta.csv) |
 
 Open the link, then click the download button (the arrow at the top right of the file).
