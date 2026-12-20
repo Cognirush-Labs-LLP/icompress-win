@@ -47,6 +47,7 @@ Add-Type -AssemblyName System.Drawing
 $marks = @(
   @{ File = 'watermark.png';         Text = 'Your Name';                                    Font = 'Segoe UI Semibold' }
   @{ File = 'watermark-zh-Hans.png'; Text = -join [char[]](0x60A8, 0x7684, 0x540D, 0x5B57); Font = 'Microsoft YaHei UI' } # 您的名字
+  @{ File = 'watermark-ja.png';      Text = -join [char[]](0x304A, 0x540D, 0x524D);         Font = 'Yu Gothic UI Semibold' } # お名前
 )
 foreach ($m in $marks) {
   $mark = Join-Path (Split-Path $Target) $m.File

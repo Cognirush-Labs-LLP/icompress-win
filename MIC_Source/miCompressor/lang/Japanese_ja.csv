@@ -244,8 +244,10 @@
 "EditHeight","Height","高さ","no","Edit screen, where an image is cropped and rotated. Grey hint in the height box. Keep it short."
 "EditHeightTip","Output height in pixels","出力の高さ (ピクセル)","no","Edit screen, where an image is cropped and rotated. Tooltip of the height box."
 "EditSizeIncomplete","Enter both a width and a height.","幅と高さの両方を入力してください。","no","Edit screen, where an image is cropped and rotated. Error below the size boxes."
-"EditSizeTooLarge","This crop size is too large for this image. The largest allowed is {0} x {1}.","このトリミング サイズはこの画像には大きすぎます。最大 {0} x {1} です。","no","Edit screen, where an image is cropped and rotated. Error below the size boxes. {0} is a width and {1} a height, in pixels."
-"EditSizeTooSmall","This crop size is too small. The smallest allowed is {0} x {1}.","このトリミング サイズは小さすぎます。最小 {0} x {1} です。","no","Edit screen, where an image is cropped and rotated. Error below the size boxes. {0} is a width and {1} a height, in pixels."
+"EditSizeTooLarge","This crop size is too large for this image. The largest allowed is {0} x {1}.","トリミング サイズが大きすぎます。
+この画像では最大 {0} x {1} です。","no","Edit screen, where an image is cropped and rotated. Error below the size boxes. {0} is a width and {1} a height, in pixels."
+"EditSizeTooSmall","This crop size is too small. The smallest allowed is {0} x {1}.","トリミング サイズが小さすぎます。
+最小 {0} x {1} です。","no","Edit screen, where an image is cropped and rotated. Error below the size boxes. {0} is a width and {1} a height, in pixels."
 "EditOpenFailed","This image can't be opened for editing.","この画像を編集用に開けませんでした。","no","Edit screen, where an image is cropped and rotated. Shown instead of the image."
 "EditZoomOut","Make image smaller","画像を縮小","no","Edit screen, where an image is cropped and rotated. Accessible name of a button."
 "EditZoomOutTip","Make the image smaller in the crop","トリミング枠内の画像を縮小","no","Edit screen, where an image is cropped and rotated. Tooltip of the same button."

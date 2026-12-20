@@ -16,6 +16,10 @@
 html:lang(zh-Hans) { --font: "Segoe UI Variable Display", "Microsoft YaHei UI", sans-serif; }
 html:lang(zh-Hans) .headline { letter-spacing: 0; }
 
+/* Japanese pages (<html lang="ja">): the same, with Yu Gothic UI, Windows' Japanese UI font. */
+html:lang(ja) { --font: "Segoe UI Variable Display", "Yu Gothic UI", sans-serif; }
+html:lang(ja) .headline { letter-spacing: 0; }
+
 html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
 
 body {
