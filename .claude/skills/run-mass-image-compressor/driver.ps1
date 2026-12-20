@@ -224,6 +224,9 @@ function Run-Step($step) {
             $links = AllByName 'Preview'
             if ($links.Count -eq 0) { throw 'No visible Preview link' }
             $links[0].GetCurrentPattern($InvokeP).Invoke(); Start-Sleep -Seconds 2
+            # The first click sometimes doesn't open Preview, although the link shows it was pressed: click once more.
+            # A slow Preview can open meanwhile and take the link away, so a failed second click is fine.
+            if (IsShown 'COMPRESSION LIST') { try { $links[0].GetCurrentPattern($InvokeP).Invoke() } catch { }; Start-Sleep -Seconds 2 }
             "preview open=$(-not (IsShown 'COMPRESSION LIST'))"
         }
         'edit' {
@@ -479,6 +482,8 @@ try {
     if ($Region) {
         Run-Reg 'export' "`"HKCU\Control Panel\International`" `"$regionBackup`" /y"
         Set-Culture $Region
+        # A process started at once can still get the old format, so give Windows time to apply it.
+        Start-Sleep -Seconds 3
         Write-Output "Regional format is $Region."
     }
 

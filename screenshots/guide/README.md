@@ -113,7 +113,7 @@ A 6th image would mostly repeat these. Add one only for a major new feature.
 
 ### Sample data
 
-Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it. It also makes the watermarks next to it: `watermark.png` ("© Your Name") `watermark-zh-Hans.png` ("© 您的名字") and `watermark-ja.png` ("© お名前").
+Keep the sample photos **outside the repo**, because compressing writes a `Compressed` folder next to the input. [make-sample-data.ps1](make-sample-data.ps1) builds `D:\Photos\data` from the test photos in `D:\work\cognirush\data`. It makes 111 files (1.18 GB as the app counts it) in the sub-folders `Vacation`, `Nature`, `Phone Camera`, `RAW` and `Website`, mixing JPG, HEIC, RAW, PNG and WebP, and gives them camera-style names such as `IMG_2001.jpg`. The files are hard links that repeat a few photos, so the folder uses almost no disk space. Rerunning the script rebuilds it. It also makes the watermarks next to it: `watermark.png` ("© Your Name"), `watermark-zh-Hans.png` ("© 您的名字"), `watermark-ja.png` ("© お名前") and `watermark-de.png` ("© Ihr Name").
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\guide\make-sample-data.ps1
@@ -204,9 +204,10 @@ The PNGs go to `screenshots/store/out/`, which git ignores. Upload them in Partn
 
 ## Other languages
 
-The app's languages each get their own Store listing images: English, Simplified Chinese (`zh-Hans`) and Japanese (`ja`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
+The app's languages each get their own Store listing images: English, Simplified Chinese (`zh-Hans`), Japanese (`ja`) and German (`de`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
 
-- **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` (or `ja`) after `-CleanConfig`, `sleep:3` as the first step, and the language's watermark (`D:\Photos\watermark-zh-Hans.png`, `watermark-ja.png`). Without the wait, `move:0,0` right after the start sometimes fails with "Unsupported Pattern". Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
+- **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` (or `ja`) after `-CleanConfig`, `sleep:3` as the first step, and the language's watermark (`D:\Photos\watermark-zh-Hans.png`, `watermark-ja.png`, `watermark-de.png`). Without the wait, `move:0,0` right after the start sometimes fails with "Unsupported Pattern". Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
+- **Numbers in a language that writes them differently:** German writes 9,64 MB with a decimal comma, and the app follows the Windows regional format. Add `-Region de-DE` after `-Language de`, so the captures show what a German PC shows, and write the overlay text the same way ("9,6 MB", "96 %"). Look at each capture's numbers: in some runs the app started before Windows applied the format and showed 9.64; the driver now waits for it, but rerun any capture that still shows a decimal point. In image 1 use `click:ApplyWatermarkCheckBox` instead of `click:Apply Watermark`: German texts are longer, and the check box can be below the settings panel's fold, where a click by name doesn't reach it.
 - **Pages:** copy the English pages to `screenshots/store/<language>/`, set `<html lang="zh-Hans">` and `<base href="../../<version>/<language>/">`, and add `../../` to the paths of `shared.css` and the badge. `shared.css` picks Microsoft YaHei UI for Chinese on `lang="zh-Hans"` pages and Yu Gothic UI on `lang="ja"` pages.
 - **Positions:** translated menus and buttons have other widths, so measure crops and rings on the new captures rather than copying the English ones. A menu's 1 px edge is see-through, so crop a menu 2 px inside its border. Chinese and Japanese pills are wider: on image 1 they're ordered so they fit in two rows.
 - **A menu wider than the window:** `screen:` captures only the window's area, so a menu that runs past the window's right edge is cut off. Shorten the long text in that menu if you can, as was done for Japanese Fixed in Frame. Otherwise capture the screen wider while the menu is open, and keep only the menu (inside its border) as `landing-dropdown-resize.png`, because the rest of a wider capture shows other windows; image 2 then crops it from (0, 0).
@@ -230,6 +231,14 @@ The app's languages each get their own Store listing images: English, Simplified
 3. サブフォルダーを含むフォルダーごと追加し、ファイル名やサイズで絞り込んで、数百枚の写真をまとめて圧縮。写真が PC の外に出ることはありません。
 4. iPhone の HEIC、カメラの RAW、PNG などを JPEG、PNG、WebP、AVIF、JPEG XL に変換。1 枚でも数千枚でも。
 5. 自分の透かし画像で写真を保護。圧縮前にトリミングや回転もできます。
+
+### German captions
+
+1. Fotos bis zu 96 % kleiner für E-Mail, Upload und Teilen, ohne sichtbaren Qualitätsverlust. Stapelweise komprimieren, skalieren und umwandeln. Offline, ohne Werbung, seit 2008.
+2. Alle Einstellungen auf einen Blick: Größe nach Maß, Prozent oder Druckformat ändern, in JPEG, PNG, WebP, AVIF oder JPEG XL umwandeln, Metadaten behalten oder entfernen, Speicherort wählen.
+3. Ganze Ordner samt Unterordnern hinzufügen, nach Name oder Größe filtern und Hunderte Fotos auf einmal komprimieren. Ihre Fotos verlassen nie Ihren PC.
+4. iPhone-HEIC, Kamera-RAW, PNG und mehr in JPEG, PNG, WebP, AVIF oder JPEG XL umwandeln, ein Foto oder Tausende auf einmal.
+5. Schützen Sie Ihre Fotos mit Ihrem eigenen Wasserzeichen und schneiden Sie sie vor dem Komprimieren zu oder drehen Sie sie.
 
 ## Review checklist
 

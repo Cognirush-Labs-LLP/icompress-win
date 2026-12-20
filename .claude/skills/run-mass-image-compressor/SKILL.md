@@ -40,7 +40,7 @@ Each argument is a step. Steps run in order, and a failed step stops the run wit
 | `location:<label>` | Selects where to save, such as `location:Specify Output Folder` |
 | `folder` / `folder:<path>` | Prints or sets the output folder |
 | `expand` | Expands the compression list down to file rows |
-| `preview` | Clicks the first Preview link |
+| `preview` | Clicks the first Preview link, and once more if Preview doesn't open: the first click sometimes doesn't |
 | `edit` | Clicks the first Edit link, which opens the Edit screen |
 | `click:<id or name>` | Clicks a control through UI Automation, by automation id or visible name, such as `click:EditDone` or `"click:Remove All"`. A link's name can end in `*`, such as `"click:Warnings (*"`. Doesn't use the mouse |
 | `add:<path>` | Adds a file or folder to the compression list through the input box |
@@ -89,7 +89,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\run-mass-imag
 ```
 
 - `-CleanConfig`: start with default settings instead of the saved ones. They're restored afterwards as usual.
-- `-Region <code>`: run with another Windows regional format (decimal separator, dates, casing), such as `de-DE`, `ru-RU` or `tr-TR`. The display language stays the same. It changes the user's own Windows setting while the app runs, saves it first to `<OutDir>\region.backup.reg` and restores it afterwards. If a run is killed, the next run restores it.
+- `-Region <code>`: run with another Windows regional format (decimal separator, dates, casing), such as `de-DE`, `ru-RU` or `tr-TR`. The display language stays the same. It changes the user's own Windows setting while the app runs, saves it first to `<OutDir>\region.backup.reg` and restores it afterwards. If a run is killed, the next run restores it. It waits 3 seconds after the switch, as an app started at once sometimes still got the old format; check the numbers on screen all the same.
 - `-Language <code>`: start in that language, such as `en` or `zh-Hans`, or `windows` for the Windows language. Keep writing steps in English, such as `"format:Keep Same"`: the driver looks up the translation in `lang`. Text that the driver prints is as shown in the app.
 - `-Exe <path>`: run a different build.
 - `-OutDir <folder>`: use a different folder than `%TEMP%\mic-driver`.

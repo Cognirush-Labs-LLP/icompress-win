@@ -15,7 +15,7 @@ public class TextsTests(ITestOutputHelper output)
     private static readonly ResourceManager s_resources = new(typeof(Texts));
     private static readonly string[] s_keys = [.. typeof(Texts).GetProperties(BindingFlags.Public | BindingFlags.Static).Select(p => p.Name)];
 
-    public static TheoryData<string> Languages => ["zh-Hans", "ja", "de"];
+    public static TheoryData<string> Languages => ["zh-Hans", "ja", "de", "fr"];
 
     /// <summary>Only what the language's own file holds, without falling back to English.</summary>
     private static Dictionary<string, string> TextsOf(CultureInfo language) =>
@@ -65,7 +65,12 @@ public class TextsTests(ITestOutputHelper output)
     [InlineData("de-DE", "Deutsch")]
     [InlineData("de-AT", "Deutsch")]
     [InlineData("de-CH", "Deutsch")]
-    [InlineData("fr-FR", "English")]
+    [InlineData("fr", "Français")]
+    [InlineData("fr-FR", "Français")]
+    [InlineData("fr-CA", "Français")]
+    [InlineData("fr-CH", "Français")]
+    [InlineData("fr-BE", "Français")]
+    [InlineData("es-ES", "English")]
     public void WindowsLanguage_PicksTheClosestTranslationOrEnglish(string windowsLanguage, string expected) =>
         Assert.Equal(expected, Shown(windowsLanguage, () => Texts.LanguageName));
 

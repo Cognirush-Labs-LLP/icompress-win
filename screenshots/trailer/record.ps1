@@ -8,13 +8,15 @@ Writes <Output> and <Output>.events.json: when and where each action happened, w
 Run with Windows PowerShell 5.1 (UI Automation comes from .NET Framework):
   powershell -NoProfile -ExecutionPolicy Bypass -File screenshots\trailer\record.ps1 -FFmpeg C:\ffmpeg-9.0.2_tem\bin\ffmpeg.exe
 -Language zh-Hans runs the app in that language and records to D:\Photos\trailer\zh-Hans\recording.mp4 unless -Output is given.
+-Region de-DE switches your Windows regional format for the take, so numbers show as there (9,64 MB), and restores it afterwards.
 #>
 param(
     [string]$Folder = 'D:\Photos\Trip\Holiday 2026',   # made by ../guide/make-sample-data.ps1
     [string]$Output,
     [string]$FFmpeg = 'ffmpeg',
     [string]$Exe,
-    [string]$Language   # such as zh-Hans; left out, the app starts in the Windows language
+    [string]$Language,  # such as zh-Hans; left out, the app starts in the Windows language
+    [string]$Region     # such as de-DE; left out, numbers follow your regional format
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -159,6 +161,24 @@ if ($Language) {
     [IO.File]::WriteAllText((Join-Path $config 'Language.json'), "{`"Type`":`"System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e`",`"Value`":`"$Language`"}")
 }
 
+# The regional format, as the driver switches it: the whole key is saved, as Set-Culture drops customized formats.
+$regionBackup = Join-Path $env:TEMP 'mic-trailer-region.backup.reg'
+function Run-Reg($verb, $arguments) {
+    $p = Start-Process reg.exe -ArgumentList "$verb $arguments" -WindowStyle Hidden -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "reg $verb failed with code $($p.ExitCode)" }
+}
+function Restore-Region() {
+    Set-Culture ([regex]::Match([IO.File]::ReadAllText($regionBackup), '"LocaleName"="([^"]+)"').Groups[1].Value)
+    Run-Reg 'import' "`"$regionBackup`""
+    Remove-Item $regionBackup
+}
+if (Test-Path $regionBackup) { Restore-Region } # the last take was stopped before it could
+if ($Region) {
+    Run-Reg 'export' "`"HKCU\Control Panel\International`" `"$regionBackup`" /y"
+    Set-Culture $Region
+    Start-Sleep -Seconds 3 # a process started at once can still get the old format
+}
+
 $app = $null; $explorer = $null; $rec = $null
 # Other windows, such as the editor or terminal that started this script, or another Explorer window, can come to the
 # front during the take and get its clicks and drag: minimize all windows first (as Win+M does), restore them at the end.
@@ -301,6 +321,7 @@ finally {
     if ($explorer) { try { $explorer.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { } }
     if (Test-Path $config) { Remove-Item $config -Recurse -Force }
     if ($hadConfig) { Copy-Item $backup $config -Recurse }
+    if (Test-Path $regionBackup) { Restore-Region }
     $out = Join-Path $Folder 'Compressed'
     if (Test-Path $out) { Remove-Item $out -Recurse -Force }
     if ($events.Count) { $events | ConvertTo-Json | Set-Content "$Output.events.json" -Encoding UTF8 }

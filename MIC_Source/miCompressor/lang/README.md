@@ -7,6 +7,7 @@ Thank you for helping! Every text in the app is in a spreadsheet file (CSV). You
 | Language | File |
 |---|---|
 | Chinese (Simplified) | [Chinese-Simplified_zh-Hans.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/Chinese-Simplified_zh-Hans.csv) |
+| French | [French_fr.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/French_fr.csv) |
 | German | [German_de.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/German_de.csv) |
 | Japanese | [Japanese_ja.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/Japanese_ja.csv) |
 | A new language | [meta.csv](https://github.com/Cognirush-Labs-LLP/icompress-win/blob/main/MIC_Source/miCompressor/lang/meta.csv) |
