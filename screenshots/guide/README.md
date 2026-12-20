@@ -204,7 +204,7 @@ The PNGs go to `screenshots/store/out/`, which git ignores. Upload them in Partn
 
 ## Other languages
 
-The app's languages each get their own Store listing images: English, Simplified Chinese (`zh-Hans`), Japanese (`ja`), German (`de`) and French (`fr`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated.
+The app's languages each get their own Store listing images: English, Simplified Chinese (`zh-Hans`), Japanese (`ja`), German (`de`) and French (`fr`) since 4.3.0. A language's set is the same five images, with the app in that language and the overlay text translated. Russian (`ru`) and Brazilian Portuguese (`pt-BR`) have only image 1, the minimum Partner Center asks for each language in the package: captured with `-Region ru-RU` and `-Region pt-BR`, so the numbers have decimal commas. The Russian overlay text writes sizes as МБ/КБ, and the shorter feature tag «Размер фото» keeps its tags to two rows.
 
 - **Captures:** the same runs as in [Driving the app](#driving-the-app), with `-Language zh-Hans` (or `ja`) after `-CleanConfig`, `sleep:3` as the first step, and the language's watermark (`D:\Photos\watermark-zh-Hans.png`, `watermark-ja.png`, `watermark-de.png`, `watermark-fr.png`). Without the wait, `move:0,0` right after the start sometimes fails with "Unsupported Pattern". Steps stay in English; the driver finds the translated controls. Keep file names and folder names in English: the sample folders, `D:\Photos\Compressed` and the app's `Compressed` folder. Save the captures to `screenshots/<version>/<language>/` and compress them as in [Compress the captures with the app](#compress-the-captures-with-the-app).
 - **Numbers in a language that writes them differently:** German and French write 9,64 MB with a decimal comma, and the app follows the Windows regional format. Add `-Region de-DE` after `-Language de` (`-Region fr-FR` for French), so the captures show what a PC there shows, and write the overlay text the same way ("9,6 MB", "96 %"; French also puts a non-breaking space before `%` and `:`, `&nbsp;` in the pages). The app writes file sizes as KB/MB in every language, which French readers understand; the French overlay text uses the French Ko/Mo (project owner's choice, 2026-12-20). Look at each capture's numbers: in some runs the app started before Windows applied the format and showed 9.64; the driver now waits for it, but rerun any capture that still shows a decimal point. In image 1 use `click:ApplyWatermarkCheckBox` instead of `click:Apply Watermark`: German and French texts are longer, and the check box can be below the settings panel's fold, where a click by name doesn't reach it.
@@ -247,6 +247,14 @@ The app's languages each get their own Store listing images: English, Simplified
 3. Ajoutez des dossiers entiers avec leurs sous-dossiers, filtrez par nom ou taille et compressez des centaines de photos d'un coup. Vos photos restent sur votre PC.
 4. Convertissez les HEIC de l'iPhone, les RAW d'appareil photo, les PNG et plus en JPEG, PNG, WebP, AVIF ou JPEG XL, une photo ou des milliers à la fois.
 5. Protégez vos photos avec votre propre filigrane, et rognez-les ou faites-les pivoter avant de les compresser.
+
+### Russian caption
+
+1. Фото до 96% меньше для почты, загрузки и отправки без заметной потери качества. Сжатие, изменение размера и конвертация пакетом. Без интернета, без рекламы, с 2008 года.
+
+### Brazilian Portuguese caption
+
+1. Fotos até 96% menores para e-mail, envio e compartilhamento, sem perda visível. Comprima, redimensione e converta em lote. Offline, sem anúncios, desde 2008.
 
 ## Review checklist
 

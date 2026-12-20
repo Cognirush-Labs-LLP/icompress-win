@@ -69,6 +69,7 @@ These are separate projects, not built from this repository.
 - Watermark Image
 - Skip images that already exist in the output folder
 - Large batches adapt to available memory
+- Available in English, 简体中文 (Simplified Chinese), 日本語 (Japanese), Deutsch (German), Français (French), Русский (Russian) and Português do Brasil (Portuguese, Brazil)
 
 ---
 ## Screenshots
