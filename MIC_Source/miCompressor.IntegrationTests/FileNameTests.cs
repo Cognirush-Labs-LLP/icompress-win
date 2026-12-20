@@ -190,6 +190,41 @@ public class FileNameTests : IDisposable
         Assert.Equal((uint)Width / 2, frames[0].Page.Width);
     }
 
+    /// <summary>The app can't write TIFF, so Keep Same saves it as JPEG: beside the original as .jpg, never as JPEG data in the .tif.</summary>
+    [Fact]
+    public async Task ReplaceOriginal_FormatItCantWrite_SavesJpegBeside_AndKeepsTheOriginal()
+    {
+        OutputSettings settings = Settings(OutputFormat.KeepSame);
+        settings.OutputLocationSettings = OutputLocationSetting.ReplaceOriginal;
+        string source = CreateSource("scan", "still.tif");
+        byte[] original = File.ReadAllBytes(source);
+
+        await CompressFileAsync(source, settings);
+
+        Assert.Equal(original, File.ReadAllBytes(source));
+        using var jpeg = new MagickImage(Path.ChangeExtension(source, ".jpg"));
+        Assert.Equal(MagickFormat.Jpeg, jpeg.Format);
+    }
+
+    [Fact]
+    public async Task ReplaceOriginal_FormatItCantWrite_NeverOverwritesAnExistingJpeg()
+    {
+        OutputSettings settings = Settings(OutputFormat.KeepSame);
+        settings.OutputLocationSettings = OutputLocationSetting.ReplaceOriginal;
+        string source = CreateSource("scan", "still.tif");
+        byte[] original = File.ReadAllBytes(source);
+        string existing = Path.ChangeExtension(source, ".jpg");
+        File.WriteAllBytes(existing, [1, 2, 3]);
+        var media = new MediaFileInfo(Path.GetDirectoryName(source)!, new FileInfo(source));
+        await TestFileHelper.WaitUntil(() => media.Width == Width && media.Height == Height, TimeSpan.FromSeconds(5));
+
+        await Assert.ThrowsAsync<ReplaceTargetExistsException>(() =>
+            new ImageCompressor().ProcessSingleFileAsync(media, multipleSelectPaths: false, settings, forPreview: false));
+
+        Assert.Equal(original, File.ReadAllBytes(source));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(existing));
+    }
+
     private OutputSettings Settings(OutputFormat format) => new()
     {
         Format = format,

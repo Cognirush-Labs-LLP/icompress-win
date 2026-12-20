@@ -76,7 +76,12 @@ public enum CompressionErrorType
     /// <summary>
     /// If compression was cancelled by user
     /// </summary>
-    Cancelled
+    Cancelled,
+
+    /// <summary>
+    /// Replace Original had to save the file in another format (photo.tif as photo.jpg), and photo.jpg already exists. Nothing was saved.
+    /// </summary>
+    NewNameTaken
 }
 
 /// <summary>
@@ -135,7 +140,7 @@ public static class EnumDescriptionProvider<T> where T : Enum
                 {
                     { PostCompressionWarningType.FileSizeIncreased, Texts.WarningSizeIncreased },
                     { PostCompressionWarningType.UsedOriginalFile, Texts.WarningUsedOriginal },
-                    { PostCompressionWarningType.FileFormatChanged, Texts.WarningFormatChanged },
+                    { PostCompressionWarningType.FileFormatChanged, Texts.WarningSavedAsJpeg },
                     { PostCompressionWarningType.AnimationLost, Texts.WarningAnimationLost }
                 };
 
@@ -147,7 +152,7 @@ public static class EnumDescriptionProvider<T> where T : Enum
             var map = new Dictionary<PreCompressionWarningType, string>
                 {
                     { PreCompressionWarningType.FileAlreadyExists, Texts.WarningAlreadyExists },
-                    { PreCompressionWarningType.FileFormatChanged, Texts.WarningFormatWillChange },
+                    { PreCompressionWarningType.FileFormatChanged, Texts.WarningWillSaveAsJpeg },
                     { PreCompressionWarningType.LoosingOriginalImage, Texts.WarningLosingOriginal }
                 };
 
@@ -161,7 +166,8 @@ public static class EnumDescriptionProvider<T> where T : Enum
                     { CompressionErrorType.None, Texts.ErrorNone },
                     { CompressionErrorType.FailedToCompress, Texts.ErrorFailedToCompress },
                     { CompressionErrorType.AccessDenied, Texts.ErrorAccessDenied },
-                    { CompressionErrorType.Cancelled, Texts.ErrorCancelled }
+                    { CompressionErrorType.Cancelled, Texts.ErrorCancelled },
+                    { CompressionErrorType.NewNameTaken, Texts.ErrorNewNameTaken }
                 };
 
             foreach (var kvp in map)

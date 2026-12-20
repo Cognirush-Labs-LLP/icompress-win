@@ -104,13 +104,6 @@ Items 16–18 were found while testing every screen under other Windows regions 
 - Repro: mark an animated GIF read-only and compress it to GIF without resize.
 - Fix: clear the read-only attribute on the copy.
 
-### 18. Replace Original writes a JPEG into a file still named `.TIF`
-
-TIFF isn't an output format, so Keep Same converts it to JPEG, and Replace Original keeps the old name. The pre-compression page does warn that the format changes.
-
-- Repro: compress `IMAGE.TIF` with Replace Original and a resize. The result is JPEG data in `IMAGE.TIF`.
-- Expected: not decided. Either skip such files or give them the new extension.
-
 ### 19. Casts to WinUI types can silently fail in the native AOT build
 
 `x as Flyout` gives null in the published app if nothing else keeps that type, while the normal build works. This broke Thumb On Mouse and the compression list's height until 2026-12-17. All 35 such casts were checked against the compiler's map: only `Flyout` and `ScrollViewer` were lost, and both are fixed. Nothing stops a new one.

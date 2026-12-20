@@ -548,20 +548,35 @@ namespace miCompressor.core
                 return (true, false); // Original file used instead of larger compressed file
             }
 
-            // If it's a replace operation, move the compressed file over the original
+            // A replace operation moves the compressed file over the original. If the format had to change, as the app can't write
+            // the original's (photo.tif saved as JPEG), it goes beside the original as photo.jpg instead, and the original stays.
             if (IsReplaceOperation)
             {
-                RemoveReadonly(FileToCompress.FullName);
                 RemoveReadonly(outputFile.FullName);
 
-                File.Move(outputFile.FullName, FileToCompress.FullName, overwrite: true);
-
-                // The source now has the edit in it. Keeping the edit would apply it again on the next run.
-                if (Edit != null)
+                if (HasSameExtension(outputPath))
                 {
-                    Edit = null;
-                    Width = outputMeta.Width;
-                    Height = outputMeta.Height;
+                    RemoveReadonly(FileToCompress.FullName);
+                    File.Move(outputFile.FullName, FileToCompress.FullName, overwrite: true);
+
+                    // The source now has the edit in it. Keeping the edit would apply it again on the next run.
+                    if (Edit != null)
+                    {
+                        Edit = null;
+                        Width = outputMeta.Width;
+                        Height = outputMeta.Height;
+                    }
+                }
+                else
+                {
+                    string besideOriginal = Path.ChangeExtension(FileToCompress.FullName, outputFile.Extension);
+                    // Never overwrite another file: photo.jpg may be the user's own, or the output of photo.heic in the same batch.
+                    if (File.Exists(besideOriginal))
+                    {
+                        outputFile.Delete();
+                        throw new ReplaceTargetExistsException(besideOriginal);
+                    }
+                    File.Move(outputFile.FullName, besideOriginal);
                 }
             }
 
@@ -652,4 +667,9 @@ namespace miCompressor.core
 
 
     }
+
+    /// <summary>
+    /// Replace Original had to save a file in another format, and a file already has the original's name with the new extension.
+    /// </summary>
+    public sealed class ReplaceTargetExistsException(string path) : IOException($"'{path}' already exists.");
 }

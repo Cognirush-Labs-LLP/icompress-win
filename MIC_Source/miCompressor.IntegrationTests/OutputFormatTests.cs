@@ -11,7 +11,6 @@ public class OutputFormatTests
         Assert.Equal(".JXL", OutputFormat.Jxl.GetOutputExtension("photo.JXL"));
         Assert.Equal("JPEG XL", OutputFormat.Jxl.GetDescription());
         Assert.Equal(OutputFormat.Jxl, OutputFormatHelper.GetOutputFormatFor("photo.JxL"));
-        Assert.Contains("jxl", CodeConsts.SupportedOutputExtensions);
     }
 
     [Fact]

@@ -126,9 +126,12 @@ public class ImageCompressor
                 // Log unexpected error and mark as failure
                 MicLog.Exception(ex, $"Exception compressing file: {file.FilePath}");
                 // Record a compression error for user notification
-                CompressionErrorType errorType = ex is OutputLocationException
-                    ? CompressionErrorType.AccessDenied
-                    : CompressionErrorType.FailedToCompress;
+                CompressionErrorType errorType = ex switch
+                {
+                    OutputLocationException => CompressionErrorType.AccessDenied,
+                    ReplaceTargetExistsException => CompressionErrorType.NewNameTaken,
+                    _ => CompressionErrorType.FailedToCompress,
+                };
                 WarningHelper.Instance.AddCompressionError(errorType, file);
                 Interlocked.Increment(ref errorCount);
                 // Fire event for this file failure
@@ -313,20 +316,12 @@ public class ImageCompressor
                     return null;
                 }
 
-                // Determine actual output format by file extension
-                string outExt = Path.GetExtension(outputPath).ToLowerInvariant();
-
-                // If output format was "KeepSame" but original format was not supported, 
-                // we have effectively changed format (e.g., GIF -> JPEG default). Warn user.
-                if (settings.Format == OutputFormat.KeepSame)
+                // With Keep Same, a format the app can't write (such as TIFF or HEIC) is saved as JPEG: see OutputFormatHelper.GetOutputExtension.
+                // Same check as the warning before compressing, in FileStore.
+                if (settings.Format == OutputFormat.KeepSame && !string.Equals(Path.GetExtension(sourcePath), Path.GetExtension(outputPath), StringComparison.OrdinalIgnoreCase))
                 {
-                    string origExt = Path.GetExtension(sourcePath).ToLowerInvariant();
-                    bool origSupported = origExt.TrimStart('.') == "jpeg" || CodeConsts.SupportedOutputExtensions.Contains(origExt.TrimStart('.'));
-                    if (!origSupported)
-                    {
-                        WarningHelper.Instance.AddPostWarning(PostCompressionWarningType.FileFormatChanged, mediaInfo);
-                        MicLog.Info($"Output format changed for {mediaInfo.FilePath} (original format not supported).");
-                    }
+                    WarningHelper.Instance.AddPostWarning(PostCompressionWarningType.FileFormatChanged, mediaInfo);
+                    MicLog.Info($"Output format changed for {mediaInfo.FilePath} (original format not supported).");
                 }
 
                 // If using collection (multiple frames) and preserving animation:
